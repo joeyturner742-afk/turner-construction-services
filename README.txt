@@ -8,7 +8,8 @@ Email: joeyturner742@gmail.com
 Service area: Prattville, Montgomery, Wetumpka and surrounding Central Alabama communities.
 
 WEBSITE FEATURES
-- Professional green-and-black Turner Construction Services branding.
+- Professional green-and-black Turner Construction Services branding and matching browser icon.
+- Search-engine description and structured local-business information.
 - Responsive layout and mobile navigation.
 - Services, company approach, project process, service area and FAQ sections.
 - Tap-to-call and tap-to-email links.
