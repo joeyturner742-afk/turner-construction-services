@@ -3,52 +3,132 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Owner Inbox | Turner Construction Services</title>
+<meta name="theme-color" content="#101510">
+<title>Owner Access | Turner Construction Services</title>
 <style>
-:root{--green:#b5e82a;--dark:#101510;--ink:#1b2419;--muted:#65705f;--line:#dce3d7}
-*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-header{background:var(--dark);color:white;padding:18px 20px;border-bottom:4px solid var(--green)}
-.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:900;letter-spacing:.05em}.brand span{color:var(--green)}
-main{max-width:980px;margin:30px auto;padding:0 16px}
-.panel,.request{background:white;border:1px solid var(--line);border-radius:8px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #14200d08}
-h1{font-size:28px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}
-p{line-height:1.5;color:var(--muted)}label{display:block;font-size:12px;font-weight:800;margin:14px 0 6px}
-input,select{font:inherit;padding:12px;border:1px solid #cbd5c5;border-radius:5px;width:100%;max-width:440px}
-button{border:0;background:var(--green);color:#17200f;font-weight:900;padding:12px 17px;border-radius:5px;cursor:pointer;margin:8px 8px 0 0}
-button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.hidden{display:none!important}
-.status{font-weight:700;color:#40532f;min-height:22px;margin-top:12px;overflow-wrap:anywhere}
-.meta{font-size:13px;color:#66715f;margin:0 0 12px}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#303a2d;line-height:1.5}
-.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+:root{--green:#b5e82a;--dark:#101510;--ink:#1b2419;--muted:#65705f;--line:#dce3d7;--paper:#f5f7f2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:var(--dark);color:white;padding:17px 20px;border-bottom:4px solid var(--green)}
+.head{max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.05em}.brand span{color:var(--green)}
+a{color:inherit}.back{color:var(--green);font-size:13px;font-weight:800;text-decoration:none}
+main{max-width:1080px;margin:28px auto;padding:0 16px}
+.panel,.request{background:white;border:1px solid var(--line);border-radius:9px;padding:22px;margin-bottom:17px;box-shadow:0 5px 20px #14200d08}
+h1{font-size:27px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}p{line-height:1.5;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
+input,select{font:inherit;padding:12px;border:1px solid #cbd5c5;border-radius:5px;width:100%;max-width:500px;background:#fff}
+button{border:0;background:var(--green);color:#17200f;font-weight:900;padding:12px 16px;border-radius:5px;cursor:pointer;margin:8px 8px 0 0}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{background:#ffe5e2;color:#8a2118}
+.hidden{display:none!important}.status{font-weight:700;color:#40532f;min-height:22px;margin-top:12px;overflow-wrap:anywhere}.meta{font-size:13px;color:#66715f;margin:0 0 12px}
+.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#303a2d;line-height:1.5}
 .top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:560px){main{margin:18px auto}.panel,.request{padding:17px}.head{align-items:flex-start;flex-direction:column}h1{font-size:24px}}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0}.hint{font-size:12px;margin:7px 0 0}
+.gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;margin-top:17px}
+.photo-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;min-width:0}
+.photo-card img{display:block;width:100%;height:150px;object-fit:cover;background:#e9eee4}
+.photo-card .photo-meta{padding:11px}.photo-card strong{display:block;font-size:13px;overflow-wrap:anywhere}.photo-card small{display:block;color:var(--muted);margin-top:4px}
+.photo-card button{margin:10px 0 0;padding:8px 11px;font-size:11px}
+.request{box-shadow:none}.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+@media(max-width:620px){main{margin:17px auto}.panel,.request{padding:16px}h1{font-size:23px}.head{align-items:flex-start;flex-direction:column}.upload-grid{grid-template-columns:1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span></div><div>PRIVATE OWNER AREA</div></div></header>
+<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><a class="back" href="./">← VIEW WEBSITE</a></div></header>
 <main>
 <section class="panel" id="loginPanel">
-<h1>Customer Request Inbox</h1>
-<p>Review estimate requests and view customer photos here. Sign in with your Turner owner email. A secure sign-in link will be emailed to you.</p>
+<h1>Owner Access</h1>
+<p>Sign in to manage the public project gallery and review private customer estimate requests.</p>
 <label for="ownerEmail">OWNER EMAIL</label><input id="ownerEmail" type="email" value="joeyturner742@gmail.com" readonly>
 <button id="sendLink">EMAIL ME A SECURE SIGN-IN LINK</button>
 <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
 </section>
-<section class="hidden" id="inboxPanel">
-<div class="panel top-actions"><div><h1>Customer Requests</h1><p id="signedInAs" class="meta"></p></div><div><button class="secondary" id="refresh">REFRESH</button><button class="secondary" id="signOut">SIGN OUT</button></div></div>
-<div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
+<div id="workspace" class="hidden">
+<section class="panel top-actions">
+ <div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div>
+ <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">SIGN OUT</button></div>
 </section>
+<section class="panel" id="gallery">
+ <h2>Project Photo Gallery</h2>
+ <p>Upload photos here. They will appear in the public “Our Work” gallery on your website. Customer-submitted photos stay private in the request inbox.</p>
+ <div class="upload-grid">
+  <div class="field"><label for="galleryFiles">CHOOSE PROJECT PHOTOS</label><input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">JPG, PNG or WebP. Select up to 12 at a time. Photos are resized one at a time before upload to reduce phone memory use.</p></div>
+  <div class="field"><label for="galleryCategory">PROJECT CATEGORY</label><select id="galleryCategory"><option>Decks &amp; Porches</option><option>Screen Rooms &amp; Patio Covers</option><option>Repairs &amp; Remodeling</option><option>Other Projects</option></select><label for="galleryTitle">PHOTO TITLE (OPTIONAL)</label><input id="galleryTitle" type="text" maxlength="90" placeholder="Example: Covered back porch"></div>
+ </div>
+ <button id="uploadPhotos">UPLOAD SELECTED PHOTOS</button>
+ <div class="status" id="uploadStatus" role="status" aria-live="polite"></div>
+ <h2 style="margin-top:24px">Photos Currently on Your Website</h2>
+ <div id="galleryStatus" class="meta">Loading gallery…</div>
+ <div id="galleryList" class="gallery-list"></div>
+</section>
+<section class="panel">
+ <div class="top-actions"><div><h2>Customer Estimate Requests</h2><p class="meta">Customer details and attached photos are private and only visible in this owner area.</p></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
+ <div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
+</section>
+</div>
 </main>
 <script>
 const SUPABASE_URL='https://atkcqeeafsxrenuuwbbb.supabase.co';
 const SUPABASE_PUBLIC_KEY='sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9';
 const OWNER_EMAIL='joeyturner742@gmail.com';
+const GALLERY_BUCKET='turner-project-gallery';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
-const loginPanel=document.getElementById('loginPanel'),inboxPanel=document.getElementById('inboxPanel');
+const loginPanel=document.getElementById('loginPanel'),workspace=document.getElementById('workspace');
 const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
-function showSignedOut(message=''){loginPanel.classList.remove('hidden');inboxPanel.classList.add('hidden');if(message)loginStatus.textContent=message;}
-function showSignedIn(email){loginPanel.classList.add('hidden');inboxPanel.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+let currentUser=null;
+function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');if(message)loginStatus.textContent=message;}
+function showSignedIn(email){loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+async function compressPhoto(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(file.name+': please use a JPG, PNG or WebP photo.');
+ let bitmap;
+ try{bitmap=await createImageBitmap(file);}catch(e){if(file.size<=9*1024*1024)return file;throw new Error(file.name+': this photo could not be resized by the browser. Try a JPG copy.');}
+ const max=1800,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));canvas.width=1;canvas.height=1;
+ if(!blob)throw new Error(file.name+': photo compression failed. Please try another photo.');
+ if(blob.size>9*1024*1024)throw new Error(file.name+': photo is still too large after resizing.');
+ return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+}
+async function loadGallery(){
+ const target=document.getElementById('galleryList'),status=document.getElementById('galleryStatus');target.replaceChildren();status.textContent='Loading photos…';
+ const {data,error}=await client.from('turner_project_photos').select('*').order('created_at',{ascending:false});
+ if(error){status.textContent='Could not load project photos: '+error.message;return;}
+ if(!data.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';return;}
+ status.textContent=data.length+' photo(s) currently in your public gallery.';
+ for(const row of data){
+  const card=document.createElement('article');card.className='photo-card';
+  const img=document.createElement('img');img.loading='lazy';img.alt=row.title||row.category;img.src=client.storage.from(GALLERY_BUCKET).getPublicUrl(row.storage_path).data.publicUrl;
+  const meta=document.createElement('div');meta.className='photo-meta';
+  const title=document.createElement('strong');title.textContent=row.title||row.category;
+  const category=document.createElement('small');category.textContent=row.category;
+  const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
+  del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
+  meta.append(title,category,del);card.append(img,meta);target.append(card);
+ }
+}
+async function uploadSelected(){
+ const input=document.getElementById('galleryFiles'),files=Array.from(input.files||[]),status=document.getElementById('uploadStatus'),button=document.getElementById('uploadPhotos');
+ if(!files.length){status.textContent='Choose at least one photo first.';return;}
+ if(files.length>12){status.textContent='Please choose no more than 12 photos at a time.';return;}
+ button.disabled=true;input.disabled=true;let completed=0,failures=[];
+ for(const file of files){
+  status.textContent='Preparing photo '+(completed+failures.length+1)+' of '+files.length+'…';
+  try{
+   const prepared=await compressPhoto(file);
+   const category=document.getElementById('galleryCategory').value;
+   const title=document.getElementById('galleryTitle').value.trim()||category;
+   const path='projects/'+crypto.randomUUID()+'.jpg';
+   const {error:uploadError}=await client.storage.from(GALLERY_BUCKET).upload(path,prepared,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});
+   if(uploadError)throw new Error(uploadError.message);
+   const {error:insertError}=await client.from('turner_project_photos').insert({title,category,storage_path:path,sort_order:0,is_active:true});
+   if(insertError){await client.storage.from(GALLERY_BUCKET).remove([path]);throw new Error(insertError.message);}
+   completed++;
+  }catch(error){failures.push(file.name+': '+(error.message||'Upload failed'));}
+ }
+ input.value='';input.disabled=false;button.disabled=false;
+ status.textContent=completed+' of '+files.length+' photo(s) uploaded.'+(failures.length?' '+failures.join(' | '):' All uploaded photos are now in the website gallery.');
+ await loadGallery();
+}
 async function loadRequests(){
  const target=document.getElementById('requests');target.replaceChildren();inboxStatus.textContent='Loading requests…';
  const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(100);
@@ -62,37 +142,30 @@ async function loadRequests(){
   const contact=document.createElement('p');contact.className='meta';contact.textContent='Phone: '+row.phone+(row.email?' · Email: '+row.email:'')+(row.project_location?' · Location: '+row.project_location:'');card.append(contact);
   const details=document.createElement('p');details.className='details';details.textContent=row.details;card.append(details);
   const label=document.createElement('label');label.textContent='REQUEST STATUS';card.append(label);
-  const select=document.createElement('select');
-  ['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
+  const select=document.createElement('select');['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
   select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
   card.append(select);
   if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
    const heading=document.createElement('p');heading.className='meta';heading.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(heading);
    const strip=document.createElement('div');strip.className='photos';card.append(strip);
-   for(const path of row.photo_paths){
-    const {data:signed,error:signedError}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);
-    if(signedError)continue;
-    const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';
-    const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);
-   }
+   for(const path of row.photo_paths){const {data:signed,error:signedError}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(signedError)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
   }else{const none=document.createElement('p');none.className='meta';none.textContent='No photos attached.';card.append(none);}
   target.append(card);
  }
 }
-document.getElementById('sendLink').addEventListener('click',async()=>{
- const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';
- const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});
- button.disabled=false;
- loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access the inbox.';
-});
-document.getElementById('refresh').addEventListener('click',loadRequests);
+document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
 document.getElementById('signOut').addEventListener('click',async()=>{await client.auth.signOut();showSignedOut('You have signed out.');});
 client.auth.onAuthStateChange(async(event,session)=>{
  if(session?.user){
-  if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for the Turner owner inbox.');return;}
-  showSignedIn(session.user.email);await loadRequests();
+  if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');return;}
+  currentUser=session.user;showSignedIn(session.user.email);
+  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){await Promise.all([loadGallery(),loadRequests()]);}
  }else if(event==='SIGNED_OUT'){showSignedOut();}
 });
-(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){showSignedIn(data.session.user.email);await loadRequests();}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for the Turner owner inbox.');}})();
+(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;showSignedIn(data.session.user.email);await Promise.all([loadGallery(),loadRequests()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
 </script>
-</body></html>
+</body>
+</html>
