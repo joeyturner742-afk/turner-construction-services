@@ -1,3 +1,2 @@
-
-window.SUPABASE_ANON_KEYwindow.SUPABASE_URL = https://atkcqeeafsxrenuuwbbb.supabase.co/rest/v1/
-window.SUPABASE_ANON_KEY = sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9";
+// The public website currently uses a mailto-based estimate request form.
+// No Supabase credentials or private API keys are required by index.html.
