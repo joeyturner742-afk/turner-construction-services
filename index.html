@@ -150,5 +150,20 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 })();
 </script>
 
+
+<script>
+/* Privacy-friendly page-view counter: random browser ID, no names, emails, or IP tracking. */
+(function(){
+ try {
+  const key='tcs_visitor_session_v1';
+  let sessionId=localStorage.getItem(key);
+  if(!sessionId){sessionId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));localStorage.setItem(key,sessionId);}
+  const client=window.supabase.createClient('https://atkcqeeafsxrenuuwbbb.supabase.co','sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9');
+  client.from('turner_site_events').insert({session_id:sessionId,page_path:location.pathname||'/'})
+   .then(({error})=>{if(error)console.warn('Page view could not be recorded.');});
+ } catch(e){console.warn('Page view tracking unavailable.');}
+})();
+</script>
+
 </body>
 </html>
