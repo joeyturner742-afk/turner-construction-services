@@ -78,7 +78,7 @@ footer{background:#0c100c;color:white;padding:34px 0 20px}.footer-top{display:fl
 <article class="service"><span class="service-num">05 / EXTERIOR</span><h3>Roofing &amp; Siding</h3><p>Exterior repairs and updates to help protect and improve your home.</p></article>
 <article class="service"><span class="service-num">06 / INTERIOR &amp; REPAIR</span><h3>Carpentry, Repairs &amp; Remodeling</h3><p>General carpentry, home repairs, room updates and remodeling projects.</p></article>
 </div></div></section>
-<section class="section" id="work"><div class="wrap"><div class="section-head"><div class="kicker">Recent projects</div><h2>Our Work.</h2><p>A look at the kind of home improvement and construction projects Turner Construction Services takes on.</p><a class="btn" style="margin-top:16px" href="https://github.com/joeyturner742-afk/turner-construction-services/upload/main/images/projects" target="_blank" rel="noopener">OWNER: ADD PROJECT PHOTOS ↗</a></div><div class="gallery-grid"><article class="project-card"><div class="project-photo"><img src="images/projects/decks-porches.jpg" alt="Deck and porch project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Decks &amp; Porches</h3><p>Outdoor living spaces built around your home.</p></div></article><article class="project-card"><div class="project-photo"><img src="images/projects/screen-rooms.jpg" alt="Screen room and patio cover project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Screen Rooms &amp; Patio Covers</h3><p>More comfort and shade for time spent outdoors.</p></div></article><article class="project-card"><div class="project-photo"><img src="images/projects/repairs-remodeling.jpg" alt="Repair and remodeling project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Repairs &amp; Remodeling</h3><p>Practical improvements and detailed repair work.</p></div></article></div><div class="gallery-note">Have a project in mind? Call or send an estimate request. New project photos will be posted here as work is completed.</div></div></section>
+<section class="section" id="work"><div class="wrap"><div class="section-head"><div class="kicker">Recent projects</div><h2>Our Work.</h2><p>A look at the kind of home improvement and construction projects Turner Construction Services takes on.</p><a class="btn" style="margin-top:16px" href="owner.html#gallery">OWNER ACCESS: MANAGE PROJECT PHOTOS ↗</a></div><div class="gallery-grid" id="projectGallery"><article class="project-card"><div class="project-photo"><img src="images/projects/decks-porches.jpg" alt="Deck and porch project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Decks &amp; Porches</h3><p>Outdoor living spaces built around your home.</p></div></article><article class="project-card"><div class="project-photo"><img src="images/projects/screen-rooms.jpg" alt="Screen room and patio cover project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Screen Rooms &amp; Patio Covers</h3><p>More comfort and shade for time spent outdoors.</p></div></article><article class="project-card"><div class="project-photo"><img src="images/projects/repairs-remodeling.jpg" alt="Repair and remodeling project by Turner Construction Services" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span>PROJECT PHOTO<br>COMING SOON</span></div><div class="project-info"><h3>Repairs &amp; Remodeling</h3><p>Practical improvements and detailed repair work.</p></div></article></div><div class="gallery-note">Have a project in mind? Call or send an estimate request. New project photos will be posted here as work is completed.</div></div></section>
 <section class="section" id="about"><div class="wrap split"><div><div class="kicker">The Turner approach</div><h2>Your home deserves attention to the details.</h2><div class="body-copy"><p>Choosing someone to work on your home is a big decision. The goal at Turner Construction Services is simple: understand the job, communicate clearly, and take pride in the finished work.</p><p>From the first conversation through the final details, your project should be treated with care and respect.</p></div><a class="btn" href="#contact">LET'S TALK ABOUT YOUR PROJECT ↗</a></div>
 <div class="feature-panel"><h3>Good work starts with a clear plan.</h3><p>Every project is different. We take time to understand the work you have in mind before discussing the next steps.</p><ul class="feature-list"><li>Talk through your project and priorities</li><li>Review measurements, photos and details</li><li>Discuss the scope and estimate</li><li>Keep communication clear as work moves forward</li></ul></div></div></section>
 <section class="section soft" id="process"><div class="wrap"><div class="section-head"><div class="kicker">Simple process</div><h2>Getting started is easy.</h2><p>Tell us what you have in mind. We will take it from there and discuss the best next step.</p></div><div class="steps"><article class="step"><span>STEP 01</span><h3>Tell us about the job</h3><p>Call or send a request with a description, project location and any measurements or photos you have.</p></article><article class="step"><span>STEP 02</span><h3>Review the details</h3><p>We can discuss the work, clarify the scope and determine what information is needed to prepare an estimate.</p></article><article class="step"><span>STEP 03</span><h3>Discuss your estimate</h3><p>Review the proposed work and pricing so expectations are clear before moving ahead.</p></article></div></div></section>
@@ -123,5 +123,31 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
  finally{button.disabled=false;button.textContent='SEND PROJECT REQUEST ↗';}
 });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ try{
+  const client=window.supabase.createClient('https://atkcqeeafsxrenuuwbbb.supabase.co','sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9');
+  const {data,error}=await client.from('turner_project_photos').select('id,title,category,storage_path,created_at').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(60);
+  if(error||!data||!data.length)return;
+  const grid=document.getElementById('projectGallery');if(!grid)return;
+  grid.replaceChildren();
+  for(const photo of data){
+   const card=document.createElement('article');card.className='project-card';
+   const frame=document.createElement('div');frame.className='project-photo';
+   const img=document.createElement('img');img.loading='lazy';img.alt=photo.title||photo.category;
+   img.src=client.storage.from('turner-project-gallery').getPublicUrl(photo.storage_path).data.publicUrl;
+   img.onerror=()=>{card.remove();};
+   frame.append(img);
+   const info=document.createElement('div');info.className='project-info';
+   const title=document.createElement('h3');title.textContent=photo.title||photo.category;
+   const caption=document.createElement('p');caption.textContent=photo.category;
+   info.append(title,caption);card.append(frame,info);grid.append(card);
+  }
+ }catch(error){console.warn('Project gallery could not be refreshed.',error);}
+})();
+</script>
+
 </body>
 </html>
