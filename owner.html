@@ -80,7 +80,7 @@ function showSignedIn(email){loginPanel.classList.add('hidden');workspace.classL
 async function compressPhoto(file){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(file.name+': please use a JPG, PNG or WebP photo.');
  let bitmap;
- try{bitmap=await createImageBitmap(file);}catch(e){if(file.size<=9*1024*1024)return file;throw new Error(file.name+': this photo could not be resized by the browser. Try a JPG copy.');}
+ try{bitmap=await createImageBitmap(file);}catch(e){throw new Error(file.name+': this photo could not be opened for resizing. Try saving it as a JPG and upload again.');}
  const max=1800,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
