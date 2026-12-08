@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#101510">
+<meta name="theme-color" content="#101510">\n<link rel="manifest" href="./manifest.webmanifest">
 <title>Owner Access | Turner Construction Services</title>
 <style>
 :root{--green:#b5e82a;--dark:#101510;--ink:#1b2419;--muted:#65705f;--line:#dce3d7;--paper:#f5f7f2}
@@ -61,7 +61,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 </section>
 
 <section class="panel" id="analyticsPanel">
- <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Only your owner account can read these numbers. Visitors cannot see this dashboard.</p></div><button class="secondary" id="enableAlerts">TURN ON DEVICE ALERTS</button></div>
+ <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Only your owner account can read these numbers. Visitors cannot see this dashboard.</p></div><button class="secondary" id="enableAlerts">ENABLE PHONE PUSH ALERTS</button></div>
  <div class="analytics-grid">
   <div class="metric"><strong id="viewsToday">—</strong><span>PAGE VIEWS TODAY</span></div>
   <div class="metric"><strong id="viewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div>
@@ -69,7 +69,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <div class="metric"><strong id="visitorsAll">—</strong><span>UNIQUE BROWSER VISITORS</span></div>
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
- <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics.</p>
+ <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics.</p><p class="hint">Install Turner Construction Services from your Chrome menu to keep an app icon on your phone. Enable phone push alerts below; new estimate requests can then alert you even when this dashboard is closed.</p>
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
 
@@ -154,12 +154,52 @@ function startOwnerRequestAlerts(){
    loadRequests();loadAnalytics();
   }).subscribe();
 }
-document.getElementById('enableAlerts').addEventListener('click',async()=>{
- if(!('Notification' in window)){showOwnerToast('This browser does not support device notifications. Keep the Owner Dashboard open to receive live alerts here.');return;}
- const permission=await Notification.requestPermission();
- document.getElementById('enableAlerts').textContent=permission==='granted'?'DEVICE ALERTS ON':'ALERT PERMISSION NOT ENABLED';
- showOwnerToast(permission==='granted'?'Device alerts are enabled on this browser.':'Notifications were not enabled. New requests will still appear in the dashboard while it is open.');
-});
+const TCS_VAPID_PUBLIC_KEY='BH-zmW2btAQUVRSiZOv3yMj7JgvdNMAbwuH9E9or4tRSDqKDb_5aQc8k4PtpS4JHq-Ub9bfy34T09z15UMl_8kU';
+function tcsBase64UrlToBytes(value){
+ const padding='='.repeat((4-(value.length%4))%4);
+ const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enablePhonePush(){
+ const button=document.getElementById('enableAlerts');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  showOwnerToast('This phone/browser does not support background push alerts. Use Chrome on Android and install the website as an app.');return;
+ }
+ if(!currentUser){showOwnerToast('Please sign in to Owner Access first.');return;}
+ button.disabled=true;button.textContent='SETTING UP PHONE ALERTS…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Phone notification permission was not granted. Enable notifications for Chrome in your phone settings and try again.');
+  const registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tcsBase64UrlToBytes(TCS_VAPID_PUBLIC_KEY)});
+  }
+  const json=subscription.toJSON();
+  const {error}=await client.from('tcs_push_subscriptions').upsert({
+   user_id:currentUser.id,endpoint:json.endpoint,keys:json.keys
+  },{onConflict:'endpoint'});
+  if(error)throw error;
+  const {data:sessionData}=await client.auth.getSession();
+  const token=sessionData.session?.access_token;
+  if(!token)throw new Error('Your secure owner session expired. Sign in again and retry.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/turner-push-test',{
+   method:'POST',headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'The push test could not be sent yet.');
+  button.textContent='PHONE PUSH ALERTS ON';
+  showOwnerToast('Phone push is enabled. A test alert has been sent. You can close this website and still receive new estimate alerts.');
+ }catch(error){
+  button.textContent='ENABLE PHONE PUSH ALERTS';
+  showOwnerToast(error.message||'Phone push setup failed. Please try again.');
+ }finally{button.disabled=false;}
+}
+document.getElementById('enableAlerts').addEventListener('click',enablePhonePush);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});}
+
 document.getElementById('refreshAnalytics').addEventListener('click',loadAnalytics);
 
 async function loadGallery(){
