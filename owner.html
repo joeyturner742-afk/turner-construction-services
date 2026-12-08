@@ -40,6 +40,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 #ownerToast.show{display:block}
 @media(max-width:700px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:22px}}
 
+.gallery-manage{margin-top:15px;border:1px solid var(--line);border-radius:7px;background:#fbfcf9;overflow:hidden}.gallery-manage summary{cursor:pointer;padding:13px 15px;font-size:13px;font-weight:900;color:#35432d;list-style:none}.gallery-manage summary::-webkit-details-marker{display:none}.gallery-manage summary:after{content:"＋";float:right;color:#607b35;font-size:17px;line-height:1}.gallery-manage[open] summary:after{content:"−"}.gallery-manage .gallery-list{max-height:270px;overflow-y:auto;padding:0 12px 12px;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:0}.gallery-manage .photo-card img{height:92px}.gallery-manage .photo-card .photo-meta{padding:8px}.gallery-manage .photo-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-manage .photo-card small{font-size:10px}.gallery-manage .photo-card button{font-size:10px;padding:7px 8px;margin-top:7px;width:100%}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -83,7 +84,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  <div class="status" id="uploadStatus" role="status" aria-live="polite"></div>
  <h2 style="margin-top:24px">Photos Currently on Your Website</h2>
  <div id="galleryStatus" class="meta">Loading gallery…</div>
- <div id="galleryList" class="gallery-list"></div>
+ <details class="gallery-manage" id="galleryDetails"><summary id="gallerySummary">Manage published photos</summary><div id="galleryList" class="gallery-list"></div></details>
 </section>
 <section class="panel">
  <div class="top-actions"><div><h2>Customer Estimate Requests</h2><p class="meta">Customer details and attached photos are private and only visible in this owner area.</p></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
@@ -165,8 +166,8 @@ async function loadGallery(){
  const target=document.getElementById('galleryList'),status=document.getElementById('galleryStatus');target.replaceChildren();status.textContent='Loading photos…';
  const {data,error}=await client.from('turner_project_photos').select('*').order('created_at',{ascending:false});
  if(error){status.textContent='Could not load project photos: '+error.message;return;}
- if(!data.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';return;}
- status.textContent=data.length+' photo(s) currently in your public gallery.';
+ if(!data.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
+ status.textContent=data.length+' photo(s) are currently published on your website.';document.getElementById('gallerySummary').textContent='Manage or remove published photos · '+data.length;
  for(const row of data){
   const card=document.createElement('article');card.className='photo-card';
   const img=document.createElement('img');img.loading='lazy';img.alt=row.title||row.category;img.src=client.storage.from(GALLERY_BUCKET).getPublicUrl(row.storage_path).data.publicUrl;
