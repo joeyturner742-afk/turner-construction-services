@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Owner Inbox | Turner Construction Services</title>
+<style>
+:root{--green:#b5e82a;--dark:#101510;--ink:#1b2419;--muted:#65705f;--line:#dce3d7}
+*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:var(--dark);color:white;padding:18px 20px;border-bottom:4px solid var(--green)}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:.05em}.brand span{color:var(--green)}
+main{max-width:980px;margin:30px auto;padding:0 16px}
+.panel,.request{background:white;border:1px solid var(--line);border-radius:8px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #14200d08}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}
+p{line-height:1.5;color:var(--muted)}label{display:block;font-size:12px;font-weight:800;margin:14px 0 6px}
+input,select{font:inherit;padding:12px;border:1px solid #cbd5c5;border-radius:5px;width:100%;max-width:440px}
+button{border:0;background:var(--green);color:#17200f;font-weight:900;padding:12px 17px;border-radius:5px;cursor:pointer;margin:8px 8px 0 0}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.hidden{display:none!important}
+.status{font-weight:700;color:#40532f;min-height:22px;margin-top:12px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:#66715f;margin:0 0 12px}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#303a2d;line-height:1.5}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){main{margin:18px auto}.panel,.request{padding:17px}.head{align-items:flex-start;flex-direction:column}h1{font-size:24px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span></div><div>PRIVATE OWNER AREA</div></div></header>
+<main>
+<section class="panel" id="loginPanel">
+<h1>Customer Request Inbox</h1>
+<p>Review estimate requests and view customer photos here. Sign in with your Turner owner email. A secure sign-in link will be emailed to you.</p>
+<label for="ownerEmail">OWNER EMAIL</label><input id="ownerEmail" type="email" value="joeyturner742@gmail.com" readonly>
+<button id="sendLink">EMAIL ME A SECURE SIGN-IN LINK</button>
+<div class="status" id="loginStatus" role="status" aria-live="polite"></div>
+</section>
+<section class="hidden" id="inboxPanel">
+<div class="panel top-actions"><div><h1>Customer Requests</h1><p id="signedInAs" class="meta"></p></div><div><button class="secondary" id="refresh">REFRESH</button><button class="secondary" id="signOut">SIGN OUT</button></div></div>
+<div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL='https://atkcqeeafsxrenuuwbbb.supabase.co';
+const SUPABASE_PUBLIC_KEY='sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9';
+const OWNER_EMAIL='joeyturner742@gmail.com';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
+const loginPanel=document.getElementById('loginPanel'),inboxPanel=document.getElementById('inboxPanel');
+const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
+function showSignedOut(message=''){loginPanel.classList.remove('hidden');inboxPanel.classList.add('hidden');if(message)loginStatus.textContent=message;}
+function showSignedIn(email){loginPanel.classList.add('hidden');inboxPanel.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+async function loadRequests(){
+ const target=document.getElementById('requests');target.replaceChildren();inboxStatus.textContent='Loading requests…';
+ const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
+ if(!data.length){inboxStatus.textContent='No customer requests yet. New requests will appear here.';return;}
+ inboxStatus.textContent=data.length+' request(s) loaded.';
+ for(const row of data){
+  const card=document.createElement('article');card.className='request';
+  const title=document.createElement('h2');title.textContent=row.customer_name||'Customer request';card.append(title);
+  const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified');card.append(meta);
+  const contact=document.createElement('p');contact.className='meta';contact.textContent='Phone: '+row.phone+(row.email?' · Email: '+row.email:'')+(row.project_location?' · Location: '+row.project_location:'');card.append(contact);
+  const details=document.createElement('p');details.className='details';details.textContent=row.details;card.append(details);
+  const label=document.createElement('label');label.textContent='REQUEST STATUS';card.append(label);
+  const select=document.createElement('select');
+  ['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
+  select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
+  card.append(select);
+  if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
+   const heading=document.createElement('p');heading.className='meta';heading.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(heading);
+   const strip=document.createElement('div');strip.className='photos';card.append(strip);
+   for(const path of row.photo_paths){
+    const {data:signed,error:signedError}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);
+    if(signedError)continue;
+    const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';
+    const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);
+   }
+  }else{const none=document.createElement('p');none.className='meta';none.textContent='No photos attached.';card.append(none);}
+  target.append(card);
+ }
+}
+document.getElementById('sendLink').addEventListener('click',async()=>{
+ const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';
+ const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});
+ button.disabled=false;
+ loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access the inbox.';
+});
+document.getElementById('refresh').addEventListener('click',loadRequests);
+document.getElementById('signOut').addEventListener('click',async()=>{await client.auth.signOut();showSignedOut('You have signed out.');});
+client.auth.onAuthStateChange(async(event,session)=>{
+ if(session?.user){
+  if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for the Turner owner inbox.');return;}
+  showSignedIn(session.user.email);await loadRequests();
+ }else if(event==='SIGNED_OUT'){showSignedOut();}
+});
+(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){showSignedIn(data.session.user.email);await loadRequests();}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for the Turner owner inbox.');}})();
+</script>
+</body></html>
