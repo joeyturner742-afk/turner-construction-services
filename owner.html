@@ -259,7 +259,7 @@ async function loadRequests(){
    const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';
    const subject='Turner Construction Services — Your '+(row.project_type||'project')+' estimate request';
    const body='Hi '+(row.customer_name||'there')+',\n\nThank you for contacting Turner Construction Services about your project. I received your request and photos. I would like to follow up with you about the details and next steps.\n\nThank you,\nJoey Turner\nTurner Construction Services\n334-322-6149';
-   reply.href='mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+   reply.href='mailto:'+row.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
    replyActions.append(reply);
   }
   if(row.phone){
