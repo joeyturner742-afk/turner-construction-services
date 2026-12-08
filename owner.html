@@ -71,7 +71,7 @@ const SUPABASE_URL='https://atkcqeeafsxrenuuwbbb.supabase.co';
 const SUPABASE_PUBLIC_KEY='sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9';
 const OWNER_EMAIL='joeyturner742@gmail.com';
 const GALLERY_BUCKET='turner-project-gallery';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage}});
 const loginPanel=document.getElementById('loginPanel'),workspace=document.getElementById('workspace');
 const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
 let currentUser=null;
