@@ -29,6 +29,17 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .photo-card button{margin:10px 0 0;padding:8px 11px;font-size:11px}
 .request{box-shadow:none}.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
 @media(max-width:620px){main{margin:17px auto}.panel,.request{padding:16px}h1{font-size:23px}.head{align-items:flex-start;flex-direction:column}.upload-grid{grid-template-columns:1fr}}
+
+.analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.metric{border:1px solid var(--line);border-radius:8px;padding:15px;background:#fbfcf9;min-width:0}
+.metric strong{display:block;font-size:25px;color:#24351b;line-height:1.15}
+.metric span{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-top:6px}
+.alert-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#f2f7e8;border:1px solid #dce9c5;border-radius:7px;margin:12px 0}
+.alert-strip p{margin:0;font-size:13px}
+#ownerToast{position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:#172116;color:white;border-left:4px solid var(--green);border-radius:8px;padding:15px 17px;box-shadow:0 12px 40px #0004;display:none}
+#ownerToast.show{display:block}
+@media(max-width:700px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:22px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -47,6 +58,20 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  <div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div>
  <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">SIGN OUT</button></div>
 </section>
+
+<section class="panel" id="analyticsPanel">
+ <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Only your owner account can read these numbers. Visitors cannot see this dashboard.</p></div><button class="secondary" id="enableAlerts">TURN ON DEVICE ALERTS</button></div>
+ <div class="analytics-grid">
+  <div class="metric"><strong id="viewsToday">—</strong><span>PAGE VIEWS TODAY</span></div>
+  <div class="metric"><strong id="viewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div>
+  <div class="metric"><strong id="viewsAll">—</strong><span>ALL-TIME PAGE VIEWS</span></div>
+  <div class="metric"><strong id="visitorsAll">—</strong><span>UNIQUE BROWSER VISITORS</span></div>
+ </div>
+ <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
+ <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics.</p>
+</section>
+<div id="ownerToast" role="status" aria-live="polite"></div>
+
 <section class="panel" id="gallery">
  <h2>Project Photo Gallery</h2>
  <p>Upload photos here. They will appear in the public “Our Work” gallery on your website. Customer-submitted photos stay private in the request inbox.</p>
@@ -89,6 +114,53 @@ async function compressPhoto(file){
  if(blob.size>9*1024*1024)throw new Error(file.name+': photo is still too large after resizing.');
  return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
 }
+
+let ownerRequestChannel=null;
+let lastOwnerAlertAt=0;
+function showOwnerToast(message){
+ const box=document.getElementById('ownerToast');if(!box)return;
+ box.textContent=message;box.classList.add('show');
+ window.clearTimeout(showOwnerToast.timer);showOwnerToast.timer=window.setTimeout(()=>box.classList.remove('show'),9000);
+}
+async function loadAnalytics(){
+ const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
+ const weekStart=new Date(Date.now()-7*24*60*60*1000).toISOString();
+ const [today,week,all,sessions,newRequests]=await Promise.all([
+  client.from('turner_site_events').select('id',{count:'exact',head:true}).gte('created_at',todayStart),
+  client.from('turner_site_events').select('id',{count:'exact',head:true}).gte('created_at',weekStart),
+  client.from('turner_site_events').select('id',{count:'exact',head:true}),
+  client.from('turner_site_events').select('session_id').limit(10000),
+  client.from('turner_customer_requests').select('id',{count:'exact',head:true}).eq('status','New')
+ ]);
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value==null?'—':Number(value).toLocaleString();};
+ if(today.error||week.error||all.error||sessions.error){
+  document.getElementById('alertStatus').textContent='Analytics could not be loaded: '+(today.error||week.error||all.error||sessions.error).message;
+ }else{
+  set('viewsToday',today.count);set('viewsWeek',week.count);set('viewsAll',all.count);
+  set('visitorsAll',new Set((sessions.data||[]).map(x=>x.session_id)).size);
+ }
+ if(!newRequests.error)document.getElementById('alertStatus').textContent=newRequests.count+' estimate request(s) currently marked New. New submissions with customer photos are included in your private inbox.';
+}
+function startOwnerRequestAlerts(){
+ if(ownerRequestChannel||!currentUser)return;
+ ownerRequestChannel=client.channel('turner-owner-private-request-alerts')
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'turner_customer_requests'},payload=>{
+   const row=payload.new||{};
+   showOwnerToast('🔔 New estimate request received'+(row.customer_name?' from '+row.customer_name:'')+'. Open Customer Estimate Requests below to review details and photos.');
+   if('Notification' in window&&Notification.permission==='granted'){
+    try{new Notification('New Turner estimate request',{body:'A new request and any attached customer photos are waiting in your Owner Dashboard.'});}catch(e){}
+   }
+   loadRequests();loadAnalytics();
+  }).subscribe();
+}
+document.getElementById('enableAlerts').addEventListener('click',async()=>{
+ if(!('Notification' in window)){showOwnerToast('This browser does not support device notifications. Keep the Owner Dashboard open to receive live alerts here.');return;}
+ const permission=await Notification.requestPermission();
+ document.getElementById('enableAlerts').textContent=permission==='granted'?'DEVICE ALERTS ON':'ALERT PERMISSION NOT ENABLED';
+ showOwnerToast(permission==='granted'?'Device alerts are enabled on this browser.':'Notifications were not enabled. New requests will still appear in the dashboard while it is open.');
+});
+document.getElementById('refreshAnalytics').addEventListener('click',loadAnalytics);
+
 async function loadGallery(){
  const target=document.getElementById('galleryList'),status=document.getElementById('galleryStatus');target.replaceChildren();status.textContent='Loading photos…';
  const {data,error}=await client.from('turner_project_photos').select('*').order('created_at',{ascending:false});
@@ -155,17 +227,17 @@ async function loadRequests(){
 }
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
-document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests()]);});
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 document.getElementById('refreshRequests').addEventListener('click',loadRequests);
-document.getElementById('signOut').addEventListener('click',async()=>{await client.auth.signOut();showSignedOut('You have signed out.');});
+document.getElementById('signOut').addEventListener('click',async()=>{if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}await client.auth.signOut();showSignedOut('You have signed out.');});
 client.auth.onAuthStateChange(async(event,session)=>{
  if(session?.user){
   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');return;}
-  currentUser=session.user;showSignedIn(session.user.email);
+  currentUser=session.user;showSignedIn(session.user.email);startOwnerRequestAlerts();
   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){await Promise.all([loadGallery(),loadRequests()]);}
  }else if(event==='SIGNED_OUT'){showSignedOut();}
 });
-(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;showSignedIn(data.session.user.email);await Promise.all([loadGallery(),loadRequests()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
+(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();await Promise.all([loadGallery(),loadRequests()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
 </script>
 </body>
 </html>
