@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Turner Construction Services",
+  "short_name": "Turner TCS",
+  "description": "Turner Construction Services owner tools and project requests.",
+  "start_url": "./owner.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101510",
+  "theme_color": "#101510",
+  "icons": [{"src":"./tcs-app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
