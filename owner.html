@@ -27,7 +27,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .photo-card img{display:block;width:100%;height:150px;object-fit:cover;background:#e9eee4}
 .photo-card .photo-meta{padding:11px}.photo-card strong{display:block;font-size:13px;overflow-wrap:anywhere}.photo-card small{display:block;color:var(--muted);margin-top:4px}
 .photo-card button{margin:10px 0 0;padding:8px 11px;font-size:11px}
-.request{box-shadow:none}.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.request{box-shadow:none}.request-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 18px}.action-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:5px;background:#b5e82a;color:#17200f;text-decoration:none;font-size:12px;font-weight:900}.action-link.secondary-action{background:#e9eee4}.action-link:focus-visible{outline:3px solid #536f2b;outline-offset:2px}.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.photos img{width:130px;height:110px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
 @media(max-width:620px){main{margin:17px auto}.panel,.request{padding:16px}h1{font-size:23px}.head{align-items:flex-start;flex-direction:column}.upload-grid{grid-template-columns:1fr}}
 
 .analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
@@ -254,6 +254,18 @@ async function loadRequests(){
   const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified');card.append(meta);
   const contact=document.createElement('p');contact.className='meta';contact.textContent='Phone: '+row.phone+(row.email?' · Email: '+row.email:'')+(row.project_location?' · Location: '+row.project_location:'');card.append(contact);
   const details=document.createElement('p');details.className='details';details.textContent=row.details;card.append(details);
+  const replyActions=document.createElement('div');replyActions.className='request-actions';
+  if(row.email){
+   const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';
+   const subject='Turner Construction Services — Your '+(row.project_type||'project')+' estimate request';
+   const body='Hi '+(row.customer_name||'there')+',\n\nThank you for contacting Turner Construction Services about your project. I received your request and photos. I would like to follow up with you about the details and next steps.\n\nThank you,\nJoey Turner\nTurner Construction Services\n334-322-6149';
+   reply.href='mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+   replyActions.append(reply);
+  }
+  if(row.phone){
+   const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\\d]/g,'');replyActions.append(call);
+  }
+  card.append(replyActions);
   const label=document.createElement('label');label.textContent='REQUEST STATUS';card.append(label);
   const select=document.createElement('select');['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
   select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
