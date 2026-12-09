@@ -52,6 +52,21 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .photo-preview.open{display:flex}.photo-preview img{max-width:96vw;max-height:88vh;object-fit:contain;border-radius:6px}
 .photo-preview button{position:absolute;top:14px;right:14px;background:#b5e82a;color:#17200f;font-size:16px;padding:12px 16px}
 .gallery-order button{flex:1;width:auto!important;margin:0!important;font-size:10px;padding:9px 5px}.gallery-order button:disabled{opacity:.35}.drag-handle{display:block;width:100%;margin:8px 0 0!important;padding:12px 8px!important;border:0;border-radius:6px;background:#edf4df;color:#26351b;font-weight:900;font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.drag-handle:active{cursor:grabbing}.photo-card.dragging{opacity:.65}.photo-card.drag-over{outline:3px solid #8fbd26;outline-offset:2px}
+
+.doc-workspace{margin-top:14px;padding:15px;border:1px solid #dce3d7;border-radius:8px;background:#fbfcf9}
+.doc-list{display:grid;gap:8px;margin:12px 0}
+.doc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px;border:1px solid #dce3d7;border-radius:6px;background:#fff}
+.doc-row small{display:block;color:#65705f;margin-top:4px}
+.doc-form{margin-top:14px;padding:14px;background:#fff;border:1px solid #dce3d7;border-radius:7px}
+.doc-form textarea{width:100%;min-height:90px;padding:11px;border:1px solid #cbd5c5;border-radius:5px;font:inherit;resize:vertical}
+.doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doc-grid .wide{grid-column:1/-1}
+.doc-form input,.doc-form select{max-width:none}
+.doc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.doc-actions button{margin:0}
+.doc-note{font-size:12px;color:#65705f;line-height:1.45}
+@media(max-width:620px){.doc-grid{grid-template-columns:1fr}.doc-grid .wide{grid-column:auto}.doc-row{align-items:flex-start}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -412,6 +427,10 @@ async function loadRequests(){
   const select=document.createElement('select');['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
   select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
   card.append(select);
+  const docToggle=document.createElement('button');docToggle.type='button';docToggle.textContent='📄 OPEN CUSTOMER DOCUMENTS';docToggle.style.marginTop='14px';
+  const docArea=document.createElement('div');docArea.className='doc-workspace hidden';docArea.id='docs-'+row.id;
+  docToggle.addEventListener('click',async()=>{docArea.classList.toggle('hidden');if(!docArea.dataset.loaded||docArea.dataset.loaded!=='yes'){await loadCustomerDocuments(row,docArea);}});
+  card.append(docToggle,docArea);
   if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
    const heading=document.createElement('p');heading.className='meta';heading.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(heading);
    const strip=document.createElement('div');strip.className='photos';card.append(strip);
@@ -419,6 +438,251 @@ async function loadRequests(){
   }else{const none=document.createElement('p');none.className='meta';none.textContent='No photos attached.';card.append(none);}
   target.append(card);
  }
+}
+
+
+function docEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function docMoney(value){const n=Number(value||0);return Number.isFinite(n)?n.toFixed(2):'0.00';}
+function docBodyText(row,type,title,data){
+ const lines=Array.isArray(data.items)?data.items:[];
+ return [
+ 'TURNER CONSTRUCTION SERVICES','Joey Turner · 334-322-6149 · joeyturner742@gmail.com','',
+ type.toUpperCase()+': '+title,'Customer: '+(row.customer_name||''),'Project: '+(row.project_type||''),
+ 'Location: '+(row.project_location||''),'Date: '+new Date().toLocaleDateString(),'',
+ 'SCOPE / DESCRIPTION',data.scope||'',
+ 'ITEMS',...(lines.length?lines.map(x=>x.description+' — Qty '+x.qty+' × ('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
+});
+</script>
+</body>
+</html>+docMoney(x.price)+' = ('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
+});
+</script>
+</body>
+</html>+docMoney(Number(x.qty)*Number(x.price))):['See scope above']),
+ '', 'Subtotal: ('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
+});
+</script>
+</body>
+</html>+docMoney(data.subtotal),'Tax: ('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
+});
+</script>
+</body>
+</html>+docMoney(data.tax),'TOTAL: ('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
+document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+document.getElementById('refreshRequests').addEventListener('click',loadRequests);
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
+});
+</script>
+</body>
+</html>+docMoney(data.total),'',
+ 'TERMS',data.terms||'',
+ data.notes?'Notes: '+data.notes:'',
+ 'Thank you for considering Turner Construction Services.'
+ ].filter(Boolean).join('\n');
+}
+function printCustomerDocument(row,doc){
+ const data=doc.content||{},text=docBodyText(row,doc.doc_type,doc.title,data);
+ const w=window.open('','_blank');if(!w){alert('Allow pop-ups for this owner page to print the document.');return;}
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>'+docEscape(doc.title)+'</title><style>body{font:14px Arial,sans-serif;color:#202820;margin:34px;line-height:1.5}header{border-bottom:4px solid #b5e82a;padding-bottom:14px;margin-bottom:22px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:22px 0 8px}.muted{color:#65705f;font-size:12px}.total{font-size:20px;font-weight:bold;border-top:2px solid #222;padding-top:10px;margin-top:12px}pre{white-space:pre-wrap;font:inherit}@media print{button{display:none}body{margin:18mm}}</style></head><body><header><h1>TURNER CONSTRUCTION SERVICES</h1><div class="muted">Joey Turner · 334-322-6149 · joeyturner742@gmail.com</div></header><h2>'+docEscape(doc.doc_type)+': '+docEscape(doc.title)+'</h2><pre>'+docEscape(text.split('\n').slice(3).join('\n'))+'</pre><button onclick="window.print()">PRINT / SAVE AS PDF</button></body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+}
+async function loadCustomerDocuments(row,area){
+ area.dataset.loaded='yes';area.innerHTML='<h3>Documents for '+docEscape(row.customer_name||'Customer')+'</h3><p class="doc-note">Private owner drafts. Nothing is sent to the customer unless you press Prepare Email.</p><div class="doc-list" id="doc-list-'+row.id+'">Loading saved documents…</div><button type="button" id="new-doc-'+row.id+'">＋ CREATE DOCUMENT</button><div id="doc-editor-'+row.id+'"></div>';
+ const list=area.querySelector('#doc-list-'+row.id),editor=area.querySelector('#doc-editor-'+row.id);
+ const refresh=async()=>{
+  const {data,error}=await client.from('turner_customer_documents').select('*').eq('request_id',row.id).order('updated_at',{ascending:false});
+  if(error){list.textContent='Could not load documents: '+error.message;return;}
+  list.replaceChildren();
+  if(!data?.length){list.textContent='No documents saved for this customer yet.';return;}
+  data.forEach(doc=>{
+   const box=document.createElement('div');box.className='doc-row';
+   const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=doc.title;const small=document.createElement('small');small.textContent=doc.doc_type+' · '+doc.status+' · Updated '+new Date(doc.updated_at).toLocaleString();info.append(strong,small);
+   const actions=document.createElement('div');actions.className='doc-actions';
+   const edit=document.createElement('button');edit.className='secondary';edit.textContent='EDIT';edit.onclick=()=>renderEditor(doc);
+   const print=document.createElement('button');print.className='secondary';print.textContent='PRINT / PDF';print.onclick=()=>printCustomerDocument(row,doc);
+   const del=document.createElement('button');del.className='danger';del.textContent='DELETE';del.onclick=async()=>{if(!confirm('Delete "'+doc.title+'"? This cannot be undone.'))return;const result=await client.from('turner_customer_documents').delete().eq('id',doc.id);if(result.error)alert('Could not delete: '+result.error.message);else{editor.replaceChildren();await refresh();}};
+   actions.append(edit,print,del);box.append(info,actions);list.append(box);
+  });
+ };
+ function renderEditor(doc=null){
+  const c=doc?.content||{};const items=Array.isArray(c.items)?c.items:[];
+  editor.innerHTML='<div class="doc-form"><h3>'+(doc?'Edit Document':'New Customer Document')+'</h3><div class="doc-grid"><div><label>DOCUMENT TYPE</label><select id="ed-type"><option>Estimate</option><option>Contract</option><option>Invoice</option><option>Change Order</option><option>Receipt</option></select></div><div><label>TITLE</label><input id="ed-title" maxlength="120" value="'+docEscape(doc?.title||((row.project_type||'Project')+' '+(doc?.doc_type||'Estimate')))+'"></div><div class="wide"><label>SCOPE / DESCRIPTION</label><textarea id="ed-scope">'+docEscape(c.scope||row.details||'')+'</textarea></div><div class="wide"><label>ITEMIZED WORK (one per line: description | quantity | unit price)</label><textarea id="ed-items" placeholder="Labor | 1 | 850&#10;Materials | 1 | 1200">'+docEscape(items.map(x=>[x.description,x.qty,x.price].join(' | ')).join('\n'))+'</textarea></div><div><label>SUBTOTAL ($)</label><input id="ed-subtotal" type="number" step="0.01" value="'+docEscape(c.subtotal??'0')+'"></div><div><label>TAX ($)</label><input id="ed-tax" type="number" step="0.01" value="'+docEscape(c.tax??'0')+'"></div><div><label>TOTAL ($)</label><input id="ed-total" type="number" step="0.01" value="'+docEscape(c.total??'0')+'"></div><div class="wide"><label>TERMS / PAYMENT SCHEDULE</label><textarea id="ed-terms">'+docEscape(c.terms||'Payment terms to be agreed in writing before work begins.')+'</textarea></div><div class="wide"><label>NOTES (OPTIONAL)</label><textarea id="ed-notes">'+docEscape(c.notes||'')+'</textarea></div></div><p class="doc-note">Enter quantities and prices, then set the subtotal, tax, and total. Values are saved exactly as entered.</p><div class="doc-actions"><button id="ed-save">SAVE PRIVATE DRAFT</button><button class="secondary" id="ed-cancel">CANCEL</button></div><div class="status" id="ed-status"></div></div>';
+  const type=editor.querySelector('#ed-type');type.value=doc?.doc_type||'Estimate';
+  editor.querySelector('#ed-cancel').onclick=()=>editor.replaceChildren();
+  editor.querySelector('#ed-save').onclick=async()=>{
+   const status=editor.querySelector('#ed-status'),btn=editor.querySelector('#ed-save');btn.disabled=true;status.textContent='Saving private draft…';
+   const itemLines=editor.querySelector('#ed-items').value.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{description:p[0]||'',qty:Number(p[1]||1),price:Number(p[2]||0)};});
+   const payload={request_id:row.id,doc_type:type.value,title:editor.querySelector('#ed-title').value.trim()||type.value,content:{scope:editor.querySelector('#ed-scope').value,items:itemLines,subtotal:Number(editor.querySelector('#ed-subtotal').value||0),tax:Number(editor.querySelector('#ed-tax').value||0),total:Number(editor.querySelector('#ed-total').value||0),terms:editor.querySelector('#ed-terms').value,notes:editor.querySelector('#ed-notes').value},status:'Draft'};
+   const result=doc?.id?await client.from('turner_customer_documents').update(payload).eq('id',doc.id):await client.from('turner_customer_documents').insert(payload);
+   btn.disabled=false;
+   if(result.error){status.textContent='Save failed: '+result.error.message;return;}
+   editor.replaceChildren();await refresh();inboxStatus.textContent='Private customer document saved.';
+  };
+ }
+ area.querySelector('#new-doc-'+row.id).onclick=()=>renderEditor();
+ await refresh();
 }
 
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
