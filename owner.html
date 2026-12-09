@@ -662,6 +662,15 @@ async function loadCustomerDocuments(row,area){
    const actions=document.createElement('div');actions.className='doc-actions';
    const edit=document.createElement('button');edit.className='secondary';edit.textContent='EDIT';edit.onclick=()=>renderEditor(doc);
    const print=document.createElement('button');print.className='secondary';print.textContent='PRINT / PDF';print.onclick=()=>printCustomerDocument(row,doc);
+   if(row.email){
+    const send=document.createElement('button');send.textContent='PREPARE EMAIL';send.onclick=async()=>{
+     const subject='Turner Construction Services — '+doc.title;
+     const body=docBodyText(row,doc.doc_type,doc.title,doc.content||{});
+     window.location.href='mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+     setTimeout(async()=>{if(confirm('Did you send this document to '+row.email+' from your email app?')){const result=await client.from('turner_customer_documents').update({status:'Sent',sent_at:new Date().toISOString()}).eq('id',doc.id);if(result.error)alert('Email was opened, but the sent status could not be saved: '+result.error.message);else await refresh();}},700);
+    };
+    actions.append(send);
+   }
    const del=document.createElement('button');del.className='danger';del.textContent='DELETE';del.onclick=async()=>{if(!confirm('Delete "'+doc.title+'"? This cannot be undone.'))return;const result=await client.from('turner_customer_documents').delete().eq('id',doc.id);if(result.error)alert('Could not delete: '+result.error.message);else{editor.replaceChildren();await refresh();}};
    actions.append(edit,print,del);box.append(info,actions);list.append(box);
   });
