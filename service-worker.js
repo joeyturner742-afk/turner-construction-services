@@ -7,7 +7,7 @@ self.addEventListener("push", event => {
   catch (_) { payload = { body: event.data ? event.data.text() : "A new project request is waiting." }; }
   event.waitUntil(self.registration.showNotification(payload.title || "Turner Construction Services", {
     body: payload.body || "A new customer estimate request is waiting in your Owner Dashboard.",
-    icon: "./tcs-app-icon.svg", badge: "./tcs-app-icon.svg",
+    icon: "./icon-192.png", badge: "./icon-192.png",
     tag: payload.tag || "tcs-estimate-request", renotify: true,
     data: { url: payload.url || (APP_BASE + "owner.html") }
   }));
