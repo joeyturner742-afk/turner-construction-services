@@ -9,5 +9,12 @@
   "orientation": "portrait",
   "background_color": "#101510",
   "theme_color": "#101510",
-  "icons": [{"src":"./tcs-app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "./tcs-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
