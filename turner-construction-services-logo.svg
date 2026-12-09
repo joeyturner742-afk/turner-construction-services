@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640">
+<defs><linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#c4c9cc"/><stop offset="1" stop-color="#70777b"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="900" height="640" rx="34" fill="#050705"/>
+<path d="M45 250 Q450 -10 855 250" fill="none" stroke="#a8e600" stroke-width="14"/>
+<path d="M75 255 450 45 825 255" fill="none" stroke="#a8e600" stroke-width="24" stroke-linejoin="round"/>
+<path d="M160 250 450 90 740 250" fill="none" stroke="url(#steel)" stroke-width="13" stroke-linejoin="round"/>
+<g fill="#75c900"><path d="M110 242l25-76 25 76h-16l16 30h-50l16-30z"/><path d="M168 225l28-98 28 98h-18l18 32h-56l18-32z"/><path d="M676 225l28-98 28 98h-18l18 32h-56l18-32z"/><path d="M734 242l25-76 25 76h-16l16 30h-50l16-30z"/></g>
+<g fill="none" stroke="url(#steel)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M205 225l96-62 24 29-97 63z"/><path d="M190 211l28-31 42 40-28 31z"/>
+<path d="M592 185a78 78 0 1 1 0 125"/><path d="M592 185l-16-24 29 2 14 26"/><path d="M592 310l-16 23 30-1 13-24"/>
+<path d="M592 185l-25 125"/><path d="M545 248h95"/>
+</g>
+<rect x="385" y="168" width="130" height="70" rx="6" fill="#a8e600"/><path d="M450 168v70M385 203h130" stroke="#050705" stroke-width="9"/>
+<path d="M55 282H845" stroke="#a8e600" stroke-width="7"/>
+<text x="450" y="390" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="-5" fill="url(#steel)" stroke="#101510" stroke-width="5" paint-order="stroke">TURNER</text>
+<path d="M75 415H825L790 480H110Z" fill="#171d17" stroke="url(#steel)" stroke-width="8"/>
+<text x="450" y="462" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="55" font-weight="900" letter-spacing="2" fill="#fff">CONSTRUCTION</text>
+<text x="450" y="548" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="70" font-weight="900" font-style="italic" letter-spacing="4" fill="#a8e600">SERVICES</text>
+<path d="M140 575H760" stroke="#a8e600" stroke-width="8"/>
+</svg>
