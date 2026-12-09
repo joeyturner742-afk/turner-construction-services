@@ -2,19 +2,19 @@
   "id": "./",
   "name": "Turner Construction Services",
   "short_name": "Turner TCS",
-  "description": "Turner Construction Services",
-  "start_url": "./owner.html",
+  "description": "Turner Construction Services — Central Alabama",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#050705",
+  "theme_color": "#101510",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./tcs-app-icon.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
