@@ -435,16 +435,32 @@ document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
 document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
 document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
-client.auth.onAuthStateChange(async(event,session)=>{
- if(session?.user){
-  if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');return;}
-  if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){currentUser=session.user;showLocked();return;}
-  currentUser=session.user;showSignedIn(session.user.email);startOwnerRequestAlerts();refreshPushButtonState();
-  if(event==='SIGNED_IN')window.setTimeout(()=>notifyOwnerOfNewSignIn(),0);
-  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}
- }else if(event==='SIGNED_OUT'){showSignedOut();}
+client.auth.onAuthStateChange((event,session)=>{
+ window.setTimeout(async()=>{
+  if(session?.user){
+   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){
+    await client.auth.signOut();
+    showSignedOut('This account is not authorized for Turner Owner Access.');
+    return;
+   }
+   currentUser=session.user;
+   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+    showLocked();
+    return;
+   }
+   showSignedIn(session.user.email);
+   startOwnerRequestAlerts();
+   refreshPushButtonState();
+   if(event==='SIGNED_IN')notifyOwnerOfNewSignIn();
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+    await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);
+   }
+  }else if(event==='SIGNED_OUT'){
+   currentUser=null;
+   showSignedOut();
+  }
+ },0);
 });
-(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;if(sessionStorage.getItem('tcs_owner_locked')==='1'){showLocked();return;}showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
 </script>
 </body>
 </html>
