@@ -229,6 +229,11 @@ async function enablePhonePush(){
    body:JSON.stringify({})
   });
   const result=await response.json().catch(()=>({}));
+  if(response.status===410&&result.stale){
+   try{const oldSubscription=await registration.pushManager.getSubscription();if(oldSubscription)await oldSubscription.unsubscribe();}catch(cleanupError){console.warn('Could not clear the expired browser subscription:',cleanupError);}
+   button.textContent='FINISH PUSH ALERT SETUP';
+   throw new Error('The expired registration has been cleared. Tap FINISH PUSH ALERT SETUP once more to create a fresh phone registration.');
+  }
   if(!response.ok)throw new Error(result.error||'The push test could not be sent yet.');
   button.textContent='PHONE PUSH ALERTS ON';
   showOwnerToast('Phone push is enabled. A test alert has been sent. You can close this website and still receive new estimate alerts.');
