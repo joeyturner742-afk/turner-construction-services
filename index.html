@@ -70,11 +70,11 @@ footer{background:#0c100c;color:white;padding:34px 0 20px}.footer-top{display:fl
 <header><div class="wrap nav">
 <a class="brand" href="#home" aria-label="Turner Construction Services home"><span class="brandmark">TCS</span><span class="brandtext"><strong>TURNER CONSTRUCTION</strong><span>S E R V I C E S</span></span></a>
 <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">MENU ☰</button>
-<nav class="navlinks" id="navLinks" aria-label="Main navigation"><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="owner.html" class="owner-nav-link" aria-label="Private owner access">Owner</a><a href="#estimate-modal" class="navcta">REQUEST AN ESTIMATE ↗</a></nav>
+<nav class="navlinks" id="navLinks" aria-label="Main navigation"><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="owner.html" class="owner-nav-link" aria-label="Private owner sign-in">OWNER LOGIN</a><a href="#estimate-modal" class="navcta">REQUEST AN ESTIMATE ↗</a></nav>
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-inner">
-<div><div class="eyebrow">Turner Construction Services</div><h1>Built with care.<br><em>Done with pride.</em></h1><p class="hero-copy">From decks and screen rooms to repairs and remodeling, get dependable help for the projects that make your house feel more like home.</p><div class="hero-actions"><a class="btn" href="#estimate-modal">REQUEST AN ESTIMATE <span>↗</span></a><a class="btn-outline" href="tel:+13343226149">CALL 334-322-6149</a></div><div class="hero-note"><b>Residential projects</b><span>•</span><span>Prattville · Montgomery · Wetumpka</span></div></div>
+<div><div class="eyebrow">Turner Construction Services</div><h1>Built with care.<br><em>Done with pride.</em></h1><p class="hero-copy">From decks and screen rooms to repairs and remodeling, get dependable help for the projects that make your house feel more like home.</p><div class="hero-actions"><a class="btn" href="#estimate-modal">REQUEST AN ESTIMATE <span>↗</span></a><a class="btn-outline" href="tel:+13343226149">CALL 334-322-6149</a><button class="btn-outline" type="button" id="shareWebsiteBtn" style="background:transparent">SHARE WEBSITE ↗</button></div><p id="shareWebsiteStatus" class="form-note" role="status" aria-live="polite"></p><div class="hero-note"><b>Residential projects</b><span>•</span><span>Prattville · Montgomery · Wetumpka</span></div></div>
 <div class="hero-art"><div class="project-intake-card">
  <div class="intake-visual"><div class="intake-blueprint"><span>TCS</span><i></i><b></b></div><div class="intake-stamp">QUALITY WORK<br>HONEST SERVICE</div></div>
  <div class="intake-content"><div class="intake-kicker">START YOUR PROJECT HERE</div><h2>Show us what you have in mind.</h2><p>Request an estimate and attach pictures of the project—all in one place.</p>
@@ -256,6 +256,32 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
   client.from('turner_site_events').insert({session_id:sessionId,page_path:location.pathname||'/',source:source,referrer_host:referrerHost&&referrerHost!==ownHost?referrerHost:null})
    .then(({error})=>{if(error)console.warn('Page view could not be recorded.');});
  } catch(e){console.warn('Page view tracking unavailable.');}
+})();
+</script>
+
+
+<script>
+(function(){
+ const button=document.getElementById('shareWebsiteBtn');
+ const status=document.getElementById('shareWebsiteStatus');
+ if(!button||!status)return;
+ const publicUrl='https://joeyturner742-afk.github.io/turner-construction-services/';
+ const shareData={title:'Turner Construction Services',text:'Turner Construction Services — decks, porches, screen rooms, patio covers, fencing, repairs and remodeling. Request an estimate here:',url:publicUrl};
+ button.addEventListener('click',async()=>{
+  status.textContent='';
+  if(navigator.share){
+   try{await navigator.share(shareData);status.textContent='Website share opened.';return;}
+   catch(error){if(error&&error.name==='AbortError')return;}
+  }
+  try{
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(publicUrl);}
+   else{
+    const field=document.createElement('textarea');field.value=publicUrl;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+    const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');
+   }
+   status.textContent='Public website link copied. Ready to paste into a text or post.';
+  }catch(error){status.textContent='Copy this public link: '+publicUrl;}
+ });
 })();
 </script>
 
