@@ -1,9 +1,16 @@
 const APP_BASE = new URL("./", self.location.href).pathname;
 const APP_ROOT = new URL(APP_BASE, self.location.origin);
-const APP_ICON = new URL("tcs-app-icon.svg?v=2", APP_ROOT).href;
+const APP_ICON = new URL("tcs-app-icon.svg?v=3", APP_ROOT).href;
 
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => { event.waitUntil(self.clients.claim()); });
+
+// A fetch handler is required by some Android Chrome versions before they offer PWA installation.
+self.addEventListener("fetch", event => {
+  if (event.request.method === "GET") {
+    event.respondWith(fetch(event.request));
+  }
+});
 
 self.addEventListener("push", event => {
   let payload = {};
@@ -32,7 +39,6 @@ self.addEventListener("notificationclick", event => {
       const requested = event.notification.data?.url;
       if (requested) {
         const candidate = new URL(requested, APP_ROOT);
-        // Keep owner alerts inside this GitHub Pages app and always open the owner page.
         if (candidate.origin === self.location.origin &&
             candidate.pathname.startsWith(APP_BASE) &&
             candidate.pathname.endsWith("/owner.html")) {
