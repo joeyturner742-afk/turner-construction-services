@@ -56,7 +56,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><a class="back" href="./">← VIEW WEBSITE</a></div></header>
+<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="installOwnerApp" class="hidden" type="button">INSTALL OWNER APP</button><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
 <main>
 <section class="panel" id="loginPanel">
 <h1>Owner Access</h1>
@@ -427,6 +427,28 @@ async function loadRequests(){
   target.append(card);
  }
 }
+let ownerInstallPrompt=null;
+const ownerInstallButton=document.getElementById('installOwnerApp');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ ownerInstallPrompt=event;
+ ownerInstallButton.classList.remove('hidden');
+});
+window.addEventListener('appinstalled',()=>{
+ ownerInstallPrompt=null;
+ ownerInstallButton.classList.add('hidden');
+});
+ownerInstallButton.addEventListener('click',async()=>{
+ if(!ownerInstallPrompt){
+  loginStatus.textContent='If installation is not offered here, open this page in Chrome and choose Install app from Chrome’s menu.';
+  return;
+ }
+ ownerInstallPrompt.prompt();
+ const choice=await ownerInstallPrompt.userChoice;
+ ownerInstallPrompt=null;
+ ownerInstallButton.classList.add('hidden');
+ loginStatus.textContent=choice.outcome==='accepted'?'Owner Dashboard app installed.':'Installation was not completed. You can try again from Chrome.';
+});
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
