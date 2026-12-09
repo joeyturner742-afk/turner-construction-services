@@ -40,7 +40,12 @@
    });
   };
   function form(doc){
-   editor.replaceChildren();const d=doc?.content||{},wrap=el('div');wrap.style.cssText='background:white;border:1px solid #dce3d7;border-radius:7px;padding:12px;margin:12px 0 24px';
+   const overlay=el('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#f7f9f4;display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;';
+   const bar=el('div');bar.style.cssText='flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;border-bottom:2px solid #a8e600;background:#f7f9f4;';
+   const caption=el('strong','',doc?'EDIT DOCUMENT':'CREATE DOCUMENT');caption.style.cssText='font-size:19px;color:#26351c';
+   const exit=el('button','secondary','✕ BACK');exit.style.cssText='padding:11px 15px;font-weight:bold';exit.onclick=()=>overlay.remove();bar.append(caption,exit);
+   const scroll=el('div');scroll.style.cssText='flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 0 18px;';
+   const d=doc?.content||{},wrap=el('div');wrap.style.cssText='background:white;border:1px solid #dce3d7;border-radius:7px;padding:14px;margin:0 auto 18px;width:100%;max-width:760px;box-sizing:border-box;';
    const grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
    const field=(label,tag='input',value='',wide=false)=>{const box=el('div');if(wide)box.style.gridColumn='1/-1';box.append(el('label','',label));const input=el(tag);input.style.cssText='width:100%;max-width:none;padding:10px;border:1px solid #cbd5c5;border-radius:5px;font:inherit';if(tag==='textarea')input.rows=4;input.value=value??'';box.append(input);grid.append(box);return input;};
    const type=field('DOCUMENT TYPE','select',doc?.doc_type||'Estimate');['Estimate','Contract','Invoice','Change Order','Receipt'].forEach(v=>type.add(new Option(v,v)));
@@ -61,9 +66,9 @@
     const payload={request_id:row.id,doc_type:type.value,title:title.value.trim()||type.value,content:{scope:scope.value,items:parsed,subtotal:s,tax:t,total:grand,terms:terms.value,notes:notes.value},status:'Draft'};
     const z=doc?.id?await client.from('turner_customer_documents').update(payload).eq('id',doc.id):await client.from('turner_customer_documents').insert(payload);
     save.disabled=false;if(z.error){status.textContent='Save failed: '+z.error.message;return;}
-    editor.replaceChildren();await refresh();
+    overlay.remove();await refresh();
    };
-   cancel.onclick=()=>editor.replaceChildren();const actions=el('div');actions.style.cssText='position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f7f9f4;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid #dce3d7;margin-top:12px';save.style.cssText='flex:1;min-width:150px;padding:14px;font-weight:bold';cancel.style.cssText='padding:14px';actions.append(save,cancel);wrap.append(grid,actions,status);editor.append(wrap);
+   cancel.onclick=()=>overlay.remove();const actions=el('div');actions.style.cssText='position:sticky;bottom:0;z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f7f9f4;padding:12px 0;border-top:1px solid #dce3d7;margin-top:12px';save.style.cssText='flex:1;min-width:150px;padding:14px;font-weight:bold';cancel.style.cssText='padding:14px';actions.append(save,cancel);wrap.append(grid,actions,status);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
   }
   create.onclick=()=>form(null);await refresh();
  };
