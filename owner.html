@@ -245,23 +245,29 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-wor
 
 document.getElementById('refreshAnalytics').addEventListener('click',loadAnalytics);
 
+let galleryOrderSaving=false;
 async function saveGalleryOrder(){
  const status=document.getElementById('galleryStatus');
+ if(galleryOrderSaving)return false;
+ galleryOrderSaving=true;
  status.textContent='Saving photo order…';
- const ordered=[...galleryRows];
- // Move every row into a unique temporary range first. This avoids collisions
- // when the database enforces a unique sort_order while two photos swap places.
- for(let i=0;i<ordered.length;i++){
-  const {error}=await client.from('turner_project_photos').update({sort_order:-100000-i}).eq('id',ordered[i].id);
-  if(error){status.textContent='Could not prepare photo order: '+error.message+' · Reloading saved order.';await loadGallery();return false;}
+ document.querySelectorAll('.gallery-order button,.drag-handle').forEach(button=>button.disabled=true);
+ try{
+  const {error}=await client.rpc('turner_reorder_project_photos',{
+   photo_ids:galleryRows.map(row=>row.id)
+  });
+  if(error)throw error;
+  galleryRows=galleryRows.map((row,index)=>({...row,sort_order:index}));
+  status.textContent='Photo order saved. The public gallery now uses this order.';
+  return true;
+ }catch(error){
+  status.textContent='Photo order was not saved: '+(error.message||'Please refresh and try again.');
+  await loadGallery();
+  return false;
+ }finally{
+  galleryOrderSaving=false;
+  document.querySelectorAll('.gallery-order button,.drag-handle').forEach(button=>button.disabled=false);
  }
- for(let i=0;i<ordered.length;i++){
-  const {error}=await client.from('turner_project_photos').update({sort_order:i}).eq('id',ordered[i].id);
-  if(error){status.textContent='Could not save photo order: '+error.message+' · Reloading saved order.';await loadGallery();return false;}
- }
- galleryRows=ordered.map((row,i)=>({...row,sort_order:i}));
- status.textContent='Photo order saved. Your public website is updated.';
- return true;
 }
 let activeGalleryDrag=null;
 function beginGalleryDrag(event,id,handle){
@@ -311,11 +317,12 @@ document.addEventListener('pointercancel',()=>{
  loadGallery();
 });
 async function moveGalleryPhoto(index,delta){
+ if(galleryOrderSaving)return;
  const next=index+delta;if(next<0||next>=galleryRows.length)return;
  const [row]=galleryRows.splice(index,1);galleryRows.splice(next,0,row);
  renderGallery();
- await saveGalleryOrder();
- renderGallery();
+ const saved=await saveGalleryOrder();
+ if(saved)renderGallery();
 }
 function openPhotoPreview(url,alt){
  let modal=document.getElementById('photoPreview');
@@ -354,8 +361,8 @@ async function loadGallery(){
  if(error){status.textContent='Could not load project photos: '+error.message;return;}
  galleryRows=data||[];
  if(!galleryRows.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
- status.textContent=galleryRows.length+' photo(s) are currently published. Tap a photo to enlarge it. Use MOVE UP or MOVE DOWN to change its position.';
- document.getElementById('gallerySummary').textContent='Rearrange or remove published photos · '+galleryRows.length;
+ status.textContent=galleryRows.length+' photo(s) are published. Tap any thumbnail to view it full-size. Use the MOVE UP and MOVE DOWN buttons to set the public display order.';
+ document.getElementById('gallerySummary').textContent='Manage and arrange published photos · '+galleryRows.length;
  renderGallery();
 }
 async function uploadSelected(){
