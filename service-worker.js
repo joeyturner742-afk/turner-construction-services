@@ -1,26 +1,55 @@
 const APP_BASE = new URL("./", self.location.href).pathname;
-const APP_ICON = new URL("tcs-app-icon.svg?v=2", self.location.href).href;
+const APP_ROOT = new URL(APP_BASE, self.location.origin);
+const APP_ICON = new URL("tcs-app-icon.svg?v=2", APP_ROOT).href;
+
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => { event.waitUntil(self.clients.claim()); });
+
 self.addEventListener("push", event => {
   let payload = {};
-  try { payload = event.data ? event.data.json() : {}; }
-  catch (_) { payload = { body: event.data ? event.data.text() : "A new project request is waiting." }; }
-  event.waitUntil(self.registration.showNotification(payload.title || "Turner Construction Services", {
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (_) {
+    payload = { body: event.data ? event.data.text() : "A new project request is waiting." };
+  }
+
+  event.waitUntil(self.registration.showNotification(payload.title || "Turner Owner", {
     body: payload.body || "A new customer estimate request is waiting in your Owner Dashboard.",
-    icon: APP_ICON, badge: APP_ICON,
-    tag: payload.tag || "tcs-estimate-request", renotify: true,
-    data: { url: payload.url || (APP_BASE + "owner.html") }
+    icon: APP_ICON,
+    badge: APP_ICON,
+    tag: payload.tag || "tcs-estimate-request",
+    renotify: true,
+    data: { url: payload.url || new URL("owner.html", APP_ROOT).href }
   }));
 });
+
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || (APP_BASE + "owner.html"), self.location.origin).href;
+
   event.waitUntil((async () => {
+    let target = new URL("owner.html", APP_ROOT);
+    try {
+      const requested = event.notification.data?.url;
+      if (requested) {
+        const candidate = new URL(requested, APP_ROOT);
+        // Keep owner alerts inside this GitHub Pages app and always open the owner page.
+        if (candidate.origin === self.location.origin &&
+            candidate.pathname.startsWith(APP_BASE) &&
+            candidate.pathname.endsWith("/owner.html")) {
+          target = candidate;
+        }
+      }
+    } catch (_) {}
+
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) if (client.url.startsWith(self.location.origin) && "focus" in client) {
-      await client.navigate(target); return client.focus();
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        try {
+          await client.navigate(target.href);
+          return client.focus();
+        } catch (_) {}
+      }
     }
-    return self.clients.openWindow(target);
+    return self.clients.openWindow(target.href);
   })());
 });
