@@ -4,7 +4,7 @@ LIVE WEBSITE
 https://joeyturner742-afk.github.io/turner-construction-services/
 
 OWNER DASHBOARD
-https://joeyturner742-afk.github.io/turner-construction-services/owner.html
+Private owner sign-in only. Do not share owner access with customers.
 
 BUSINESS DETAILS
 Business: Turner Construction Services
