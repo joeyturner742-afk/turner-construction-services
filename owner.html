@@ -24,7 +24,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0}.hint{font-size:12px;margin:7px 0 0}
 .gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;margin-top:17px}
-.photo-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;min-width:0;transition:transform .12s,border-color .12s}.photo-card.dragging{opacity:.45;border:2px dashed #6b8d36}.photo-card.drag-over{border:2px solid #8fbd26;transform:scale(1.02)}.drag-handle{display:block;width:100%;margin:0!important;padding:12px!important;border:0;border-radius:0;background:#edf4df;color:#26351b;font-weight:900;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.drag-handle:active{cursor:grabbing}.photo-card.dragging{opacity:.65}.photo-card.drag-over{border:2px solid #8fbd26}
+.photo-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;min-width:0;transition:transform .12s,border-color .12s}.photo-card.dragging{opacity:.45;border:2px dashed #6b8d36}.photo-card.drag-over{border:2px solid #8fbd26;transform:scale(1.02)}.photo-reorder-hint{margin-top:8px;padding:8px 5px;text-align:center;background:#f1f4ed;color:#58644f;border-radius:5px;font-size:10px;font-weight:800}
 .photo-card img{display:block;width:100%;height:150px;object-fit:cover;background:#e9eee4}
 .photo-card .photo-meta{padding:11px}.photo-card strong{display:block;font-size:13px;overflow-wrap:anywhere}.photo-card small{display:block;color:var(--muted);margin-top:4px}
 .photo-card button{margin:10px 0 0;padding:8px 11px;font-size:11px}
@@ -51,7 +51,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .photo-preview{position:fixed;inset:0;z-index:10000;background:#080b08ed;display:none;align-items:center;justify-content:center;padding:18px}
 .photo-preview.open{display:flex}.photo-preview img{max-width:96vw;max-height:88vh;object-fit:contain;border-radius:6px}
 .photo-preview button{position:absolute;top:14px;right:14px;background:#b5e82a;color:#17200f;font-size:16px;padding:12px 16px}
-.gallery-order button{flex:1;width:auto!important;margin:0!important;font-size:10px;padding:9px 5px}.gallery-order button:disabled{opacity:.35}
+.gallery-order button{flex:1;width:auto!important;margin:0!important;font-size:10px;padding:9px 5px}.gallery-order button:disabled{opacity:.35}.photo-reorder-hint{font-size:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -249,6 +249,12 @@ async function saveGalleryOrder(){
  const status=document.getElementById('galleryStatus');
  status.textContent='Saving photo order…';
  const ordered=[...galleryRows];
+ // Move every row into a unique temporary range first. This avoids collisions
+ // when the database enforces a unique sort_order while two photos swap places.
+ for(let i=0;i<ordered.length;i++){
+  const {error}=await client.from('turner_project_photos').update({sort_order:-100000-i}).eq('id',ordered[i].id);
+  if(error){status.textContent='Could not prepare photo order: '+error.message+' · Reloading saved order.';await loadGallery();return false;}
+ }
  for(let i=0;i<ordered.length;i++){
   const {error}=await client.from('turner_project_photos').update({sort_order:i}).eq('id',ordered[i].id);
   if(error){status.textContent='Could not save photo order: '+error.message+' · Reloading saved order.';await loadGallery();return false;}
@@ -336,7 +342,7 @@ function renderGallery(){
   const up=document.createElement('button');up.type='button';up.className='secondary';up.textContent='↑ MOVE UP';up.disabled=index===0;up.addEventListener('click',()=>moveGalleryPhoto(index,-1));
   const down=document.createElement('button');down.type='button';down.className='secondary';down.textContent='↓ MOVE DOWN';down.disabled=index===galleryRows.length-1;down.addEventListener('click',()=>moveGalleryPhoto(index,1));
   order.append(up,down);
-  const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='☝ HOLD & DRAG TO REORDER';handle.setAttribute('aria-label','Press and hold, then drag this photo to a new position');handle.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,handle));
+  const handle=document.createElement('div');handle.className='photo-reorder-hint';handle.textContent='Use MOVE UP / MOVE DOWN to reorder';
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
   meta.append(title,category,order,handle,del);card.append(img,meta);target.append(card);
@@ -348,7 +354,7 @@ async function loadGallery(){
  if(error){status.textContent='Could not load project photos: '+error.message;return;}
  galleryRows=data||[];
  if(!galleryRows.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
- status.textContent=galleryRows.length+' photo(s) are currently published. Press and hold a photo handle, drag it above or below another photo, then release to save.';
+ status.textContent=galleryRows.length+' photo(s) are currently published. Tap a photo to enlarge it. Use MOVE UP or MOVE DOWN to change its position.';
  document.getElementById('gallerySummary').textContent='Rearrange or remove published photos · '+galleryRows.length;
  renderGallery();
 }
