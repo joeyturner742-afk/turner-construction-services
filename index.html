@@ -138,7 +138,7 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
      bitmap.close();
      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.76));
      canvas.width=1;canvas.height=1;
-     if(blob)prepared=new File([blob],photo.name.replace(/\\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+     if(blob)prepared=new File([blob],photo.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
     }catch(compressionError){prepared=photo;}
    }
    totalPhotoBytes+=prepared.size;
