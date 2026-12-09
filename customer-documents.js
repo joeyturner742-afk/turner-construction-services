@@ -1,5 +1,5 @@
 (function(){
- const LOGO='https://joeyturner742-afk.github.io/turner-construction-services/tcs-app-icon.svg';
+ const LOGO='https://joeyturner742-afk.github.io/turner-construction-services/turner-construction-services-logo.svg';
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
  const money=n=>Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
