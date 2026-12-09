@@ -252,9 +252,12 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
    else if(/(^|\.)bing\.com$/.test(referrerHost))source='Bing';
    else source=referrerHost;
   }
-  const client=window.supabase.createClient('https://atkcqeeafsxrenuuwbbb.supabase.co','sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9');
-  client.from('turner_site_events').insert({session_id:sessionId,page_path:location.pathname||'/',source:source,referrer_host:referrerHost&&referrerHost!==ownHost?referrerHost:null})
-   .then(({error})=>{if(error)console.warn('Page view could not be recorded.');});
+  fetch('https://atkcqeeafsxrenuuwbbb.supabase.co/functions/v1/turner-site-analytics',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':'sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9'},
+   body:JSON.stringify({session_id:sessionId,page_path:location.pathname||'/',source:source,referrer_host:referrerHost&&referrerHost!==ownHost?referrerHost:null}),
+   keepalive:true
+  }).catch(()=>console.warn('Page view tracking unavailable.'));
  } catch(e){console.warn('Page view tracking unavailable.');}
 })();
 </script>
