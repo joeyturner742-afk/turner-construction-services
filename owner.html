@@ -119,6 +119,13 @@ let galleryRows=[];
 function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.remove('hidden');document.getElementById('unlockSavedSession').classList.add('hidden');document.getElementById('fullSignOut').classList.add('hidden');if(message)loginStatus.textContent=message;}
 function showLocked(message='Owner dashboard locked. Your secure session is still saved on this phone.'){loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.add('hidden');document.getElementById('unlockSavedSession').classList.remove('hidden');document.getElementById('fullSignOut').classList.remove('hidden');loginStatus.textContent=message;}
 function showSignedIn(email){sessionStorage.removeItem('tcs_owner_locked');loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+async function notifyOwnerOfNewSignIn(){
+ try{
+  const {data,error}=await client.functions.invoke('turner-owner-login-alert',{body:{}});
+  if(error)console.warn('Owner sign-in alert could not be delivered:',error.message);
+  else if(data?.sent===0)console.info('No other registered owner device is available for sign-in alerts.');
+ }catch(error){console.warn('Owner sign-in alert unavailable.',error);}
+}
 async function compressPhoto(file){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(file.name+': please use a JPG, PNG or WebP photo.');
  let bitmap;
@@ -420,6 +427,7 @@ client.auth.onAuthStateChange(async(event,session)=>{
   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');return;}
   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){currentUser=session.user;showLocked();return;}
   currentUser=session.user;showSignedIn(session.user.email);startOwnerRequestAlerts();refreshPushButtonState();
+  if(event==='SIGNED_IN')notifyOwnerOfNewSignIn();
   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}
  }else if(event==='SIGNED_OUT'){showSignedOut();}
 });
