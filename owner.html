@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101510">
-<link rel="manifest" href="./owner-manifest.webmanifest">
+
 <title>Owner Access | Turner Construction Services</title>
 <style>
 :root{--green:#b5e82a;--dark:#101510;--ink:#1b2419;--muted:#65705f;--line:#dce3d7;--paper:#f5f7f2}
@@ -56,11 +56,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="action-link" aria-label="Open this private owner dashboard in Google Chrome on Android" href="intent://joeyturner742-afk.github.io/turner-construction-services/owner.html#Intent;scheme=https;package=com.android.chrome;end">OPEN IN CHROME ↗</a><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
+<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
 <main>
 <section class="panel" id="loginPanel">
 <h1>Owner Access</h1>
-<p>Sign in to manage the public project gallery and review private customer estimate requests. On Android, use <strong>OPEN IN CHROME</strong> first if this page opened inside another app; then install the Owner Dashboard from Chrome so its icon opens this private page directly.</p>
+<p>This private area is part of the Turner Construction Services website. Only the authorized owner account can open the dashboard and its private customer information.</p>
 <label for="ownerEmail">OWNER EMAIL</label><input id="ownerEmail" type="email" value="joeyturner742@gmail.com" readonly>
 <button id="sendLink">EMAIL ME A SECURE SIGN-IN LINK</button>
 <button id="unlockSavedSession" class="secondary hidden" type="button">UNLOCK SAVED OWNER SESSION</button>
@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
  <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3><p class="meta">Loading traffic sources…</p></div>
- <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics. Traffic sources are based on available referral and campaign information; some visits will show as Direct / unknown.</p><p class="hint">Install Turner Construction Services from your Chrome menu to keep an app icon on your phone. Enable phone push alerts below; new estimate requests can then alert you even when this dashboard is closed.</p>
+ <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics. Traffic sources are based on available referral and campaign information; some visits will show as Direct / unknown.</p><p class="hint">Enable phone alerts below to receive notifications about new estimate requests.</p>
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
 
@@ -112,7 +112,6 @@ const SUPABASE_PUBLIC_KEY='sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9';
 const OWNER_EMAIL='joeyturner742@gmail.com';
 const GALLERY_BUCKET='turner-project-gallery';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage}});
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(error=>console.warn('App install support unavailable:',error));}
 const loginPanel=document.getElementById('loginPanel'),workspace=document.getElementById('workspace');
 const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
 let currentUser=null;
