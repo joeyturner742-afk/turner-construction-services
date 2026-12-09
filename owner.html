@@ -412,6 +412,10 @@ async function loadRequests(){
   const select=document.createElement('select');['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
   select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
   card.append(select);
+  const docToggle=document.createElement('button');docToggle.type='button';docToggle.textContent='📄 OPEN CUSTOMER DOCUMENTS';
+  const docArea=document.createElement('div');docArea.className='hidden';
+  docToggle.onclick=async()=>{docArea.classList.toggle('hidden');if(!docArea.dataset.loaded){docArea.dataset.loaded='yes';await window.openCustomerDocs(row,docArea);}};
+  card.append(docToggle,docArea);
   if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
    const heading=document.createElement('p');heading.className='meta';heading.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(heading);
    const strip=document.createElement('div');strip.className='photos';card.append(strip);
@@ -457,5 +461,6 @@ client.auth.onAuthStateChange((event,session)=>{
  },0);
 });
 </script>
+<script src="./customer-documents.js"></script>
 </body>
 </html>
