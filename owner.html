@@ -56,11 +56,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="installOwnerApp" type="button">ADD OWNER DASHBOARD TO PHONE</button><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
+<header><div class="head"><div class="brand">TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="action-link" href="intent://joeyturner742-afk.github.io/turner-construction-services/owner.html#Intent;scheme=https;package=com.android.chrome;end">OPEN IN CHROME ↗</a><button id="installOwnerApp" type="button">ADD OWNER DASHBOARD TO PHONE</button><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
 <main>
 <section class="panel" id="loginPanel">
 <h1>Owner Access</h1>
-<p>Sign in to manage the public project gallery and review private customer estimate requests.</p>
+<p>Sign in to manage the public project gallery and review private customer estimate requests. On Android, use <strong>OPEN IN CHROME</strong> first if this page opened inside another app; then install the Owner Dashboard from Chrome so its icon opens this private page directly.</p>
 <label for="ownerEmail">OWNER EMAIL</label><input id="ownerEmail" type="email" value="joeyturner742@gmail.com" readonly>
 <button id="sendLink">EMAIL ME A SECURE SIGN-IN LINK</button>
 <button id="unlockSavedSession" class="secondary hidden" type="button">UNLOCK SAVED OWNER SESSION</button>
