@@ -166,6 +166,20 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 /* Privacy-friendly page-view counter with traffic-source attribution. */
 (function(){
  try {
+  const exclusionKey='tcs_exclude_owner_views_v1';
+  const trackingParams=new URLSearchParams(location.search);
+  if(trackingParams.get('tcs_exclude')==='1'){
+   localStorage.setItem(exclusionKey,'1');
+   trackingParams.delete('tcs_exclude');
+   const cleanUrl=location.pathname+(trackingParams.toString()?'?'+trackingParams.toString():'')+location.hash;
+   history.replaceState({},'',cleanUrl);
+  }else if(trackingParams.get('tcs_include')==='1'){
+   localStorage.removeItem(exclusionKey);
+   trackingParams.delete('tcs_include');
+   const cleanUrl=location.pathname+(trackingParams.toString()?'?'+trackingParams.toString():'')+location.hash;
+   history.replaceState({},'',cleanUrl);
+  }
+  if(localStorage.getItem(exclusionKey)==='1')return;
   const key='tcs_visitor_session_v1';
   let sessionId=localStorage.getItem(key);
   if(!sessionId){sessionId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));localStorage.setItem(key,sessionId);}
