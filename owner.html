@@ -24,7 +24,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0}.hint{font-size:12px;margin:7px 0 0}
 .gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;margin-top:17px}
-.photo-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;min-width:0}
+.photo-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;min-width:0;transition:transform .12s,border-color .12s}.photo-card.dragging{opacity:.45;border:2px dashed #6b8d36}.photo-card.drag-over{border:2px solid #8fbd26;transform:scale(1.02)}.drag-handle{display:block;width:100%;margin:0!important;padding:12px!important;border:0;border-radius:0;background:#edf4df;color:#26351b;font-weight:900;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.drag-handle:active{cursor:grabbing}
 .photo-card img{display:block;width:100%;height:150px;object-fit:cover;background:#e9eee4}
 .photo-card .photo-meta{padding:11px}.photo-card strong{display:block;font-size:13px;overflow-wrap:anywhere}.photo-card small{display:block;color:var(--muted);margin-top:4px}
 .photo-card button{margin:10px 0 0;padding:8px 11px;font-size:11px}
@@ -243,16 +243,41 @@ async function saveGalleryOrder(){
  status.textContent='Photo order saved. Your public website is updated.';
  return true;
 }
-async function moveGalleryPhoto(id,direction){
- const index=galleryRows.findIndex(row=>row.id===id),next=index+direction;
- if(index<0||next<0||next>=galleryRows.length)return;
- [galleryRows[index],galleryRows[next]]=[galleryRows[next],galleryRows[index]];
- renderGallery();
- document.querySelectorAll('.gallery-order button').forEach(button=>button.disabled=true);
- await saveGalleryOrder();
- renderGallery();
+let activeGalleryDrag=null;
+function beginGalleryDrag(event,id,handle){
+ if(event.button!==undefined&&event.button!==0)return;
+ event.preventDefault();
+ activeGalleryDrag={id,pointerId:event.pointerId,handle,moved:false};
+ handle.setPointerCapture?.(event.pointerId);
 }
-function renderGallery(){
+document.addEventListener('pointermove',event=>{
+ if(!activeGalleryDrag||event.pointerId!==activeGalleryDrag.pointerId)return;
+ const target=document.elementFromPoint(event.clientX,event.clientY);
+ const card=target?.closest?.('.photo-card[data-photo-id]');
+ if(!card)return;
+ const overId=card.dataset.photoId;
+ if(overId===activeGalleryDrag.id)return;
+ const from=galleryRows.findIndex(row=>row.id===activeGalleryDrag.id);
+ const to=galleryRows.findIndex(row=>row.id===overId);
+ if(from<0||to<0)return;
+ const [moved]=galleryRows.splice(from,1);
+ galleryRows.splice(to,0,moved);
+ activeGalleryDrag.moved=true;
+ renderGallery(activeGalleryDrag.id,overId);
+});
+document.addEventListener('pointerup',async event=>{
+ if(!activeGalleryDrag||event.pointerId!==activeGalleryDrag.pointerId)return;
+ const moved=activeGalleryDrag.moved;
+ activeGalleryDrag=null;
+ document.querySelectorAll('.photo-card').forEach(card=>card.classList.remove('dragging','drag-over'));
+ if(moved){await saveGalleryOrder();renderGallery();}
+});
+document.addEventListener('pointercancel',()=>{
+ if(!activeGalleryDrag)return;
+ activeGalleryDrag=null;
+ loadGallery();
+});
+function renderGallery(draggingId=null,overId=null){
  const target=document.getElementById('galleryList');target.replaceChildren();
  galleryRows.forEach((row,index)=>{
   const card=document.createElement('article');card.className='photo-card';
@@ -260,13 +285,10 @@ function renderGallery(){
   const meta=document.createElement('div');meta.className='photo-meta';
   const title=document.createElement('strong');title.textContent=(index+1)+'. '+(row.title||row.category);
   const category=document.createElement('small');category.textContent=row.category;
-  const order=document.createElement('div');order.className='gallery-order';
-  const up=document.createElement('button');up.className='secondary';up.textContent='↑ MOVE UP';up.disabled=index===0;up.setAttribute('aria-label','Move photo up');up.addEventListener('click',()=>moveGalleryPhoto(row.id,-1));
-  const down=document.createElement('button');down.className='secondary';down.textContent='↓ MOVE DOWN';down.disabled=index===galleryRows.length-1;down.setAttribute('aria-label','Move photo down');down.addEventListener('click',()=>moveGalleryPhoto(row.id,1));
-  order.append(up,down);
+  const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='☝ HOLD & DRAG TO REORDER';handle.setAttribute('aria-label','Press and hold, then drag this photo to a new position');handle.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,handle));
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
-  meta.append(title,category,order,del);card.append(img,meta);target.append(card);
+  meta.append(title,category,handle,del);card.append(img,meta);target.append(card);
  });
 }
 async function loadGallery(){
