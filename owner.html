@@ -63,12 +63,14 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 <p>Sign in to manage the public project gallery and review private customer estimate requests.</p>
 <label for="ownerEmail">OWNER EMAIL</label><input id="ownerEmail" type="email" value="joeyturner742@gmail.com" readonly>
 <button id="sendLink">EMAIL ME A SECURE SIGN-IN LINK</button>
+<button id="unlockSavedSession" class="secondary hidden" type="button">UNLOCK SAVED OWNER SESSION</button>
+<button id="fullSignOut" class="danger hidden" type="button">FULL SIGN OUT OF THIS DEVICE</button>
 <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
 </section>
 <div id="workspace" class="hidden">
 <section class="panel top-actions">
  <div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div>
- <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">SIGN OUT</button></div>
+ <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">LOCK OWNER ACCESS</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></div>
 </section>
 
 <section class="panel" id="analyticsPanel">
@@ -114,8 +116,9 @@ const loginPanel=document.getElementById('loginPanel'),workspace=document.getEle
 const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
 let currentUser=null;
 let galleryRows=[];
-function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');if(message)loginStatus.textContent=message;}
-function showSignedIn(email){loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.remove('hidden');document.getElementById('unlockSavedSession').classList.add('hidden');document.getElementById('fullSignOut').classList.add('hidden');if(message)loginStatus.textContent=message;}
+function showLocked(message='Owner dashboard locked. Your secure session is still saved on this phone.'){loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.add('hidden');document.getElementById('unlockSavedSession').classList.remove('hidden');document.getElementById('fullSignOut').classList.remove('hidden');loginStatus.textContent=message;}
+function showSignedIn(email){sessionStorage.removeItem('tcs_owner_locked');loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
 async function compressPhoto(file){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(file.name+': please use a JPG, PNG or WebP photo.');
  let bitmap;
@@ -406,7 +409,12 @@ document.getElementById('sendLink').addEventListener('click',async()=>{const but
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 document.getElementById('refreshRequests').addEventListener('click',loadRequests);
-document.getElementById('signOut').addEventListener('click',async()=>{if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}await client.auth.signOut();showSignedOut('You have signed out.');});
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked();}
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
+document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 client.auth.onAuthStateChange(async(event,session)=>{
  if(session?.user){
   if((session.user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');return;}
@@ -414,7 +422,7 @@ client.auth.onAuthStateChange(async(event,session)=>{
   if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}
  }else if(event==='SIGNED_OUT'){showSignedOut();}
 });
-(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
+(async()=>{const {data}=await client.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER_EMAIL){currentUser=data.session.user;if(sessionStorage.getItem('tcs_owner_locked')==='1'){showLocked();return;}showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);}else if(data.session){await client.auth.signOut();showSignedOut('This account is not authorized for Turner Owner Access.');}})();
 </script>
 </body>
 </html>
