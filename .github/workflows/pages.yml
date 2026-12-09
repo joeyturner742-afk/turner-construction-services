@@ -20,13 +20,70 @@ jobs:
     steps:
       - name: Check out website
         uses: actions/checkout@v4
-      - name: Validate owner gallery and customer inbox
+      - name: Validate website assets and customer workflows
         run: |
           test -s index.html
           test -s owner.html
+          test -s manifest.webmanifest
+          test -s service-worker.js
+          test -s tcs-app-icon.svg
+          test -s robots.txt
+          test -s sitemap.xml
           grep -Fq 'turner_project_photos' index.html
           grep -Fq 'UPLOAD SELECTED PHOTOS' owner.html
           grep -Fq 'turner-customer-uploads' owner.html
+          grep -Fq 'Disallow: /owner.html' robots.txt
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          with open("manifest.webmanifest", encoding="utf-8") as f:
+              manifest = json.load(f)
+          assert manifest.get("name") == "Turner Construction Services"
+          ET.parse("sitemap.xml")
+          PY
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      attrs = dict(attrs)
+                      self.capture = "src" not in attrs and attrs.get("type", "").lower() != "application/ld+json"
+                      self.current = []
+              def handle_data(self, data):
+                  if self.capture:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.capture:
+                      self.parts.append("".join(self.current))
+                      self.capture = False
+
+          checked = 0
+          with tempfile.TemporaryDirectory() as tmp:
+              for filename in ("index.html", "owner.html"):
+                  parser = InlineScripts()
+                  parser.feed(Path(filename).read_text(encoding="utf-8"))
+                  for script in parser.parts:
+                      if not script.strip():
+                          continue
+                      path = Path(tmp) / f"inline-{checked}.js"
+                      path.write_text(script, encoding="utf-8")
+                      subprocess.run(["node", "--check", str(path)], check=True)
+                      checked += 1
+          if checked == 0:
+              raise SystemExit("No inline JavaScript was checked")
+          print(f"JavaScript syntax passed for {checked} inline scripts.")
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website files
