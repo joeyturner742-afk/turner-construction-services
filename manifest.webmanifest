@@ -1,8 +1,8 @@
 {
   "id": "./",
   "name": "Turner Construction Services",
-  "short_name": "Turner TCS",
-  "description": "Turner Construction Services — Central Alabama",
+  "short_name": "Turner Construction Services",
+  "description": "Turner Construction Services",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
