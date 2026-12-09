@@ -25,6 +25,8 @@ jobs:
           test -s index.html
           test -s owner.html
           test -s manifest.webmanifest
+          test -s owner-manifest.webmanifest
+          test -s icon-192.png
           test -s service-worker.js
           test -s tcs-app-icon.svg
           test -s robots.txt
@@ -36,9 +38,20 @@ jobs:
           python3 - <<'PY'
           import json
           import xml.etree.ElementTree as ET
+          from pathlib import Path
           with open("manifest.webmanifest", encoding="utf-8") as f:
               manifest = json.load(f)
+          with open("owner-manifest.webmanifest", encoding="utf-8") as f:
+              owner_manifest = json.load(f)
           assert manifest.get("name") == "Turner Construction Services"
+          assert owner_manifest.get("name") == "Turner Owner Dashboard"
+          assert owner_manifest.get("start_url") == "./owner.html"
+          assert owner_manifest.get("id") == "./owner.html"
+          assert 'href="./owner-manifest.webmanifest"' in Path("owner.html").read_text(encoding="utf-8")
+          assert "owner.html" not in Path("index.html").read_text(encoding="utf-8")
+          for icon in owner_manifest.get("icons", []):
+              icon_path = icon.get("src", "").split("?", 1)[0].removeprefix("./")
+              assert icon_path and Path(icon_path).is_file(), f"Missing owner app icon: {icon_path}"
           ET.parse("sitemap.xml")
           PY
       - name: Check inline JavaScript syntax
