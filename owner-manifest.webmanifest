@@ -1,11 +1,12 @@
 {
   "id": "./owner.html",
   "name": "Turner Owner Dashboard",
-  "short_name": "Owner Dashboard",
-  "description": "Private owner access for Turner Construction Services",
+  "short_name": "Owner",
+  "description": "Private owner dashboard for Turner Construction Services",
   "start_url": "./owner.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f5f7f2",
   "theme_color": "#101510",
@@ -18,9 +19,15 @@
     },
     {
       "src": "./tcs-app-icon.svg?v=2",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "./tcs-app-icon.svg?v=2",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
