@@ -47,6 +47,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 @media(max-width:700px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:22px}}
 
 .gallery-manage{margin-top:15px;border:1px solid var(--line);border-radius:7px;background:#fbfcf9;overflow:hidden}.gallery-manage summary{cursor:pointer;padding:13px 15px;font-size:13px;font-weight:900;color:#35432d;list-style:none}.gallery-manage summary::-webkit-details-marker{display:none}.gallery-manage summary:after{content:"＋";float:right;color:#607b35;font-size:17px;line-height:1}.gallery-manage[open] summary:after{content:"−"}.gallery-manage .gallery-list{max-height:270px;overflow-y:auto;padding:0 12px 12px;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:0}.gallery-manage .photo-card img{height:92px}.gallery-manage .photo-card .photo-meta{padding:8px}.gallery-manage .photo-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-manage .photo-card small{font-size:10px}.gallery-manage .photo-card button{font-size:10px;padding:7px 8px;margin-top:7px;width:100%}
+.gallery-order{display:flex;gap:6px;margin-top:8px}.gallery-order button{flex:1;width:auto!important;margin:0!important;font-size:10px;padding:9px 5px}.gallery-order button:disabled{opacity:.35}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -108,6 +109,7 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth
 const loginPanel=document.getElementById('loginPanel'),workspace=document.getElementById('workspace');
 const loginStatus=document.getElementById('loginStatus'),inboxStatus=document.getElementById('inboxStatus');
 let currentUser=null;
+let galleryRows=[];
 function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');if(message)loginStatus.textContent=message;}
 function showSignedIn(email){loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
 async function compressPhoto(file){
@@ -229,22 +231,53 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-wor
 
 document.getElementById('refreshAnalytics').addEventListener('click',loadAnalytics);
 
-async function loadGallery(){
- const target=document.getElementById('galleryList'),status=document.getElementById('galleryStatus');target.replaceChildren();status.textContent='Loading photos…';
- const {data,error}=await client.from('turner_project_photos').select('*').order('created_at',{ascending:false});
- if(error){status.textContent='Could not load project photos: '+error.message;return;}
- if(!data.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
- status.textContent=data.length+' photo(s) are currently published on your website.';document.getElementById('gallerySummary').textContent='Manage or remove published photos · '+data.length;
- for(const row of data){
+async function saveGalleryOrder(){
+ const status=document.getElementById('galleryStatus');
+ status.textContent='Saving photo order…';
+ const ordered=[...galleryRows];
+ for(let i=0;i<ordered.length;i++){
+  const {error}=await client.from('turner_project_photos').update({sort_order:i}).eq('id',ordered[i].id);
+  if(error){status.textContent='Could not save photo order: '+error.message+' · Reloading saved order.';await loadGallery();return false;}
+ }
+ galleryRows=ordered.map((row,i)=>({...row,sort_order:i}));
+ status.textContent='Photo order saved. Your public website is updated.';
+ return true;
+}
+async function moveGalleryPhoto(id,direction){
+ const index=galleryRows.findIndex(row=>row.id===id),next=index+direction;
+ if(index<0||next<0||next>=galleryRows.length)return;
+ [galleryRows[index],galleryRows[next]]=[galleryRows[next],galleryRows[index]];
+ renderGallery();
+ document.querySelectorAll('.gallery-order button').forEach(button=>button.disabled=true);
+ await saveGalleryOrder();
+ renderGallery();
+}
+function renderGallery(){
+ const target=document.getElementById('galleryList');target.replaceChildren();
+ galleryRows.forEach((row,index)=>{
   const card=document.createElement('article');card.className='photo-card';
   const img=document.createElement('img');img.loading='lazy';img.alt=row.title||row.category;img.src=client.storage.from(GALLERY_BUCKET).getPublicUrl(row.storage_path).data.publicUrl;
   const meta=document.createElement('div');meta.className='photo-meta';
-  const title=document.createElement('strong');title.textContent=row.title||row.category;
+  const title=document.createElement('strong');title.textContent=(index+1)+'. '+(row.title||row.category);
   const category=document.createElement('small');category.textContent=row.category;
+  const order=document.createElement('div');order.className='gallery-order';
+  const up=document.createElement('button');up.className='secondary';up.textContent='↑ MOVE UP';up.disabled=index===0;up.setAttribute('aria-label','Move photo up');up.addEventListener('click',()=>moveGalleryPhoto(row.id,-1));
+  const down=document.createElement('button');down.className='secondary';down.textContent='↓ MOVE DOWN';down.disabled=index===galleryRows.length-1;down.setAttribute('aria-label','Move photo down');down.addEventListener('click',()=>moveGalleryPhoto(row.id,1));
+  order.append(up,down);
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
-  meta.append(title,category,del);card.append(img,meta);target.append(card);
- }
+  meta.append(title,category,order,del);card.append(img,meta);target.append(card);
+ });
+}
+async function loadGallery(){
+ const target=document.getElementById('galleryList'),status=document.getElementById('galleryStatus');target.replaceChildren();status.textContent='Loading photos…';
+ const {data,error}=await client.from('turner_project_photos').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+ if(error){status.textContent='Could not load project photos: '+error.message;return;}
+ galleryRows=data||[];
+ if(!galleryRows.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
+ status.textContent=galleryRows.length+' photo(s) are currently published. Use MOVE UP or MOVE DOWN to arrange them from start to finish.';
+ document.getElementById('gallerySummary').textContent='Rearrange or remove published photos · '+galleryRows.length;
+ renderGallery();
 }
 async function uploadSelected(){
  const input=document.getElementById('galleryFiles'),files=Array.from(input.files||[]),status=document.getElementById('uploadStatus'),button=document.getElementById('uploadPhotos');
@@ -260,7 +293,8 @@ async function uploadSelected(){
    const path='projects/'+crypto.randomUUID()+'.jpg';
    const {error:uploadError}=await client.storage.from(GALLERY_BUCKET).upload(path,prepared,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});
    if(uploadError)throw new Error(uploadError.message);
-   const {error:insertError}=await client.from('turner_project_photos').insert({title,category,storage_path:path,sort_order:0,is_active:true});
+   const nextOrder=galleryRows.length?Math.max(...galleryRows.map(row=>Number(row.sort_order)||0))+1:0;
+   const {error:insertError}=await client.from('turner_project_photos').insert({title,category,storage_path:path,sort_order:nextOrder,is_active:true});
    if(insertError){await client.storage.from(GALLERY_BUCKET).remove([path]);throw new Error(insertError.message);}
    completed++;
   }catch(error){failures.push(file.name+': '+(error.message||'Upload failed'));}
