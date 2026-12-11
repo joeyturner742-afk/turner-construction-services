@@ -1,7 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turner Construction Services — Customer Document</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:#20271d;font:16px Arial,sans-serif}#status{max-width:760px;margin:15vh auto;padding:24px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}#document{display:none;width:100%;height:100vh;border:0;background:#fff}</style></head>
-<body><div id="status">Opening your document…</div><iframe id="document" title="Your Turner Construction Services document"></iframe>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Turner Construction Services — Customer Document</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f3f5f0;color:#20271d;font:16px/1.5 Arial,sans-serif}.card{width:min(100%,560px);padding:28px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#638b00}.status{color:#52604c;margin:18px 0}.link{display:inline-block;padding:12px 18px;border-radius:4px;background:#a8e600;color:#172010;font-weight:800;text-decoration:none}.link[hidden]{display:none}</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">TURNER CONSTRUCTION <span>SERVICES</span></div>
+<p class="status" id="status" role="status" aria-live="polite">Opening your secure document…</p>
+<a class="link" id="manual" hidden rel="noopener">OPEN DOCUMENT</a>
+</main>
 <script>
-(async()=>{const status=document.getElementById('status'),frame=document.getElementById('document');try{const url=new URLSearchParams(location.search).get('url');if(!url)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');const parsed=new URL(url);if(parsed.protocol!=='https:')throw new Error('This document link is not secure.');const response=await fetch(parsed.href,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store'});if(!response.ok)throw new Error('The document could not be opened ('+response.status+'). Please contact Turner Construction Services for a new link.');const html=await response.text();if(!/^\s*<!doctype\s+html|^\s*<html/i.test(html))throw new Error('The saved document is not in a readable webpage format. Please contact Turner Construction Services.');frame.srcdoc=html;frame.style.display='block';status.style.display='none';}catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}})();
-</script></body></html>
+(()=>{
+ const status=document.getElementById('status');
+ const manual=document.getElementById('manual');
+ try{
+  const raw=new URLSearchParams(location.search).get('url');
+  if(!raw)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
+  const target=new URL(raw);
+  const allowedHost=target.hostname==='atkcqeeafsxrenuuwbbb.supabase.co';
+  const allowedPath=target.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/shares/');
+  if(target.protocol!=='https:'||!allowedHost||!allowedPath||!target.searchParams.has('token'))throw new Error('This document link is not valid. Please contact Turner Construction Services for a new link.');
+  manual.href=target.href;
+  manual.hidden=false;
+  status.textContent='Your document is ready. Opening it now…';
+  location.replace(target.href);
+ }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
+})();
+</script>
+</body>
+</html>
