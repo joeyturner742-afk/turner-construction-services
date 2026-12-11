@@ -55,6 +55,12 @@ jobs:
           assert "/storage/v1/object/sign/tcs-shared-documents/shares/" in viewer
           assert "location.replace(target.href)" in viewer
           assert "fetch(" not in viewer
+          owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
+          customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
+          assert "window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail" in owner_docs
+          assert "template_params:{to_email:customer.email" in owner_docs
+          assert "TCSSendCustomerDocumentEmail" in customer_docs
+          assert "mailto:" not in customer_docs
           assert '<div id="workspace" class="hidden">' in owner_html
           ET.parse("sitemap.xml")
           PY
