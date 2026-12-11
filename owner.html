@@ -459,6 +459,7 @@ async function loadRequests(){const loadToken=++requestLoadToken;
    const strip=document.createElement('div');strip.className='photos';card.append(strip);
    for(const path of row.photo_paths){const {data:signed,error:signedError}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(signedError)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
   }else{const none=document.createElement('p');none.className='meta';none.textContent='No photos attached.';card.append(none);}
+  if(loadToken!==requestLoadToken)return;
   target.append(card);
  }
 }
