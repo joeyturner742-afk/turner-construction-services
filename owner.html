@@ -455,7 +455,7 @@ async function openRequestDetail(row){
  const description=document.createElement('p');description.className='details';description.textContent=row.details||'No additional details provided.';card.append(description);
  const actions=document.createElement('div');actions.className='request-actions';
  if(row.email){const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';reply.href='mailto:'+row.email+'?subject='+encodeURIComponent('Turner Construction Services — '+(row.project_type||'project')+' request');actions.append(reply);}
- if(row.phone){const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\\d]/g,'');actions.append(call);}
+ if(row.phone){const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\d]/g,'');actions.append(call);}
  const archive=document.createElement('button');archive.type='button';archive.className=row.status==='Archived'?'secondary':'danger';archive.textContent=row.status==='Archived'?'RESTORE TO INBOX':'ARCHIVE REQUEST';archive.onclick=()=>setRequestArchived(row,row.status!=='Archived');actions.append(archive);
  card.append(actions);
  const docToggle=document.createElement('button');docToggle.type='button';docToggle.className='secondary';docToggle.textContent='📄 OPEN CUSTOMER DOCUMENTS';
