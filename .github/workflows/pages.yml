@@ -52,7 +52,7 @@ jobs:
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
           assert "get('html')" in viewer
-          assert "frame.srcdoc=markup" in viewer
+          assert "document.getElementById('documentFrame').srcdoc=markup" in viewer
           assert "DOWNLOAD WORD DOCUMENT" in viewer
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
