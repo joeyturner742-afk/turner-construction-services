@@ -47,7 +47,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 #ownerToast.show{display:block}
 @media(max-width:700px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:22px}}
 
-.gallery-manage{margin-top:15px;border:1px solid var(--line);border-radius:7px;background:#fbfcf9;overflow:hidden}.gallery-manage summary{cursor:pointer;padding:13px 15px;font-size:13px;font-weight:900;color:#35432d;list-style:none}.gallery-manage summary::-webkit-details-marker{display:none}.gallery-manage summary:after{content:"＋";float:right;color:#607b35;font-size:17px;line-height:1}.gallery-manage[open] summary:after{content:"−"}.gallery-manage .gallery-list{max-height:270px;overflow-y:auto;padding:0 12px 12px;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:0}.gallery-manage .photo-card img{height:92px}.gallery-manage .photo-card .photo-meta{padding:8px}.gallery-manage .photo-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-manage .photo-card small{font-size:10px}.gallery-manage .photo-card button{font-size:10px;padding:7px 8px;margin-top:7px;width:100%}
+.gallery-manage{margin-top:15px;border:1px solid var(--line);border-radius:7px;background:#fbfcf9;overflow:hidden}.gallery-manage summary{cursor:pointer;padding:13px 15px;font-size:13px;font-weight:900;color:#35432d;list-style:none}.gallery-manage summary::-webkit-details-marker{display:none}.gallery-manage summary:after{content:"＋";float:right;color:#607b35;font-size:17px;line-height:1}.gallery-manage[open] summary:after{content:"−"}.gallery-manage .gallery-list{max-height:none;overflow:visible;padding:0 12px 12px;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:0}.gallery-manage .photo-card{touch-action:none;cursor:grab}.gallery-manage .photo-card.dragging{opacity:.55;outline:3px dashed #8fbd26;outline-offset:2px;position:relative;z-index:2}.gallery-manage .photo-card img{pointer-events:none;user-select:none;-webkit-user-drag:none}.gallery-manage .photo-card img{height:92px}.gallery-manage .photo-card .photo-meta{padding:8px}.gallery-manage .photo-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-manage .photo-card small{font-size:10px}.gallery-manage .photo-card button{font-size:10px;padding:7px 8px;margin-top:7px;width:100%}
 .gallery-order{display:flex;gap:6px;margin-top:8px}
 .photo-preview{position:fixed;inset:0;z-index:10000;background:#080b08ed;display:none;align-items:center;justify-content:center;padding:64px 14px 18px}
 .photo-preview.open{display:flex}.photo-preview img{max-width:96vw;max-height:78vh;object-fit:contain;border-radius:6px;position:relative;z-index:1;pointer-events:none}
@@ -296,7 +296,7 @@ async function saveGalleryOrder(){
  if(galleryOrderSaving)return false;
  galleryOrderSaving=true;
  status.textContent='Saving photo order…';
- document.querySelectorAll('.gallery-order button,.drag-handle').forEach(button=>button.disabled=true);
+ document.querySelectorAll('.gallery-order button').forEach(button=>button.disabled=true);
  try{
   const {error}=await client.rpc('turner_reorder_project_photos',{
    photo_ids:galleryRows.map(row=>row.id)
@@ -311,16 +311,17 @@ async function saveGalleryOrder(){
   return false;
  }finally{
   galleryOrderSaving=false;
-  document.querySelectorAll('.gallery-order button,.drag-handle').forEach(button=>button.disabled=false);
+  document.querySelectorAll('.gallery-order button').forEach(button=>button.disabled=false);
  }
 }
-let activeGalleryDrag=null;
-function beginGalleryDrag(event,id,handle){
+let activeGalleryDrag=null;let suppressGalleryPhotoClick=false;
+function beginGalleryDrag(event,id,card){
  if(event.button!==undefined&&event.button!==0)return;
+ if(event.target.closest('button'))return;
  event.preventDefault();
  activeGalleryDrag={id,pointerId:event.pointerId,moved:false};
- handle.classList.add('dragging');
- try{handle.setPointerCapture(event.pointerId);}catch(e){}
+ card.classList.add('dragging');
+ try{card.setPointerCapture(event.pointerId);}catch(e){}
 }
 document.addEventListener('pointermove',event=>{
  if(!activeGalleryDrag||event.pointerId!==activeGalleryDrag.pointerId)return;
@@ -352,6 +353,7 @@ document.addEventListener('pointermove',event=>{
 document.addEventListener('pointerup',async event=>{
  if(!activeGalleryDrag||event.pointerId!==activeGalleryDrag.pointerId)return;
  const moved=activeGalleryDrag.moved;
+ suppressGalleryPhotoClick=moved;window.setTimeout(()=>{suppressGalleryPhotoClick=false;},350);
  activeGalleryDrag=null;
  document.querySelectorAll('.photo-card').forEach(card=>card.classList.remove('dragging','drag-over'));
  if(moved){await saveGalleryOrder();renderGallery();}
@@ -390,7 +392,7 @@ function renderGallery(){
  galleryRows.forEach((row,index)=>{
   const card=document.createElement('article');card.className='photo-card';card.dataset.photoId=row.id;
   const img=document.createElement('img');img.loading='lazy';img.alt=row.title||row.category;img.src=client.storage.from(GALLERY_BUCKET).getPublicUrl(row.storage_path).data.publicUrl;
-  img.style.cursor='zoom-in';img.title='Tap to enlarge';img.addEventListener('click',()=>openPhotoPreview(img.src,img.alt));
+  img.style.cursor='grab';img.title='Press and hold, then drag to rearrange';img.addEventListener('click',()=>{if(!suppressGalleryPhotoClick)openPhotoPreview(img.src,img.alt);});
   const meta=document.createElement('div');meta.className='photo-meta';
   const title=document.createElement('strong');title.textContent=(index+1)+'. '+(row.title||row.category);
   const category=document.createElement('small');category.textContent=row.category;
@@ -398,10 +400,10 @@ function renderGallery(){
   const up=document.createElement('button');up.type='button';up.className='secondary';up.textContent='↑ MOVE UP';up.disabled=index===0;up.dataset.move='-1';up.dataset.index=String(index);
   const down=document.createElement('button');down.type='button';down.className='secondary';down.textContent='↓ MOVE DOWN';down.disabled=index===galleryRows.length-1;down.dataset.move='1';down.dataset.index=String(index);
   order.append(up,down);
-  const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='☝ PRESS, HOLD & DRAG PHOTO';handle.setAttribute('aria-label','Press and hold, then drag this photo to a new position');handle.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,handle));
+  card.setAttribute('aria-label','Project photo '+(index+1)+'. Press and hold anywhere on the photo card, then drag to rearrange.');card.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,card));
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
-  meta.append(title,category,order,handle,del);card.append(img,meta);target.append(card);
+  meta.append(title,category,order,del);card.append(img,meta);target.append(card);
  });
 }
 
@@ -420,7 +422,7 @@ async function loadGallery(){
  if(error){status.textContent='Could not load project photos: '+error.message;return;}
  galleryRows=data||[];
  if(!galleryRows.length){status.textContent='No project photos uploaded yet. Your public gallery will show these as soon as you add them.';document.getElementById('gallerySummary').textContent='Manage published photos · 0';return;}
- status.textContent=galleryRows.length+' photo(s) are published. Tap any thumbnail to view it full-size. Use the MOVE UP and MOVE DOWN buttons to set the public display order.';
+ status.textContent=galleryRows.length+' photo(s) are published. Press and hold any photo, drag it to the position you want, and release. The order saves automatically.';
  document.getElementById('gallerySummary').textContent='Manage and arrange published photos · '+galleryRows.length;
  renderGallery();
 }
