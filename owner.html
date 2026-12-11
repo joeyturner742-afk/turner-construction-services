@@ -469,7 +469,7 @@ document.getElementById('uploadPhotos').addEventListener('click',uploadSelected)
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 document.getElementById('refreshRequests').addEventListener('click',loadRequests);
 
-document.getElementById('toggleRequests').addEventListener('click',()=>{const p=document.getElementById('customerRequestsPanel');p.classList.toggle('hidden');document.getElementById('toggleRequests').textContent=p.classList.contains('hidden')?'CUSTOMER ESTIMATE REQUESTS':'HIDE CUSTOMER REQUESTS';if(!p.classList.contains('hidden'))loadRequests();});
+
 async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
 async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
 document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
