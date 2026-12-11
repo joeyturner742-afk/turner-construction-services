@@ -51,10 +51,9 @@ jobs:
           assert '<meta name="robots" content="noindex,nofollow">' in owner_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
-          assert "atkcqeeafsxrenuuwbbb.supabase.co" in viewer
-          assert "/storage/v1/object/sign/tcs-shared-documents/shares/" in viewer
-          assert "fetch(target.href" in viewer
+          assert "get('html')" in viewer
           assert "frame.srcdoc=markup" in viewer
+          assert "DOWNLOAD WORD DOCUMENT" in viewer
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail" in owner_docs
