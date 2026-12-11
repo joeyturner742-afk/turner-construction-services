@@ -475,6 +475,43 @@ async function openRequestDetail(row){
  const scope=document.createElement('h3');scope.textContent='PROJECT DETAILS';card.append(scope);
  const description=document.createElement('p');description.className='details';description.textContent=row.details||'No additional details provided.';card.append(description);
  const actions=document.createElement('div');actions.className='request-actions';
+ const shareRequest=document.createElement('button');shareRequest.type='button';shareRequest.className='action-link';shareRequest.textContent='↗ SHARE REQUEST + PHOTOS';
+ shareRequest.onclick=async()=>{
+  const original=shareRequest.textContent;shareRequest.disabled=true;shareRequest.textContent='PREPARING REQUEST…';
+  const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const detailsText=['TURNER CONSTRUCTION SERVICES','CUSTOMER PROJECT REQUEST','', 'Submitted: '+new Date(row.created_at||Date.now()).toLocaleString(),'Project: '+(row.project_type||'Not specified'),'Customer: '+(row.customer_name||'Not provided'),'Phone: '+(row.phone||'Not provided'),'Email: '+(row.email||'Not provided'),'Location: '+(row.project_location||'Not provided'),'','PROJECT DETAILS',row.details||'No additional details provided.'].join('\n');
+  try{
+   const photos=[];
+   for(let i=0;i<(Array.isArray(row.photo_paths)?row.photo_paths.length:0);i++){
+    const signed=await client.storage.from('turner-customer-uploads').createSignedUrl(row.photo_paths[i],3600);
+    if(signed.error||!signed.data?.signedUrl)continue;
+    try{
+     const response=await fetch(signed.data.signedUrl);
+     if(!response.ok)continue;
+     const blob=await response.blob();
+     const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read photo'));reader.readAsDataURL(blob);});
+     photos.push({name:'Customer photo '+(i+1),dataUrl});
+    }catch(photoError){console.warn('Could not include customer photo',photoError);}
+   }
+   const photoMarkup=photos.map(photo=>'<figure><img src="'+photo.dataUrl+'" alt="'+photo.name+'"><figcaption>'+photo.name+'</figcaption></figure>').join('');
+   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer project request</title><style>body{font:16px/1.5 Arial,sans-serif;color:#182018;max-width:850px;margin:24px auto;padding:0 18px}header{border-bottom:5px solid #a8e600;padding-bottom:14px}h1{font-size:22px;margin:0}h2{font-size:16px;margin-top:24px;color:#34452a}p{white-space:pre-wrap}.meta{background:#f3f6ed;padding:14px;border-radius:7px}figure{margin:14px 0;padding:10px;border:1px solid #ddd;border-radius:7px}img{display:block;max-width:100%;max-height:650px;object-fit:contain;margin:auto}figcaption{font-size:12px;color:#596454;margin-top:8px}</style></head><body><header><h1>TURNER CONSTRUCTION SERVICES</h1><strong>CUSTOMER PROJECT REQUEST</strong></header><section class="meta"><p>'+escHtml(detailsText)+'</p></section><h2>CUSTOMER PHOTOS ('+photos.length+')</h2>'+photoMarkup+'</body></html>';
+   const file=new File([html],'Turner-Customer-Request-'+(row.customer_name||'Project').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'.html',{type:'text/html'});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({title:'Turner Construction Services — Customer Request',text:'Customer project request with details and attached photos.',files:[file]});
+   }else if(navigator.share){
+    const textBody=detailsText+(row.photo_paths?.length?'\n\n'+row.photo_paths.length+' customer photo(s) are attached to the original request. This browser cannot attach them in the share sheet.':'');
+    await navigator.share({title:'Turner Construction Services — Customer Request',text:textBody});
+    if(row.photo_paths?.length)alert('The request details were shared, but this browser could not attach the photos. Open Customer Documents to view them.');
+   }else if(navigator.clipboard?.writeText){
+    await navigator.clipboard.writeText(detailsText);
+    alert('Request details copied. This browser cannot open the share sheet or attach photos. The original photos remain saved in your private dashboard.');
+   }else{
+    alert('This browser does not support sharing files. The complete request and photos remain saved in your private dashboard.');
+   }
+  }catch(error){if(error?.name!=='AbortError')alert('Could not share this request: '+(error?.message||'Please try again.'));}
+  finally{shareRequest.disabled=false;shareRequest.textContent=original;}
+ };
+ actions.append(shareRequest);
  if(row.email){const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';reply.href='mailto:'+row.email+'?subject='+encodeURIComponent('Turner Construction Services — '+(row.project_type||'project')+' request');actions.append(reply);}
  if(row.phone){const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\d]/g,'');actions.append(call);}
  const archive=document.createElement('button');archive.type='button';archive.className=row.status==='Archived'?'secondary':'danger';archive.textContent=row.status==='Archived'?'RESTORE TO INBOX':'ARCHIVE REQUEST';archive.onclick=()=>setRequestArchived(row,row.status!=='Archived');actions.append(archive);
