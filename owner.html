@@ -552,7 +552,11 @@ document.getElementById('refreshAll').addEventListener('click',async()=>{await P
 document.getElementById('refreshRequests').addEventListener('click',()=>{if(currentMailFolder==='inbox')loadRequests(false);else if(window.loadOwnerMailFolder)window.loadOwnerMailFolder(currentMailFolder);});
 
 
-async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
+async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;await client.removeChannel(channel);}}
+// Automatically hide the private dashboard whenever its page is left, without signing out.
+window.addEventListener('pagehide',()=>{if(currentUser)lockOwnerAccess();});
+// Re-apply the lock if the browser restores this page from its back/forward cache.
+window.addEventListener('pageshow',()=>{if(sessionStorage.getItem('tcs_owner_locked')==='1')showLocked();});
 async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
 document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
