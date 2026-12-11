@@ -21,30 +21,16 @@
  let documentMarkup='';
  manual.addEventListener('click',event=>{event.preventDefault();if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
  try{
-  const raw=new URLSearchParams(location.search).get('url');
-  if(!raw)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
-  const target=new URL(raw);
-  const allowedHost=target.hostname==='atkcqeeafsxrenuuwbbb.supabase.co';
-  const allowedPath=target.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/shares/');
-  if(target.protocol!=='https:'||!allowedHost||!allowedPath||!target.searchParams.has('token'))throw new Error('This document link is not valid. Please contact Turner Construction Services for a new link.');
+  const markup=new URLSearchParams(location.search).get('html');
+  if(!markup||!markup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
   manual.href='#';
   manual.textContent='DOWNLOAD WORD DOCUMENT';
   manual.hidden=false;
-  status.textContent='Loading your document…';
-  fetch(target.href,{cache:'no-store'}).then(response=>{
-   if(!response.ok)throw new Error('The document server returned '+response.status+'.');
-   return response.text();
-  }).then(markup=>{
-   if(!markup||!markup.includes('<'))throw new Error('The document file did not contain a readable page.');
-   const frame=document.getElementById('documentFrame');
-   documentMarkup=markup;
-   frame.srcdoc=markup;
-   status.textContent='Your document is ready.';
-   document.body.classList.add('show-document');
-  }).catch(error=>{
-   status.textContent='We could not display the document inside this page. Tap OPEN DOCUMENT below.';
-   console.error(error);
-  });
+  documentMarkup=markup;
+  document.getElementById('documentFrame').srcdoc=markup;
+  status.textContent='Your document is ready.';
+  document.body.classList.add('show-document');
+
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
 })();
 </script>
