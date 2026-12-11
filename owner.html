@@ -83,10 +83,10 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <button type="button" data-owner-view="analyticsPanel">📊 WEBSITE ACTIVITY</button>
   <button type="button" data-owner-view="ownerSettings">⚙ SETTINGS</button>
  </nav>
- <section id="ownerSettings" class="owner-settings hidden"><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
+ <section id="ownerSettings" class="owner-settings hidden"><h2>Account &amp; Settings</h2><p class="meta">Locking the dashboard does not erase saved customer requests, contacts, photos or documents.</p><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
 </section>
 
-<section class="panel" id="ownerDocuments">
+<section class="panel hidden" id="ownerDocuments">
  <div class="top-actions"><div><h2>My Documents</h2></div><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div>
  <div class="upload-grid">
   <button id="newEstimate">＋ NEW ESTIMATE</button>
@@ -98,8 +98,8 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   
  </div>
  
- <details id="ownerCustomerContacts" style="margin:12px 0;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><summary style="padding:13px;font-weight:900;cursor:pointer">CUSTOMER CONTACTS</summary><div id="ownerCustomerContactsList" style="padding:0 13px 13px"></div></details><div id="ownerDocsList" style="margin-top:14px"></div>
-</section><section class="panel" id="customerRequestsPanel">
+ <div id="ownerDocsList" style="margin-top:14px"></div>
+</section><section class="panel hidden" id="customerContactsView"><div class="top-actions"><div><h2>Customer Contacts</h2><p class="meta">Saved automatically from customer estimate requests and your documents.</p></div><button class="secondary" id="refreshCustomerContacts" type="button">REFRESH CONTACTS</button></div><div id="ownerCustomerContactsList"></div></section><section class="panel" id="customerRequestsPanel">
 <section class="panel" style="margin-bottom:0">
  <div class="top-actions"><div><h2>Inbox</h2><p class="meta">Customer estimate requests</p></div><div><button class="secondary" id="showArchivedRequests" type="button">ARCHIVED</button><button class="secondary" id="refreshRequests">REFRESH</button></div></div>
  <div id="requests"></div><div id="requestDetail" class="hidden"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
@@ -493,18 +493,18 @@ async function loadRequests(showArchived=showingArchivedRequests){
 
 document.getElementById('ownerMenuToggle').addEventListener('click',()=>document.getElementById('ownerMenu').classList.toggle('hidden'));
 function showOwnerView(id){
- ['customerRequestsPanel','ownerDocuments','gallery','analyticsPanel','ownerSettings'].forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
+ ['customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'].forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
  document.getElementById('ownerMenu').classList.add('hidden');
  if(id==='customerRequestsPanel')loadRequests();
- if(id==='ownerDocuments')loadList();
+ if(id==='ownerDocuments')loadList();if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
  if(id==='gallery')loadGallery();
  if(id==='analyticsPanel')loadAnalytics();
 }
 document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.ownerView;showOwnerView(id);if(id==='customerRequestsPanel')loadRequests(false);}));
-document.querySelector('[data-owner-action="contacts"]').addEventListener('click',()=>{showOwnerView('ownerDocuments');const contacts=document.getElementById('ownerCustomerContacts');contacts.open=true;document.getElementById('ownerMenu').classList.add('hidden');if(window.loadOwnerContacts)window.loadOwnerContacts();});
+document.querySelector('[data-owner-action="contacts"]').addEventListener('click',()=>{showOwnerView('customerContactsView');});
 document.getElementById('showArchivedRequests').addEventListener('click',()=>loadRequests(!showingArchivedRequests));
 document.getElementById('customerRequestsPanel').classList.remove('hidden');
-['ownerDocuments','gallery','analyticsPanel','ownerSettings'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+['ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'].forEach(id=>document.getElementById(id).classList.add('hidden'));
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
