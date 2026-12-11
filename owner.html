@@ -498,15 +498,18 @@ async function openRequestDetail(row){
    const file=new File([html],'Turner-Customer-Request-'+(row.customer_name||'Project').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'.html',{type:'text/html'});
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
     await navigator.share({title:'Turner Construction Services — Customer Request',text:'Customer project request with details and attached photos.',files:[file]});
-   }else if(navigator.share){
-    const textBody=detailsText+(row.photo_paths?.length?'\n\n'+row.photo_paths.length+' customer photo(s) are attached to the original request. This browser cannot attach them in the share sheet.':'');
-    await navigator.share({title:'Turner Construction Services — Customer Request',text:textBody});
-    if(row.photo_paths?.length)alert('The request details were shared, but this browser could not attach the photos. Open Customer Documents to view them.');
-   }else if(navigator.clipboard?.writeText){
-    await navigator.clipboard.writeText(detailsText);
-    alert('Request details copied. This browser cannot open the share sheet or attach photos. The original photos remain saved in your private dashboard.');
    }else{
-    alert('This browser does not support sharing files. The complete request and photos remain saved in your private dashboard.');
+    // Keep the photos with the request even when this browser cannot share files.
+    const downloadUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const downloadLink=document.createElement('a');
+    downloadLink.href=downloadUrl;
+    downloadLink.download=file.name;
+    downloadLink.style.display='none';
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+    alert('A complete customer-request file with '+photos.length+' photo(s) has been saved to Downloads. Open that file to view the full request and photos, then use your phone’s Share option to send it.');
    }
   }catch(error){if(error?.name!=='AbortError')alert('Could not share this request: '+(error?.message||'Please try again.'));}
   finally{shareRequest.disabled=false;shareRequest.textContent=original;}
