@@ -55,6 +55,8 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 
 #customerContactsPanel{display:none;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9}#customerContactsPanel.open{display:block}
 #customerRequestsPanel{margin-top:-5px}#customerRequestsPanel .panel{box-shadow:none;padding:0;border:0}
+
+.owner-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}.owner-menu button{margin:0;text-align:left;min-height:48px;background:#f0f4e9}.owner-menu button[data-owner-view="customerRequestsPanel"]{background:var(--green)}.inbox-count{display:inline-block;float:right;background:#172116;color:white;border-radius:20px;padding:2px 8px}.owner-settings{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.inbox-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;padding:14px;background:#fbfcf9;border:1px solid var(--line);border-radius:8px;text-align:left}.inbox-row strong{display:block;font-size:15px}.inbox-row small{display:block;color:var(--muted);margin-top:5px;font-size:12px}.inbox-row .unread-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#8ab51e}.request-detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.request-detail{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fbfcf9}.request-detail h3{margin:8px 0}.request-detail .details{white-space:pre-wrap}.owner-menu.hidden{display:none!important}@media(max-width:480px){.owner-menu{grid-template-columns:1fr 1fr}.owner-menu button{font-size:11px;padding:10px 8px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -71,13 +73,21 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
 </section>
 <div id="workspace" class="hidden">
-<section class="panel top-actions">
- <div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div>
- <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></div>
+<section class="panel">
+ <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div>
+ <nav id="ownerMenu" class="owner-menu hidden" aria-label="Owner dashboard menu">
+  <button type="button" data-owner-view="customerRequestsPanel">📥 INBOX <span id="inboxCount" class="inbox-count">0</span></button>
+  <button type="button" data-owner-view="ownerDocuments">📄 MY DOCUMENTS</button>
+  <button type="button" data-owner-action="contacts">👥 CUSTOMER CONTACTS</button>
+  <button type="button" data-owner-view="gallery">🖼 PROJECT PHOTO GALLERY</button>
+  <button type="button" data-owner-view="analyticsPanel">📊 WEBSITE ACTIVITY</button>
+  <button type="button" data-owner-view="ownerSettings">⚙ SETTINGS</button>
+ </nav>
+ <section id="ownerSettings" class="owner-settings hidden"><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
 </section>
 
 <section class="panel" id="ownerDocuments">
- <div class="top-actions"><div><h2>My Documents</h2></div><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div></div>
+ <div class="top-actions"><div><h2>My Documents</h2></div><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div>
  <div class="upload-grid">
   <button id="newEstimate">＋ NEW ESTIMATE</button>
   <button id="newReceipt" class="secondary">＋ NEW RECEIPT</button>
@@ -91,8 +101,8 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  <details id="ownerCustomerContacts" style="margin:12px 0;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><summary style="padding:13px;font-weight:900;cursor:pointer">CUSTOMER CONTACTS</summary><div id="ownerCustomerContactsList" style="padding:0 13px 13px"></div></details><div id="ownerDocsList" style="margin-top:14px"></div>
 </section><section class="panel" id="customerRequestsPanel">
 <section class="panel" style="margin-bottom:0">
- <div class="top-actions"><div><h2>Customer Estimate Requests</h2></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
- <div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
+ <div class="top-actions"><div><h2>Inbox</h2><p class="meta">Customer estimate requests</p></div><div><button class="secondary" id="showArchivedRequests" type="button">ARCHIVED</button><button class="secondary" id="refreshRequests">REFRESH</button></div></div>
+ <div id="requests"></div><div id="requestDetail" class="hidden"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
 </section>
 </section>
 
@@ -419,51 +429,82 @@ async function uploadSelected(){
  status.textContent=completed+' of '+files.length+' photo(s) uploaded.'+(failures.length?' '+failures.join(' | '):' All uploaded photos are now in the website gallery.');
  await loadGallery();
 }
-async function loadRequests(){const loadToken=++requestLoadToken;
- const target=document.getElementById('requests');target.replaceChildren();inboxStatus.textContent='Loading requests…';
- const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(100);
+let requestLoadToken=0;
+let showingArchivedRequests=false;
+let currentRequestRows=[];
+function showRequestList(){
+ document.getElementById('requestDetail').classList.add('hidden');
+ document.getElementById('requests').classList.remove('hidden');
+}
+async function setRequestArchived(row,archived){
+ const {error}=await client.from('turner_customer_requests').update({status:archived?'Archived':'New'}).eq('id',row.id);
+ if(error){inboxStatus.textContent='Could not update request: '+error.message;return;}
+ inboxStatus.textContent=archived?'Request archived. It is still saved and can be restored.':'Request restored to your inbox.';
+ await loadRequests(showingArchivedRequests);
+}
+async function openRequestDetail(row){
+ const list=document.getElementById('requests'),detail=document.getElementById('requestDetail');
+ list.classList.add('hidden');detail.classList.remove('hidden');detail.replaceChildren();
+ const head=document.createElement('div');head.className='request-detail-head';
+ const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← BACK TO INBOX';back.onclick=showRequestList;
+ const title=document.createElement('h2');title.textContent=row.customer_name||'Customer request';head.append(back,title);detail.append(head);
+ const card=document.createElement('div');card.className='request-detail';
+ const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified')+' · '+(row.status||'New');card.append(meta);
+ const contact=document.createElement('p');contact.className='details';contact.textContent='Phone: '+(row.phone||'Not provided')+'\nEmail: '+(row.email||'Not provided')+'\nLocation: '+(row.project_location||'Not provided');card.append(contact);
+ const scope=document.createElement('h3');scope.textContent='PROJECT DETAILS';card.append(scope);
+ const description=document.createElement('p');description.className='details';description.textContent=row.details||'No additional details provided.';card.append(description);
+ const actions=document.createElement('div');actions.className='request-actions';
+ if(row.email){const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';reply.href='mailto:'+row.email+'?subject='+encodeURIComponent('Turner Construction Services — '+(row.project_type||'project')+' request');actions.append(reply);}
+ if(row.phone){const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\\d]/g,'');actions.append(call);}
+ const archive=document.createElement('button');archive.type='button';archive.className=row.status==='Archived'?'secondary':'danger';archive.textContent=row.status==='Archived'?'RESTORE TO INBOX':'ARCHIVE REQUEST';archive.onclick=()=>setRequestArchived(row,row.status!=='Archived');actions.append(archive);
+ card.append(actions);
+ const docToggle=document.createElement('button');docToggle.type='button';docToggle.className='secondary';docToggle.textContent='📄 OPEN CUSTOMER DOCUMENTS';
+ const docArea=document.createElement('div');docArea.className='hidden';
+ docToggle.onclick=async()=>{docArea.classList.toggle('hidden');if(!docArea.dataset.loaded){docArea.dataset.loaded='yes';if(window.openCustomerDocs)await window.openCustomerDocs(row,docArea);else docArea.textContent='Customer documents are not available right now.';}};
+ card.append(docToggle,docArea);
+ if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
+  const ph=document.createElement('h3');ph.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(ph);
+  const strip=document.createElement('div');strip.className='photos';card.append(strip);
+  for(const path of row.photo_paths){const {data:signed,error}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(error)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
+ }else{const noPhoto=document.createElement('p');noPhoto.className='meta';noPhoto.textContent='No photos attached.';card.append(noPhoto);}
+ detail.append(card);
+}
+async function loadRequests(showArchived=showingArchivedRequests){
+ showingArchivedRequests=!!showArchived;const loadToken=++requestLoadToken;
+ const target=document.getElementById('requests');target.replaceChildren();showRequestList();inboxStatus.textContent='Loading inbox…';
+ document.getElementById('showArchivedRequests').textContent=showingArchivedRequests?'BACK TO INBOX':'ARCHIVED';
+ const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(200);
  if(loadToken!==requestLoadToken)return;
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
- const uniqueRows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
- if(!uniqueRows.length){inboxStatus.textContent='No customer requests yet. New requests will appear here.';return;}
- inboxStatus.textContent=uniqueRows.length+' request(s) loaded.';
- for(const row of uniqueRows){
+ const rows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
+ const filtered=rows.filter(row=>(row.status==='Archived')===showingArchivedRequests);
+ currentRequestRows=filtered;
+ const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>row.status!=='Archived'&&row.status!=='Completed').length);
+ if(!filtered.length){inboxStatus.textContent=showingArchivedRequests?'No archived requests.':'Your inbox is clear. New customer requests will appear here.';return;}
+ inboxStatus.textContent=filtered.length+(showingArchivedRequests?' archived request(s).':' request(s) waiting in your inbox.');
+ for(const row of filtered){
   if(loadToken!==requestLoadToken)return;
-  const card=document.createElement('article');card.className='request';
-  const title=document.createElement('h2');title.textContent=row.customer_name||'Customer request';card.append(title);
-  const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified');card.append(meta);
-  const contact=document.createElement('p');contact.className='meta';contact.textContent='Phone: '+row.phone+(row.email?' · Email: '+row.email:'')+(row.project_location?' · Location: '+row.project_location:'');card.append(contact);
-  const details=document.createElement('p');details.className='details';details.textContent=row.details;card.append(details);
-  const replyActions=document.createElement('div');replyActions.className='request-actions';
-  if(row.email){
-   const reply=document.createElement('a');reply.className='action-link';reply.textContent='✉ REPLY BY EMAIL';
-   const subject='Turner Construction Services — Your '+(row.project_type||'project')+' estimate request';
-   const body='Hi '+(row.customer_name||'there')+',\n\nThank you for contacting Turner Construction Services about your project. I received your request and photos. I would like to follow up with you about the details and next steps.\n\nThank you,\nJoey Turner\nTurner Construction Services\n334-322-6149';
-   reply.href='mailto:'+row.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-   replyActions.append(reply);
-  }
-  if(row.phone){
-   const call=document.createElement('a');call.className='action-link secondary-action';call.textContent='☎ CALL CUSTOMER';call.href='tel:'+row.phone.replace(/[^+\\d]/g,'');replyActions.append(call);
-  }
-  card.append(replyActions);
-  const label=document.createElement('label');label.textContent='REQUEST STATUS';card.append(label);
-  const select=document.createElement('select');['New','Contacted','Quoted','Completed','Archived'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if(value===row.status)option.selected=true;select.append(option);});
-  select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('turner_customer_requests').update({status:select.value}).eq('id',row.id);select.disabled=false;inboxStatus.textContent=error?'Status update failed: '+error.message:'Request status updated.';});
-  card.append(select);
-  const docToggle=document.createElement('button');docToggle.type='button';docToggle.textContent='📄 OPEN CUSTOMER DOCUMENTS';
-  const docArea=document.createElement('div');docArea.className='hidden';
-  docToggle.onclick=async()=>{docArea.classList.toggle('hidden');if(!docArea.dataset.loaded){docArea.dataset.loaded='yes';await window.openCustomerDocs(row,docArea);}};
-  card.append(docToggle,docArea);
-  if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
-   const heading=document.createElement('p');heading.className='meta';heading.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(heading);
-   const strip=document.createElement('div');strip.className='photos';card.append(strip);
-   for(const path of row.photo_paths){const {data:signed,error:signedError}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(signedError)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
-  }else{const none=document.createElement('p');none.className='meta';none.textContent='No photos attached.';card.append(none);}
-  if(loadToken!==requestLoadToken)return;
-  target.append(card);
+  const button=document.createElement('button');button.type='button';button.className='inbox-row';
+  const textBox=document.createElement('span');const name=document.createElement('strong');name.textContent=row.customer_name||'Customer request';
+  const summary=document.createElement('small');summary.textContent=(row.project_type||'Project request')+' · '+new Date(row.created_at).toLocaleDateString()+' · '+(row.status||'New');
+  textBox.append(name,summary);const dot=document.createElement('span');dot.className='unread-dot';button.append(textBox,dot);button.onclick=()=>openRequestDetail(row);target.append(button);
  }
 }
 
+document.getElementById('ownerMenuToggle').addEventListener('click',()=>document.getElementById('ownerMenu').classList.toggle('hidden'));
+function showOwnerView(id){
+ ['customerRequestsPanel','ownerDocuments','gallery','analyticsPanel','ownerSettings'].forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
+ document.getElementById('ownerMenu').classList.add('hidden');
+ if(id==='customerRequestsPanel')loadRequests();
+ if(id==='ownerDocuments')loadList();
+ if(id==='gallery')loadGallery();
+ if(id==='analyticsPanel')loadAnalytics();
+}
+document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>showOwnerView(button.dataset.ownerView)));
+document.querySelector('[data-owner-action="contacts"]').addEventListener('click',()=>{showOwnerView('ownerDocuments');const contacts=document.getElementById('ownerCustomerContacts');contacts.open=true;document.getElementById('ownerMenu').classList.add('hidden');if(window.loadOwnerContacts)window.loadOwnerContacts();});
+document.getElementById('showArchivedRequests').addEventListener('click',()=>loadRequests(!showingArchivedRequests));
+document.getElementById('customerRequestsPanel').classList.remove('hidden');
+['ownerDocuments','gallery','analyticsPanel','ownerSettings'].forEach(id=>document.getElementById(id).classList.add('hidden'));
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:window.location.href.split('#')[0]}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Open it on this device to access Owner Access.';});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
