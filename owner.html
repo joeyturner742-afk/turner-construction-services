@@ -52,6 +52,8 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .photo-preview.open{display:flex}.photo-preview img{max-width:96vw;max-height:78vh;object-fit:contain;border-radius:6px;position:relative;z-index:1;pointer-events:none}
 .photo-preview button{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));right:14px;background:#b5e82a;color:#17200f;font-size:16px;padding:12px 18px;min-width:105px;min-height:46px;pointer-events:auto}
 .gallery-order{display:flex;gap:7px;margin-top:10px}.gallery-order button{flex:1;width:auto!important;margin:0!important;font-size:12px;padding:12px 8px;min-height:42px;touch-action:manipulation;position:relative;z-index:1}.gallery-order button:disabled{opacity:.35}.drag-handle{display:block;width:100%;margin:8px 0 0!important;padding:12px 8px!important;border:0;border-radius:6px;background:#edf4df;color:#26351b;font-weight:900;font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.drag-handle:active{cursor:grabbing}.photo-card.dragging{opacity:.65}.photo-card.drag-over{outline:3px solid #8fbd26;outline-offset:2px}
+
+#customerContactsPanel{display:none;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9}#customerContactsPanel.open{display:block}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -96,15 +98,15 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
  <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3><p class="meta">Loading traffic sources…</p></div>
- <p class="hint">Counts use a random browser identifier. No visitor names, email addresses, or IP addresses are collected for page-view statistics. Traffic sources are based on available referral and campaign information; some visits will show as Direct / unknown.</p><p class="hint">Enable phone alerts below to receive notifications about new estimate requests.</p>
+ 
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
 
 <section class="panel" id="gallery">
  <h2>Project Photo Gallery</h2>
- <p>Upload photos here. They will appear in the public “Our Work” gallery on your website. Customer-submitted photos stay private in the request inbox.</p>
+ 
  <div class="upload-grid">
-  <div class="field"><label for="galleryFiles">CHOOSE PROJECT PHOTOS</label><input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">JPG, PNG or WebP. Select up to 12 at a time. Photos are resized one at a time before upload to reduce phone memory use.</p></div>
+  <div class="field"><label for="galleryFiles">CHOOSE PROJECT PHOTOS</label><input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
   <div class="field"><label for="galleryCategory">PROJECT CATEGORY</label><select id="galleryCategory"><option>Decks &amp; Porches</option><option>Screen Rooms &amp; Patio Covers</option><option>Repairs &amp; Remodeling</option><option>Other Projects</option></select><label for="galleryTitle">PHOTO TITLE (OPTIONAL)</label><input id="galleryTitle" type="text" maxlength="90" placeholder="Example: Covered back porch"></div>
  </div>
  <button id="uploadPhotos">UPLOAD SELECTED PHOTOS</button>
@@ -411,7 +413,7 @@ async function uploadSelected(){
  status.textContent=completed+' of '+files.length+' photo(s) uploaded.'+(failures.length?' '+failures.join(' | '):' All uploaded photos are now in the website gallery.');
  await loadGallery();
 }
-async function loadRequests(){
+async function loadRequests(){const loadToken=++requestLoadToken;
  const target=document.getElementById('requests');target.replaceChildren();inboxStatus.textContent='Loading requests…';
  const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(100);
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
