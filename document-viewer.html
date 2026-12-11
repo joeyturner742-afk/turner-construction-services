@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Turner Construction Services — Customer Document</title>
-<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.5 Arial,sans-serif;background:#f3f5f0;color:#20271d}.card{width:min(100% - 28px,560px);margin:24px auto;padding:24px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#638b00}.status{color:#52604c;margin:18px 0}.link{display:inline-block;padding:12px 18px;border-radius:4px;background:#a8e600;color:#172010;font-weight:800;text-decoration:none}.link[hidden]{display:none}#documentFrame{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:white}body.show-document{background:white}body.show-document .card{display:none}body.show-document #documentFrame{display:block}</style>
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.5 Arial,sans-serif;background:#f3f5f0;color:#20271d}.card{width:min(100% - 28px,560px);margin:24px auto;padding:24px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#638b00}.status{color:#52604c;margin:18px 0}.link{display:inline-block;padding:12px 18px;border-radius:4px;background:#a8e600;color:#172010;font-weight:800;text-decoration:none}.link[hidden]{display:none}#documentFrame{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:white}body.show-document{background:white}body.show-document .card{display:block;position:fixed;z-index:2;top:0;left:0;width:100%;margin:0;padding:8px 12px;background:#fff;border:0;border-bottom:3px solid #a8e600;border-radius:0;box-shadow:0 2px 8px #0002}body.show-document .brand{display:none}body.show-document .status{display:inline-block;margin:0 10px 0 0;font-size:13px}body.show-document .link{padding:8px 12px;font-size:13px}body.show-document #documentFrame{display:block;top:58px;height:calc(100% - 58px)}</style>
 </head>
 <body>
 <main class="card">
@@ -26,6 +26,7 @@
   const allowedPath=target.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/shares/');
   if(target.protocol!=='https:'||!allowedHost||!allowedPath||!target.searchParams.has('token'))throw new Error('This document link is not valid. Please contact Turner Construction Services for a new link.');
   manual.href=target.href;
+  manual.textContent='DOWNLOAD WORD DOCUMENT';
   manual.hidden=false;
   status.textContent='Loading your document…';
   fetch(target.href,{cache:'no-store'}).then(response=>{
@@ -35,6 +36,7 @@
    if(!markup||!markup.includes('<'))throw new Error('The document file did not contain a readable page.');
    const frame=document.getElementById('documentFrame');
    frame.srcdoc=markup;
+   status.textContent='Your document is ready.';
    document.body.classList.add('show-document');
   }).catch(error=>{
    status.textContent='We could not display the document inside this page. Tap OPEN DOCUMENT below.';
