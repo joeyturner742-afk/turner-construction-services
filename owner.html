@@ -77,7 +77,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 </section>
 
 <section class="panel" id="ownerDocuments">
- <div class="top-actions"><div><h2>My Documents</h2><p class="meta">Create estimates, receipts, contracts, invoices, and change orders yourself — no customer request required.</p></div><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div></div></div>
+ <div class="top-actions"><div><h2>My Documents</h2></div><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div></div>
  <div class="upload-grid">
   <button id="newEstimate">＋ NEW ESTIMATE</button>
   <button id="newReceipt" class="secondary">＋ NEW RECEIPT</button>
@@ -87,11 +87,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <button id="toggleOwnerDocs" class="secondary">HIDE DOCUMENTS</button>
   
  </div>
- <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section>
- <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section><div id="ownerDocsList" style="margin-top:14px"></div>
+ 
+ <details id="ownerCustomerContacts" style="margin:12px 0;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><summary style="padding:13px;font-weight:900;cursor:pointer">CUSTOMER CONTACTS</summary><div id="ownerCustomerContactsList" style="padding:0 13px 13px"></div></details><div id="ownerDocsList" style="margin-top:14px"></div>
 </section><section class="panel" id="customerRequestsPanel">
 <section class="panel" style="margin-bottom:0">
- <div class="top-actions"><div><h2>Customer Estimate Requests</h2><p class="meta">Customer details and attached photos are private and only visible in this owner area.</p></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
+ <div class="top-actions"><div><h2>Customer Estimate Requests</h2></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
  <div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
 </section>
 </section>
@@ -106,7 +106,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <div class="metric"><strong id="visitorsAll">—</strong><span>UNIQUE BROWSER VISITORS</span></div>
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
- <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3><p class="meta">Loading traffic sources…</p></div>
+ <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div>
  
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
