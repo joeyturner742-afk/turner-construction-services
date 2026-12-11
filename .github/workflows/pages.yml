@@ -57,6 +57,13 @@ jobs:
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail" in owner_docs
+          send_function = owner_docs.split("async function sendCustomerDocumentEmail", 1)[1].split("window.TCSSendCustomerDocumentEmail", 1)[0]
+          assert "document-viewer.html?html=" in send_function
+          assert "owner.html" not in send_function
+          assert "get('html')" in viewer
+          assert "owner.html" not in viewer
+          assert "client.auth.onAuthStateChange" in owner_html
+          assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "template_params:{to_email:customer.email" in owner_docs
           assert "TCSSendCustomerDocumentEmail" in customer_docs
           assert "mailto:" not in customer_docs
