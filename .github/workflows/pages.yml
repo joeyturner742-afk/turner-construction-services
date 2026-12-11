@@ -50,6 +50,9 @@ jobs:
           assert "owner-manifest.webmanifest" not in owner_html
           assert '<meta name="robots" content="noindex,nofollow">' in owner_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
+          assert "shouldCreateUser:false" in owner_html
+          assert "emailRedirectTo:window.location.origin+window.location.pathname" in owner_html
+          assert "Only open it on your own device." in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
           assert "get('html')" in viewer
           assert "document.getElementById('documentFrame').srcdoc=markup" in viewer
