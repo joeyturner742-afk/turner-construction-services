@@ -39,6 +39,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 .alert-strip p{margin:0;font-size:13px}
 .traffic-sources{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:15px;background:#fbfcf9}
 .traffic-sources h3{font-size:15px;margin:0 0 10px}
+.tracked-links{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9}.tracked-links h3{font-size:15px;margin:0 0 6px}.tracked-links p{font-size:12px;margin:5px 0 10px}.tracked-link-buttons{display:flex;gap:8px;flex-wrap:wrap}.tracked-link-buttons button{margin:0;flex:1;min-width:145px}.tracked-link-status{font-size:12px;font-weight:700;min-height:18px;margin-top:9px;color:#40532f}.theme-dark .tracked-links{background:#293226;border-color:#46523e}
 .source-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .source-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:white;font-size:13px}
 .source-row strong{color:#24351b}
@@ -120,6 +121,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
  <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div>
+ <section class="tracked-links"><h3>📣 Share a Trackable Website Link</h3><p>Copy one of these links into your business Facebook, Nextdoor, or Google Business Profile. Visits from each one will be counted under that source.</p><div class="tracked-link-buttons"><button type="button" data-track-source="facebook">COPY FACEBOOK LINK</button><button type="button" data-track-source="nextdoor">COPY NEXTDOOR LINK</button><button type="button" data-track-source="google">COPY GOOGLE LINK</button></div><div id="trackedLinkStatus" class="tracked-link-status" role="status" aria-live="polite"></div></section>
  
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
@@ -173,6 +175,25 @@ function showOwnerToast(message){
  box.textContent=message;box.classList.add('show');
  window.clearTimeout(showOwnerToast.timer);showOwnerToast.timer=window.setTimeout(()=>box.classList.remove('show'),9000);
 }
+function makeTrackedLink(source){
+ const url=new URL('https://joeyturner742-afk.github.io/turner-construction-services/');
+ url.searchParams.set('utm_source',source);
+ url.searchParams.set('utm_medium',source==='google'?'business_profile':'social');
+ url.searchParams.set('utm_campaign','website');
+ return url.toString();
+}
+async function copyTrackedLink(source){
+ const link=makeTrackedLink(source),status=document.getElementById('trackedLinkStatus');
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(link);
+  else{const field=document.createElement('textarea');field.value=link;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');}
+  if(status)status.textContent=source.toUpperCase()+' link copied. Paste it into your '+(source==='google'?'Google Business Profile':source.charAt(0).toUpperCase()+source.slice(1))+' page or post.';
+ }catch(error){
+  if(status)status.textContent='Copy was blocked. Select and copy this link: '+link;
+  else window.prompt('Copy this tracked link:',link);
+ }
+}
+document.querySelectorAll('[data-track-source]').forEach(button=>button.addEventListener('click',()=>copyTrackedLink(button.dataset.trackSource)));
 async function loadAnalytics(){
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
  const weekStart=new Date(Date.now()-7*24*60*60*1000).toISOString();
