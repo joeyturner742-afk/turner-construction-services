@@ -77,7 +77,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 </section>
 
 <section class="panel" id="ownerDocuments">
- <div class="top-actions"><div><h2>My Documents</h2><p class="meta">Create estimates, receipts, contracts, invoices, and change orders yourself — no customer request required.</p></div><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div></div>
+ <div class="top-actions"><div><h2>My Documents</h2><p class="meta">Create estimates, receipts, contracts, invoices, and change orders yourself — no customer request required.</p></div><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><div><button class="secondary" id="viewCustomerContacts" type="button">CUSTOMER CONTACTS</button><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div></div></div>
  <div class="upload-grid">
   <button id="newEstimate">＋ NEW ESTIMATE</button>
   <button id="newReceipt" class="secondary">＋ NEW RECEIPT</button>
@@ -88,7 +88,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <button id="toggleRequests" class="secondary">CUSTOMER ESTIMATE REQUESTS</button>
  </div>
  <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section>
- <div id="ownerDocsList" style="margin-top:14px"></div>
+ <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section><div id="ownerDocsList" style="margin-top:14px"></div>
 </section><section class="panel hidden" id="customerRequestsPanel">
 <section class="panel" style="margin-bottom:0">
  <div class="top-actions"><div><h2>Customer Estimate Requests</h2><p class="meta">Customer details and attached photos are private and only visible in this owner area.</p></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
