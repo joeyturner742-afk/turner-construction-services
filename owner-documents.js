@@ -15,23 +15,21 @@ function editor(existing,initialType){const d=existing?.content||{},c=d.customer
 function loadContacts(){
  const target=$('ownerDocsList');if(!target)return;
  let panel=$('ownerCustomerContacts');
- if(!panel){panel=document.createElement('section');panel.id='ownerCustomerContacts';panel.style.cssText='margin:14px 0 20px;padding:14px;background:#fff;border:1px solid #dce3d7;border-radius:8px';const title=document.createElement('h3');title.textContent='CUSTOMER CONTACTS';title.style.cssText='margin:0 0 5px;font-size:16px;color:#26351b';const hint=document.createElement('p');hint.textContent='Customers are added automatically from saved estimates, invoices, receipts and other documents.';hint.style.cssText='margin:0 0 12px;font-size:12px;color:#667066';const list=document.createElement('div');list.id='ownerCustomerContactsList';const refresh=document.createElement('button');refresh.type='button';refresh.textContent='REFRESH CONTACTS';refresh.className='secondary';refresh.style.cssText='padding:9px 12px;margin-top:10px';refresh.onclick=loadContacts;panel.append(title,hint,list,refresh);target.parentNode.insertBefore(panel,target);}
- const list=$('ownerCustomerContactsList');if(!list)return;list.textContent='Loading customer contacts…';
- client.from('turner_customer_documents').select('id,title,doc_type,status,sent_at,created_at,updated_at,content').is('request_id',null).order('updated_at',{ascending:false}).limit(500).then(({data,error})=>{
-  if(error){list.textContent='Could not load contacts: '+error.message;return;}
+ if(!panel){panel=document.createElement('section');panel.id='ownerCustomerContacts';panel.style.cssText='margin:14px 0 20px;padding:14px;background:#fff;border:1px solid #dce3d7;border-radius:8px';const title=document.createElement('h3');title.textContent='CUSTOMER CONTACTS';title.style.cssText='margin:0 0 10px;font-size:16px;color:#26351b';const list=document.createElement('div');list.id='ownerCustomerContactsList';panel.append(title,list);target.parentNode.insertBefore(panel,target);}
+ const list=$('ownerCustomerContactsList');if(!list)return;list.textContent='Loading…';
+ client.from('turner_customer_documents').select('content,updated_at').is('request_id',null).order('updated_at',{ascending:false}).limit(500).then(({data,error})=>{
+  if(error){list.textContent='Contacts could not be loaded.';return;}
   const contacts=new Map();
-  (data||[]).forEach(doc=>{const c=doc?.content?.customer||{};const name=String(c.name||'').trim(),email=String(c.email||'').trim(),phone=String(c.phone||'').trim(),key=(email.toLowerCase()||phone.replace(/\\D/g,'')||name.toLowerCase());if(!key)return;let item=contacts.get(key);if(!item){item={name,email,phone,location:String(c.location||'').trim(),docs:[]};contacts.set(key,item);}else{if(!item.name&&name)item.name=name;if(!item.email&&email)item.email=email;if(!item.phone&&phone)item.phone=phone;if(!item.location&&c.location)item.location=String(c.location).trim();}item.docs.push(doc);});
+  (data||[]).forEach(doc=>{const c=doc?.content?.customer||{};const name=String(c.name||'').trim(),email=String(c.email||'').trim(),phone=String(c.phone||'').trim(),key=email.toLowerCase()||phone.replace(/\\D/g,'')||name.toLowerCase();if(!key)return;let item=contacts.get(key);if(!item){item={name,email,phone};contacts.set(key,item);}else{if(!item.name&&name)item.name=name;if(!item.email&&email)item.email=email;if(!item.phone&&phone)item.phone=phone;}});
   list.replaceChildren();
-  if(!contacts.size){list.textContent='No customer contacts yet. Save an estimate with a customer name, phone or email and they will appear here.';return;}
-  [...contacts.values()].sort((a,b)=>(a.name||a.email||a.phone).localeCompare(b.name||b.email||b.phone)).forEach(c=>{
-   const card=document.createElement('article');card.style.cssText='padding:11px 0;border-top:1px solid #e5eadf;display:grid;gap:5px';
-   const name=document.createElement('b');name.textContent=c.name||'Unnamed customer';
-   const details=document.createElement('div');details.style.cssText='font-size:12px;color:#52604c;display:grid;gap:3px';
-   if(c.phone){const a=document.createElement('a');a.href='tel:'+c.phone;a.textContent='☎ '+c.phone;details.append(a);}
-   if(c.email){const a=document.createElement('a');a.href='mailto:'+c.email;a.textContent='✉ '+c.email;details.append(a);}
-   if(c.location){const addr=document.createElement('span');addr.textContent='Job address: '+c.location;details.append(addr);}
-   const history=document.createElement('div');history.style.cssText='font-size:11px;color:#667066';history.textContent=c.docs.length+' saved document(s): '+c.docs.slice(0,4).map(d=>d.doc_type+' — '+d.title).join(' · ')+(c.docs.length>4?' · +'+(c.docs.length-4)+' more':'');
-   card.append(name,details,history);list.append(card);
+  if(!contacts.size){list.textContent='No contacts saved yet.';return;}
+  [...contacts.values()].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).forEach(c=>{
+   const row=document.createElement('div');row.style.cssText='padding:10px 0;border-top:1px solid #e5eadf;display:grid;gap:4px';
+   const name=document.createElement('strong');name.textContent=c.name||'Customer';
+   row.append(name);
+   if(c.phone){const phone=document.createElement('a');phone.href='tel:'+c.phone;phone.textContent=c.phone;row.append(phone);}
+   if(c.email){const email=document.createElement('a');email.href='mailto:'+c.email;email.textContent=c.email;row.append(email);}
+   list.append(row);
   });
  });
 }
