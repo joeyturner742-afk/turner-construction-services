@@ -73,6 +73,19 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  <div><button class="secondary" id="refreshAll">REFRESH</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></div>
 </section>
 
+<section class="panel" id="ownerDocuments">
+ <div class="top-actions"><div><h2>My Documents</h2><p class="meta">Create estimates, receipts, contracts, invoices, and change orders yourself — no customer request required.</p></div><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div>
+ <div class="upload-grid">
+  <button id="newEstimate">＋ NEW ESTIMATE</button>
+  <button id="newReceipt" class="secondary">＋ NEW RECEIPT</button>
+  <button id="newContract" class="secondary">＋ NEW CONTRACT</button>
+  <button id="newInvoice" class="secondary">＋ NEW INVOICE</button>
+  <button id="newChangeOrder" class="secondary">＋ NEW CHANGE ORDER</button>
+  <button id="toggleOwnerDocs" class="secondary">VIEW ALL DOCUMENTS</button>
+ </div>
+ <div id="ownerDocsList" class="hidden" style="margin-top:14px"></div>
+</section>
+
 <section class="panel" id="analyticsPanel">
  <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Only your owner account can read these numbers. Visitors cannot see this dashboard.</p></div><button class="secondary" id="enableAlerts">ENABLE PHONE PUSH ALERTS</button></div>
  <div class="analytics-grid">
@@ -476,5 +489,6 @@ client.auth.onAuthStateChange((event,session)=>{
 });
 </script>
 <script src="./customer-documents.js"></script>
+<script src="./owner-documents.js"></script>
 </body>
 </html>
