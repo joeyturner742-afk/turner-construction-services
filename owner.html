@@ -85,11 +85,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
   <button id="newInvoice" class="secondary">＋ NEW INVOICE</button>
   <button id="newChangeOrder" class="secondary">＋ NEW CHANGE ORDER</button>
   <button id="toggleOwnerDocs" class="secondary">HIDE DOCUMENTS</button>
-  <button id="toggleRequests" class="secondary">CUSTOMER ESTIMATE REQUESTS</button>
+  
  </div>
  <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section>
  <section id="ownerCustomerContacts" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fbfcf9"><h2>Customer Contacts</h2><div id="ownerCustomerContactsList"></div></section><div id="ownerDocsList" style="margin-top:14px"></div>
-</section><section class="panel hidden" id="customerRequestsPanel">
+</section><section class="panel" id="customerRequestsPanel">
 <section class="panel" style="margin-bottom:0">
  <div class="top-actions"><div><h2>Customer Estimate Requests</h2><p class="meta">Customer details and attached photos are private and only visible in this owner area.</p></div><button class="secondary" id="refreshRequests">REFRESH REQUESTS</button></div>
  <div id="requests"></div><div class="status" id="inboxStatus" role="status" aria-live="polite"></div>
@@ -422,10 +422,13 @@ async function uploadSelected(){
 async function loadRequests(){const loadToken=++requestLoadToken;
  const target=document.getElementById('requests');target.replaceChildren();inboxStatus.textContent='Loading requests…';
  const {data,error}=await client.from('turner_customer_requests').select('*').order('created_at',{ascending:false}).limit(100);
+ if(loadToken!==requestLoadToken)return;
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
- if(!data.length){inboxStatus.textContent='No customer requests yet. New requests will appear here.';return;}
- inboxStatus.textContent=data.length+' request(s) loaded.';
- for(const row of data){
+ const uniqueRows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
+ if(!uniqueRows.length){inboxStatus.textContent='No customer requests yet. New requests will appear here.';return;}
+ inboxStatus.textContent=uniqueRows.length+' request(s) loaded.';
+ for(const row of uniqueRows){
+  if(loadToken!==requestLoadToken)return;
   const card=document.createElement('article');card.className='request';
   const title=document.createElement('h2');title.textContent=row.customer_name||'Customer request';card.append(title);
   const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified');card.append(meta);
@@ -464,7 +467,7 @@ document.getElementById('sendLink').addEventListener('click',async()=>{const but
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 document.getElementById('refreshRequests').addEventListener('click',loadRequests);
-document.getElementById('toggleRequests').addEventListener('click',()=>{const p=document.getElementById('customerRequestsPanel');p.classList.toggle('hidden');document.getElementById('toggleRequests').textContent=p.classList.contains('hidden')?'CUSTOMER ESTIMATE REQUESTS':'HIDE CUSTOMER REQUESTS';if(!p.classList.contains('hidden'))loadRequests();});
+
 document.getElementById('toggleRequests').addEventListener('click',()=>{const p=document.getElementById('customerRequestsPanel');p.classList.toggle('hidden');document.getElementById('toggleRequests').textContent=p.classList.contains('hidden')?'CUSTOMER ESTIMATE REQUESTS':'HIDE CUSTOMER REQUESTS';if(!p.classList.contains('hidden'))loadRequests();});
 async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');}
 async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
