@@ -24,6 +24,9 @@ jobs:
         run: |
           test -s index.html
           test -s owner.html
+          test -s document-viewer.html
+          test -s owner-documents.js
+          test -s customer-documents.js
           test -s manifest.webmanifest
           test -s icon-192.png
           test -s service-worker.js
@@ -47,6 +50,11 @@ jobs:
           assert "owner-manifest.webmanifest" not in owner_html
           assert '<meta name="robots" content="noindex,nofollow">' in owner_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
+          viewer = Path("document-viewer.html").read_text(encoding="utf-8")
+          assert "atkcqeeafsxrenuuwbbb.supabase.co" in viewer
+          assert "/storage/v1/object/sign/tcs-shared-documents/shares/" in viewer
+          assert "location.replace(target.href)" in viewer
+          assert "fetch(" not in viewer
           assert '<div id="workspace" class="hidden">' in owner_html
           ET.parse("sitemap.xml")
           PY
@@ -79,7 +87,7 @@ jobs:
 
           checked = 0
           with tempfile.TemporaryDirectory() as tmp:
-              for filename in ("index.html", "owner.html"):
+              for filename in ("index.html", "owner.html", "document-viewer.html"):
                   parser = InlineScripts()
                   parser.feed(Path(filename).read_text(encoding="utf-8"))
                   for script in parser.parts:
@@ -89,6 +97,11 @@ jobs:
                       path.write_text(script, encoding="utf-8")
                       subprocess.run(["node", "--check", str(path)], check=True)
                       checked += 1
+              for filename in ("owner-documents.js", "customer-documents.js"):
+                  path = Path(tmp) / filename
+                  path.write_text(Path(filename).read_text(encoding="utf-8"), encoding="utf-8")
+                  subprocess.run(["node", "--check", str(path)], check=True)
+                  checked += 1
           if checked == 0:
               raise SystemExit("No inline JavaScript was checked")
           print(f"JavaScript syntax passed for {checked} inline scripts.")
