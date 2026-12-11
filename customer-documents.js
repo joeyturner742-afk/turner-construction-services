@@ -56,14 +56,17 @@
   };
   async function approveAndShare(customer,doc,done){
    if(!customer.email){alert('This customer request does not have an email address. Add a customer email before sharing.');return;}
-   if(!confirm('Approve "'+doc.title+'" and open an email addressed to '+customer.email+'? Review the email and press Send to deliver it.'))return;
-   const {error}=await client.from('turner_customer_documents').update({status:'Approved',updated_at:new Date().toISOString()}).eq('id',doc.id);
-   if(error){alert('Could not approve this document: '+error.message);return;}
-   const subject='Turner Construction Services — '+doc.title;
-   const body='Hello '+(customer.customer_name||'')+',\n\nPlease review the approved '+doc.doc_type.toLowerCase()+' below. I can provide a printed/PDF copy if needed.\n\n'+textFor(customer,doc)+'\n\nThank you,\nJoey Turner\nTurner Construction Services\n334-322-6149';
-   window.location.href='mailto:'+encodeURIComponent(customer.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-   await done();
-   alert('The document is marked Approved. Your email app should open with the customer and document details filled in. Review it and tap Send. Attach a PDF if you want to include the formatted copy.');
+   if(typeof window.TCSSendCustomerDocumentEmail!=='function'){alert('The secure email service is not ready. Refresh the Owner Dashboard and try again.');return;}
+   if(!confirm('Approve "'+doc.title+'" and email the secure document link to '+customer.email+'?'))return;
+   const customerInfo={name:customer.customer_name||'',phone:customer.phone||'',email:customer.email,project:customer.project_type||'',location:customer.project_location||''};
+   try{
+    const delivery=await window.TCSSendCustomerDocumentEmail({...doc,content:{...(doc.content||{}),customer:customerInfo}},customerInfo);
+    const sentAt=delivery.sentAt||new Date().toISOString();
+    const update=await client.from('turner_customer_documents').update({status:'Approved',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
+    if(update.error){alert('The email was sent successfully, but the approval status could not be updated: '+update.error.message);return;}
+    await done();
+    alert('Approved document emailed successfully to '+customer.email+'. The customer can tap the secure document link in the email.');
+   }catch(error){alert('The document was not marked Approved because email delivery did not complete. '+(error.message||'Please try again.'));}
   }
   function form(doc){
    const overlay=el('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#e9ede5;display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;';
@@ -106,16 +109,23 @@
    preview.onclick=()=>{const payload=collect();const previewDoc={...doc,...payload};printDoc(row,previewDoc);};
    share.onclick=async()=>{
     if(!row.email){status.textContent='This customer has no email address on the request. Add their email before sharing.';return;}
-    if(!confirm('Save and approve this document, then open an email addressed to '+row.email+'? You will review the email and tap Send.'))return;
-    share.disabled=true;status.textContent='Saving approved document…';const payload=collect();payload.status='Approved';
-    const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id):await client.from('turner_customer_documents').insert(payload);
-    share.disabled=false;if(z.error){status.textContent='Could not approve document: '+z.error.message;return;}
-    const approvedDoc={...doc,...payload};
-    const subject='Turner Construction Services — '+approvedDoc.title;
-    const body='Hello '+(row.customer_name||'')+',\n\nPlease review the approved '+approvedDoc.doc_type.toLowerCase()+' below. I can provide a formatted PDF copy if needed.\n\n'+textFor(row,approvedDoc)+'\n\nThank you,\nJoey Turner\nTurner Construction Services\n334-322-6149';
+    if(typeof window.TCSSendCustomerDocumentEmail!=='function'){status.textContent='The secure email service is not ready. Refresh the Owner Dashboard and try again.';return;}
+    if(!confirm('Save this document and email its secure link to '+row.email+'? It will be marked Approved after the email is accepted.'))return;
+    share.disabled=true;status.textContent='Saving your document…';
+    const payload=collect();payload.status='Draft';
+    const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();
+    if(z.error){share.disabled=false;status.textContent='Could not save document: '+z.error.message;return;}
+    const savedDoc=z.data||{...doc,...payload};
+    const customerInfo={name:row.customer_name||'',phone:row.phone||'',email:row.email,project:row.project_type||'',location:row.project_location||''};
+    let delivery;
+    try{delivery=await window.TCSSendCustomerDocumentEmail({...savedDoc,content:{...(savedDoc.content||payload.content),customer:customerInfo}},customerInfo);}
+    catch(error){share.disabled=false;status.textContent='Your draft is saved, but email was not sent: '+(error.message||'Please try again.');return;}
+    const sentAt=delivery.sentAt||new Date().toISOString();
+    const update=await client.from('turner_customer_documents').update({status:'Approved',sent_at:sentAt,updated_at:sentAt}).eq('id',savedDoc.id);
+    if(update.error){share.disabled=false;status.textContent='Email was sent, but approval status could not be updated: '+update.error.message;return;}
+    status.textContent='Approved document emailed successfully to '+row.email+'.';
     overlay.remove();await refresh();
-    window.location.href='mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    alert('Your document is saved as Approved. Your email app should open with the customer and document details filled in. Review the email and tap Send. Use Preview / Print first if you want to attach a formatted PDF.');
+    alert('Approved document emailed successfully to '+row.email+'. The customer can tap the secure document link in the email.');
    };
    actions.append(save,preview,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
    wrap.append(brand,grid,actions);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
