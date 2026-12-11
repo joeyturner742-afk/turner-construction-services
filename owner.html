@@ -500,7 +500,7 @@ function showOwnerView(id){
  if(id==='gallery')loadGallery();
  if(id==='analyticsPanel')loadAnalytics();
 }
-document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>showOwnerView(button.dataset.ownerView)));
+document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.ownerView;showOwnerView(id);if(id==='customerRequestsPanel')loadRequests(false);}));
 document.querySelector('[data-owner-action="contacts"]').addEventListener('click',()=>{showOwnerView('ownerDocuments');const contacts=document.getElementById('ownerCustomerContacts');contacts.open=true;document.getElementById('ownerMenu').classList.add('hidden');if(window.loadOwnerContacts)window.loadOwnerContacts();});
 document.getElementById('showArchivedRequests').addEventListener('click',()=>loadRequests(!showingArchivedRequests));
 document.getElementById('customerRequestsPanel').classList.remove('hidden');
