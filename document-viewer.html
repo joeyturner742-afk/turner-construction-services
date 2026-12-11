@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Turner Construction Services — Customer Document</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f3f5f0;color:#20271d;font:16px/1.5 Arial,sans-serif}.card{width:min(100%,560px);padding:28px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#638b00}.status{color:#52604c;margin:18px 0}.link{display:inline-block;padding:12px 18px;border-radius:4px;background:#a8e600;color:#172010;font-weight:800;text-decoration:none}.link[hidden]{display:none}</style>
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.5 Arial,sans-serif;background:#f3f5f0;color:#20271d}.card{width:min(100% - 28px,560px);margin:24px auto;padding:24px;background:#fff;border-top:5px solid #a8e600;border-radius:8px;box-shadow:0 2px 14px #0002;text-align:center}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:#638b00}.status{color:#52604c;margin:18px 0}.link{display:inline-block;padding:12px 18px;border-radius:4px;background:#a8e600;color:#172010;font-weight:800;text-decoration:none}.link[hidden]{display:none}#documentFrame{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:white}body.show-document{background:white}body.show-document .card{display:none}body.show-document #documentFrame{display:block}</style>
 </head>
 <body>
 <main class="card">
 <div class="brand">TURNER CONSTRUCTION <span>SERVICES</span></div>
 <p class="status" id="status" role="status" aria-live="polite">Opening your secure document…</p>
-<a class="link" id="manual" hidden rel="noopener">OPEN DOCUMENT</a>
+<a class="link" id="manual" hidden rel="noopener">OPEN DOCUMENT</a>\n<iframe id="documentFrame" title="Your Turner Construction Services document"></iframe>
 </main>
 <script>
 (()=>{
@@ -27,8 +27,19 @@
   if(target.protocol!=='https:'||!allowedHost||!allowedPath||!target.searchParams.has('token'))throw new Error('This document link is not valid. Please contact Turner Construction Services for a new link.');
   manual.href=target.href;
   manual.hidden=false;
-  status.textContent='Your document is ready. Opening it now…';
-  location.replace(target.href);
+  status.textContent='Loading your document…';
+  fetch(target.href,{cache:'no-store'}).then(response=>{
+   if(!response.ok)throw new Error('The document server returned '+response.status+'.');
+   return response.text();
+  }).then(markup=>{
+   if(!markup||!markup.includes('<'))throw new Error('The document file did not contain a readable page.');
+   const frame=document.getElementById('documentFrame');
+   frame.srcdoc=markup;
+   document.body.classList.add('show-document');
+  }).catch(error=>{
+   status.textContent='We could not display the document inside this page. Tap OPEN DOCUMENT below.';
+   console.error(error);
+  });
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
 })();
 </script>
