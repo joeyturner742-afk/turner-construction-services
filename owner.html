@@ -473,7 +473,7 @@ async function setRequestRead(row,read){
  const cached=allRequestRows.find(item=>item.id===row.id);if(cached){cached.is_read=row.is_read;cached.read_at=row.read_at;}
  const listRow=Array.from(document.querySelectorAll('.inbox-row')).find(item=>item.dataset.requestId===row.id);
  if(listRow){listRow.classList.toggle('is-read',row.is_read);listRow.classList.toggle('is-unread',!row.is_read);const dot=listRow.querySelector('.unread-dot');if(dot)dot.style.visibility=row.is_read?'hidden':'visible';}
- const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(allRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&!item.is_read).length);
+ const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(allRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&item.security_status!=='flagged'&&!item.is_read).length);
  return true;
 }
 async function openRequestDetail(row){
@@ -563,7 +563,7 @@ async function loadRequests(showArchived=showingArchivedRequests,unreadOnly=fals
  allRequestRows=rows;
  const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status)&&row.security_status!=='flagged'&&(!unreadOnly||!row.is_read));
  currentRequestRows=filtered;
- const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&!row.is_read).length);
+ const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&row.security_status!=='flagged'&&!row.is_read).length);
  if(!filtered.length){inboxStatus.textContent=showingArchivedRequests?'No archived requests.':unreadOnly?'No unread requests.':'Your inbox is clear. New customer requests will appear here.';return;}
  inboxStatus.textContent=filtered.length+(showingArchivedRequests?' archived request(s).':unreadOnly?' unread request(s).':' request(s) waiting in your inbox.');
  for(const row of filtered){
