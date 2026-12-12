@@ -462,7 +462,7 @@ async function setRequestArchived(row,archived){
  const {error}=await client.from('turner_customer_requests').update({status:archived?'Archived':'New'}).eq('id',row.id);
  if(error){inboxStatus.textContent='Could not update request: '+error.message;return;}
  inboxStatus.textContent=archived?'Request archived. It is still saved and can be restored.':'Request restored to your inbox.';
- await loadRequests(showingArchivedRequests);
+ await loadRequests(false);
 }
 async function setRequestRead(row,read){
  if(!!row.is_read===!!read)return true;
