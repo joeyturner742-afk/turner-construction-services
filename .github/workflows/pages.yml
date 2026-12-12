@@ -52,6 +52,12 @@ jobs:
           assert '<a href="./owner.html" rel="nofollow">Owner Sign In</a>' in index_html
           assert "owner-manifest.webmanifest" not in owner_html
           assert '<meta name="robots" content="noindex,nofollow">' in owner_html
+          assert 'Content-Security-Policy' in owner_html
+          assert 'Content-Security-Policy' in index_html
+          assert 'Content-Security-Policy' in Path("document-viewer.html").read_text(encoding="utf-8")
+          assert 'name="referrer" content="no-referrer"' in owner_html
+          assert "SUPABASE_SERVICE_ROLE_KEY" not in owner_html+index_html
+          assert "VAPID_PRIVATE_KEY" not in owner_html+index_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
           assert "shouldCreateUser:false" in owner_html
           assert "emailRedirectTo:window.location.origin+window.location.pathname" in owner_html
