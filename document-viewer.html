@@ -22,16 +22,30 @@
  let documentMarkup='';
  manual.addEventListener('click',event=>{event.preventDefault();if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
  try{
-  const markup=new URLSearchParams(location.search).get('html');
-  if(!markup||!markup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
+  const params=new URLSearchParams(location.search);
+  const legacyMarkup=params.get('html');
+  const signedUrl=params.get('file');
+  if(legacyMarkup){
+   if(!legacyMarkup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
+   documentMarkup=legacyMarkup;
+  }else{
+   if(!signedUrl)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
+   const fileUrl=new URL(signedUrl);
+   if(fileUrl.protocol!=='https:'||fileUrl.hostname!=='atkcqeeafsxrenuuwbbb.supabase.co'||!fileUrl.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/'))throw new Error('This document link is not a valid Turner document link.');
+   const response=await fetch(fileUrl.href,{method:'GET',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw new Error(response.status===404||response.status===400?'This document link has expired. Please contact Turner Construction Services for a new link.':'The secure document could not be loaded. Please try again.');
+   const contentType=response.headers.get('content-type')||'';
+   const declaredSize=Number(response.headers.get('content-length')||0);
+   if(!contentType.toLowerCase().includes('text/html')||declaredSize>2*1024*1024)throw new Error('The document could not be verified.');
+   documentMarkup=await response.text();
+   if(documentMarkup.length>2*1024*1024||!documentMarkup.toLowerCase().includes('<html'))throw new Error('The document file is invalid or too large.');
+  }
   manual.href='#';
   manual.textContent='DOWNLOAD WORD DOCUMENT';
   manual.hidden=false;
-  documentMarkup=markup;
-  document.getElementById('documentFrame').srcdoc=markup;
+  document.getElementById('documentFrame').srcdoc=documentMarkup;
   status.textContent='Your document is ready.';
   document.body.classList.add('show-document');
-
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
 })();
 </script>
