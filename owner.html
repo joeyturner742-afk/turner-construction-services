@@ -453,6 +453,7 @@ async function uploadSelected(){
 let requestLoadToken=0;
 let showingArchivedRequests=false;
 let currentRequestRows=[];
+let allRequestRows=[];
 function showRequestList(){
  document.getElementById('requestDetail').classList.add('hidden');
  document.getElementById('requests').classList.remove('hidden');
@@ -469,10 +470,10 @@ async function setRequestRead(row,read){
  const {error}=await client.from('turner_customer_requests').update(patch).eq('id',row.id);
  if(error){inboxStatus.textContent='Could not update read status: '+error.message;return false;}
  row.is_read=!!read;row.read_at=patch.read_at;
- const cached=currentRequestRows.find(item=>item.id===row.id);if(cached){cached.is_read=row.is_read;cached.read_at=row.read_at;}
+ const cached=allRequestRows.find(item=>item.id===row.id);if(cached){cached.is_read=row.is_read;cached.read_at=row.read_at;}
  const listRow=Array.from(document.querySelectorAll('.inbox-row')).find(item=>item.dataset.requestId===row.id);
  if(listRow){listRow.classList.toggle('is-read',row.is_read);listRow.classList.toggle('is-unread',!row.is_read);const dot=listRow.querySelector('.unread-dot');if(dot)dot.style.visibility=row.is_read?'hidden':'visible';}
- const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(currentRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&!item.is_read).length);
+ const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(allRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&!item.is_read).length);
  return true;
 }
 async function openRequestDetail(row){
@@ -559,6 +560,7 @@ async function loadRequests(showArchived=showingArchivedRequests){
  if(loadToken!==requestLoadToken)return;
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
  const rows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
+ allRequestRows=rows;
  const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status)&&row.security_status!=='flagged');
  currentRequestRows=filtered;
  const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&!row.is_read).length);
