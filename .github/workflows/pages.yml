@@ -47,6 +47,7 @@ jobs:
           owner_html = Path("owner.html").read_text(encoding="utf-8")
           archive_handler = owner_html.split("async function setRequestArchived", 1)[1].split("async function setRequestRead", 1)[0]
           assert "await loadRequests(false);" in archive_handler
+          assert "security_status!=='flagged'&&!row.is_read" in owner_html
           index_html = Path("index.html").read_text(encoding="utf-8")
           assert '<a href="./owner.html" rel="nofollow">Owner Sign In</a>' in index_html
           assert "owner-manifest.webmanifest" not in owner_html
