@@ -53,5 +53,12 @@
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
 })();
 </script>
+
+<style>.viewer-close{position:fixed;top:8px;right:10px;z-index:2147483647;width:42px;height:42px;border:2px solid #a8e600;border-radius:50%;background:#172116;color:#fff;font-size:25px;font-weight:800;line-height:1;display:none;place-items:center;box-shadow:0 3px 14px #0005}</style>
+<script>
+(()=>{const b=document.createElement('button');b.type='button';b.className='viewer-close';b.textContent='×';b.setAttribute('aria-label','Close document view');b.addEventListener('click',()=>{document.body.classList.remove('show-document');document.getElementById('documentFrame').src='about:blank';});document.body.append(b);const sync=()=>b.style.display=document.body.classList.contains('show-document')?'grid':'none';new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync();})();
+</script>
+
+
 </body>
 </html>
