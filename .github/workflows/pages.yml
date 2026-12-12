@@ -152,7 +152,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y clamav clamav-freshclam
-          sudo freshclam
+          sudo systemctl stop clamav-freshclam.service || true
+          sudo freshclam --stdout --datadir=/var/lib/clamav --daemon-notify=no
           clamscan --recursive --infected --no-summary --exclude-dir=.git --exclude-dir=.github .
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
