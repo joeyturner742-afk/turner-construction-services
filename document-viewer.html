@@ -24,9 +24,9 @@
  let documentMarkup='';
  manual.addEventListener('click',event=>{event.preventDefault();if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
  try{
-  const params=new URLSearchParams(location.search);
-  const legacyMarkup=params.get('html');
-  const signedUrl=params.get('file');
+  const params=new URLSearchParams(location.hash.slice(1));
+  const legacyMarkup=new URLSearchParams(location.search).get('html');
+  const signedUrl=params.get('file')||new URLSearchParams(location.search).get('file');
   if(legacyMarkup){
    if(!legacyMarkup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
    documentMarkup=legacyMarkup;
