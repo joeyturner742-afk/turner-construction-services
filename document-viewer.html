@@ -27,7 +27,7 @@
  try{
   const params=new URLSearchParams(location.hash.slice(1));
   const legacyMarkup=new URLSearchParams(location.search).get('html');
-  const signedUrl=params.get('file')||new URLSearchParams(location.search).get('file');
+  const signedUrl=params.get('file');
   if(legacyMarkup){
    if(!legacyMarkup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
    documentMarkup=legacyMarkup;
