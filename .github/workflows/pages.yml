@@ -69,6 +69,8 @@ jobs:
           assert "get('file')" in viewer
           assert "tcs-shared-documents" in viewer
           assert "credentials:'omit'" in viewer
+          assert "customer-documents/')" in viewer
+          assert "redirect:'error'" in viewer
           assert "contentType.toLowerCase().includes('text/html')" in viewer
           assert "document.getElementById('documentFrame').srcdoc=documentMarkup" in viewer
           assert "DOWNLOAD WORD DOCUMENT" in viewer
