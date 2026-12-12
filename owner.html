@@ -482,7 +482,7 @@ async function openRequestDetail(row){
  const description=document.createElement('p');description.className='details';description.textContent=row.details||'No additional details provided.';card.append(description);
  const actions=document.createElement('div');actions.className='request-actions';
  const shareRequest=document.createElement('button');shareRequest.type='button';shareRequest.className='action-link';shareRequest.textContent='↗ SHARE REQUEST + PHOTOS';
- shareRequest.onclick=async()=>{
+ if(row.security_status==='flagged'){shareRequest.disabled=true;shareRequest.textContent='🔒 HELD FOR SECURITY REVIEW';}shareRequest.onclick=async()=>{if(row.security_status==='flagged')return;
   const original=shareRequest.textContent;shareRequest.disabled=true;shareRequest.textContent='PREPARING REQUEST…';
   const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const detailsText=['TURNER CONSTRUCTION SERVICES','CUSTOMER PROJECT REQUEST','', 'Submitted: '+new Date(row.created_at||Date.now()).toLocaleString(),'Project: '+(row.project_type||'Not specified'),'Customer: '+(row.customer_name||'Not provided'),'Phone: '+(row.phone||'Not provided'),'Email: '+(row.email||'Not provided'),'Location: '+(row.project_location||'Not provided'),'','PROJECT DETAILS',row.details||'No additional details provided.'].join('\n');
@@ -545,9 +545,9 @@ async function loadRequests(showArchived=showingArchivedRequests){
  if(loadToken!==requestLoadToken)return;
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
  const rows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
- const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status));
+ const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status)&&row.security_status!=='flagged');
  currentRequestRows=filtered;
- const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)).length);
+ const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&row.security_status!=='flagged').length);
  if(!filtered.length){inboxStatus.textContent=showingArchivedRequests?'No archived requests.':'Your inbox is clear. New customer requests will appear here.';return;}
  inboxStatus.textContent=filtered.length+(showingArchivedRequests?' archived request(s).':' request(s) waiting in your inbox.');
  for(const row of filtered){
@@ -560,7 +560,7 @@ async function loadRequests(showArchived=showingArchivedRequests){
 }
 async function loadSecurityReviewRequests(){
  const token=++requestLoadToken,target=document.getElementById('requests');target.replaceChildren();showRequestList();inboxStatus.textContent='Loading security review…';
- const {data,error}=await client.from('turner_customer_requests').select('*').eq('security_status','flagged').not('status','in',['Trash','Archived']).order('created_at',{ascending:false}).limit(200);
+ const {data,error}=await client.from('turner_customer_requests').select('*').eq('security_status','flagged').neq('status','Trash').neq('status','Archived').order('created_at',{ascending:false}).limit(200);
  if(token!==requestLoadToken)return;if(error){inboxStatus.textContent='Could not load security review: '+error.message;return;}
  currentRequestRows=data||[];if(!currentRequestRows.length){inboxStatus.textContent='No requests are currently flagged for security review.';return;}
  inboxStatus.textContent=currentRequestRows.length+' request(s) held for your review. Do not open external links or attachments from unfamiliar senders.';
