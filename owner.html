@@ -93,7 +93,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 </section>
 <div id="workspace" class="hidden">
 <section class="panel">
- <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div>
+ <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="danger" id="lockDashboardQuick" type="button">🔒 LOCK</button><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div></div>
  <nav id="ownerMenu" class="owner-menu hidden" aria-label="Owner dashboard menu">
   <button type="button" data-owner-view="dashboardHome">🏠 DASHBOARD HOME</button>
   <button type="button" data-owner-view="customerRequestsPanel">✉ EMAIL &amp; INBOX <span id="inboxCount" class="inbox-count">0</span></button>
@@ -675,6 +675,7 @@ window.addEventListener('pageshow',()=>{if(localStorage.getItem('tcs_owner_locke
 window.addEventListener('storage',event=>{if(event.key==='tcs_owner_locked'&&event.newValue==='1'&&currentUser){showLocked();if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;client.removeChannel(channel);}}});
 async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}localStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
 document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
+document.getElementById('lockDashboardQuick').addEventListener('click',lockOwnerAccess);
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
 document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
 document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics(),loadHomeSummary()]);});
