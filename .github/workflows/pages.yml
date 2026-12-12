@@ -60,6 +60,8 @@ jobs:
           assert "get('html')" in viewer
           assert "document.getElementById('documentFrame').srcdoc=markup" in viewer
           assert "DOWNLOAD WORD DOCUMENT" in viewer
+          assert 'sandbox=""' in viewer
+          assert "allow-scripts" not in viewer
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail" in owner_docs
