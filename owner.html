@@ -156,7 +156,7 @@ let currentUser=null;
 let galleryRows=[];
 function showSignedOut(message=''){currentUser=null;loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.remove('hidden');document.getElementById('unlockSavedSession').classList.add('hidden');document.getElementById('fullSignOut').classList.add('hidden');if(message)loginStatus.textContent=message;}
 function showLocked(message='Owner dashboard locked. Your secure session is still saved on this phone.'){loginPanel.classList.remove('hidden');workspace.classList.add('hidden');document.getElementById('sendLink').classList.add('hidden');document.getElementById('unlockSavedSession').classList.remove('hidden');document.getElementById('fullSignOut').classList.remove('hidden');loginStatus.textContent=message;}
-function showSignedIn(email){sessionStorage.removeItem('tcs_owner_locked');loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
+function showSignedIn(email){localStorage.removeItem('tcs_owner_locked');loginPanel.classList.add('hidden');workspace.classList.remove('hidden');document.getElementById('signedInAs').textContent='Signed in as '+email;}
 async function compressPhoto(file){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(file.name+': please use a JPG, PNG or WebP photo.');
  let bitmap;
@@ -624,12 +624,13 @@ document.getElementById('refreshAll').addEventListener('click',async()=>{await P
 document.getElementById('refreshRequests').addEventListener('click',()=>{if(currentMailFolder==='inbox')loadRequests(false);else if(currentMailFolder==='unread')loadRequests(false,true);else if(currentMailFolder==='archived')loadRequests(true);else if(currentMailFolder==='trash')loadTrashRequests();else if(currentMailFolder==='spam')loadSecurityReviewRequests();else if(window.loadOwnerMailFolder)window.loadOwnerMailFolder(currentMailFolder);});
 
 
-async function lockOwnerAccess(){sessionStorage.setItem('tcs_owner_locked','1');showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;await client.removeChannel(channel);}}
+async function lockOwnerAccess(){localStorage.setItem('tcs_owner_locked','1');showLocked('Owner dashboard is locked on this phone. Your secure sign-in session is saved.');if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;await client.removeChannel(channel);}}
 // Automatically hide the private dashboard whenever its page is left, without signing out.
 window.addEventListener('pagehide',()=>{if(currentUser)lockOwnerAccess();});
 // Re-apply the lock if the browser restores this page from its back/forward cache.
-window.addEventListener('pageshow',()=>{if(sessionStorage.getItem('tcs_owner_locked')==='1')showLocked();});
-async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}sessionStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
+window.addEventListener('pageshow',()=>{if(localStorage.getItem('tcs_owner_locked')==='1')showLocked();});
+window.addEventListener('storage',event=>{if(event.key==='tcs_owner_locked'&&event.newValue==='1'&&currentUser){showLocked();if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;client.removeChannel(channel);}}});
+async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}localStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
 document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
 document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
@@ -643,7 +644,7 @@ client.auth.onAuthStateChange((event,session)=>{
     return;
    }
    currentUser=session.user;
-   if(sessionStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
+   if(localStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
     showLocked();
     return;
    }
