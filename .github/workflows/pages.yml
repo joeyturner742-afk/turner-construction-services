@@ -57,18 +57,26 @@ jobs:
           assert "emailRedirectTo:window.location.origin+window.location.pathname" in owner_html
           assert "Only open it on your own device." in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
-          assert "get('html')" in viewer
-          assert "document.getElementById('documentFrame').srcdoc=markup" in viewer
+          assert "get('file')" in viewer
+          assert "tcs-shared-documents" in viewer
+          assert "credentials:'omit'" in viewer
+          assert "contentType.toLowerCase().includes('text/html')" in viewer
+          assert "document.getElementById('documentFrame').srcdoc=documentMarkup" in viewer
           assert "DOWNLOAD WORD DOCUMENT" in viewer
           assert 'sandbox=""' in viewer
           assert "allow-scripts" not in viewer
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail" in owner_docs
+          share_function = owner_docs.split("async function createCustomerShareLink", 1)[1].split("async function sendCustomerDocumentEmail", 1)[0]
+          assert "tcs-shared-documents" in share_function
+          assert "createSignedUrl(path,7*24*60*60)" in share_function
           send_function = owner_docs.split("async function sendCustomerDocumentEmail", 1)[1].split("window.TCSSendCustomerDocumentEmail", 1)[0]
-          assert "document-viewer.html?html=" in send_function
+          assert "document-viewer.html?file=" in send_function
+          assert "document-viewer.html?html=" not in send_function
           assert "owner.html" not in send_function
-          assert "get('html')" in viewer
+          assert "new DOMParser().parseFromString(String(value||''),'text/html')" in customer_docs
+          assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
