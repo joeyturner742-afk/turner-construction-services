@@ -142,3 +142,16 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Smoke-test the live website
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "$PAGE_URL" -o /tmp/tcs-home.html
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}owner.html" -o /tmp/tcs-owner.html
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}document-viewer.html" -o /tmp/tcs-document-viewer.html
+          grep -Fqi 'Turner Construction Services' /tmp/tcs-home.html
+          grep -Fq 'Owner Sign In' /tmp/tcs-home.html
+          grep -Fq "const OWNER_EMAIL='joeyturner742@gmail.com';" /tmp/tcs-owner.html
+          grep -Fq 'sandbox=""' /tmp/tcs-document-viewer.html
+          echo "Live homepage, owner sign-in page, and sandboxed document viewer returned HTTP 200 and passed content checks."
