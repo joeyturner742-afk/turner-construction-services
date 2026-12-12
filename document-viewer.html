@@ -22,7 +22,8 @@
  const status=document.getElementById('status');
  const manual=document.getElementById('manual');
  let documentMarkup='';
- manual.addEventListener('click',event=>{event.preventDefault();if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
+ let downloadAllowed=true;
+ manual.addEventListener('click',event=>{event.preventDefault();if(!downloadAllowed){status.textContent='This older document link is view-only. Contact Turner Construction Services for a new secure copy.';return;}if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
  try{
   const params=new URLSearchParams(location.hash.slice(1));
   const legacyMarkup=new URLSearchParams(location.search).get('html');
@@ -30,6 +31,7 @@
   if(legacyMarkup){
    if(!legacyMarkup.includes('<html'))throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
    documentMarkup=legacyMarkup;
+   downloadAllowed=false;
   }else{
    if(!signedUrl)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
    const fileUrl=new URL(signedUrl);
@@ -43,7 +45,7 @@
    if(documentMarkup.length>2*1024*1024||!documentMarkup.toLowerCase().includes('<html'))throw new Error('The document file is invalid or too large.');
   }
   manual.href='#';
-  manual.textContent='DOWNLOAD WORD DOCUMENT';
+  manual.textContent=downloadAllowed?'DOWNLOAD WORD DOCUMENT':'OLDER LINK — VIEW ONLY';
   manual.hidden=false;
   document.getElementById('documentFrame').srcdoc=documentMarkup;
   status.textContent='Your document is ready.';
