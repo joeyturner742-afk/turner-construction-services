@@ -59,6 +59,9 @@ jobs:
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner_html+index_html
           assert "VAPID_PRIVATE_KEY" not in owner_html+index_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
+          assert "localStorage.setItem('tcs_owner_locked','1')" in owner_html
+          assert "localStorage.getItem('tcs_owner_locked')==='1'" in owner_html
+          assert "window.addEventListener('storage'" in owner_html
           assert "shouldCreateUser:false" in owner_html
           assert "emailRedirectTo:window.location.origin+window.location.pathname" in owner_html
           assert "Only open it on your own device." in owner_html
@@ -77,6 +80,7 @@ jobs:
           share_function = owner_docs.split("async function createCustomerShareLink", 1)[1].split("async function sendCustomerDocumentEmail", 1)[0]
           assert "tcs-shared-documents" in share_function
           assert "createSignedUrl(path,7*24*60*60)" in share_function
+          assert "cacheControl:'0'" in share_function
           send_function = owner_docs.split("async function sendCustomerDocumentEmail", 1)[1].split("window.TCSSendCustomerDocumentEmail", 1)[0]
           assert "document-viewer.html#file=" in send_function
           assert "document-viewer.html?html=" not in send_function
