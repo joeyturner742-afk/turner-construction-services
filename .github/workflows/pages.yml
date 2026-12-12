@@ -147,6 +147,13 @@ jobs:
               raise SystemExit("No inline JavaScript was checked")
           print(f"JavaScript syntax passed for {checked} inline scripts.")
           PY
+      - name: Scan website files with ClamAV
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo freshclam
+          clamscan --recursive --infected --no-summary --exclude-dir=.git --exclude-dir=.github .
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website files
