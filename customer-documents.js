@@ -4,7 +4,7 @@
  const money=n=>Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const date=()=>new Date().toLocaleDateString('en-US');
- const plain=value=>{const d=document.createElement('div');d.innerHTML=String(value||'');return (d.textContent||'').trim();};
+ const plain=value=>{const d=new DOMParser().parseFromString(String(value||''),'text/html');return (d.body.textContent||'').trim();};
  const cleanHtml=value=>{
   const parsed=new DOMParser().parseFromString(String(value||''),'text/html');
   const allowed=new Set(['P','BR','B','STRONG','I','EM','U','UL','OL','LI','DIV']);
