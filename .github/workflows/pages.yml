@@ -86,6 +86,7 @@ jobs:
           send_function = owner_docs.split("async function sendCustomerDocumentEmail", 1)[1].split("window.TCSSendCustomerDocumentEmail", 1)[0]
           assert "document-viewer.html#file=" in send_function
           assert "document-viewer.html?html=" not in send_function
+          assert "remove([shared.path])" in send_function
           assert "owner.html" not in send_function
           assert "new DOMParser().parseFromString(String(value||''),'text/html')" in customer_docs
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
