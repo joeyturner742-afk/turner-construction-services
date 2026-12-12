@@ -10,18 +10,23 @@ async function createCustomerShareLink(doc){
  if(uploadError)throw new Error('Could not securely prepare the customer document: '+uploadError.message);
  const {data:signed,error:signedError}=await storage.createSignedUrl(path,7*24*60*60);
  if(signedError||!signed?.signedUrl){await storage.remove([path]);throw new Error('Could not create a secure customer document link. Please try again.');}
- return signed.signedUrl;
+ return {url:signed.signedUrl,path};
 }
 
 async function sendCustomerDocumentEmail(doc,customerOverride){
  const customer={...getCustomer(doc),...(customerOverride||{})};
  if(!customer.email)throw new Error('Enter the customer email first.');
  const shareDoc={...doc,content:{...(doc.content||{}),customer}};
- const documentUrl=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
- const link='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html#file='+encodeURIComponent(documentUrl);
- const response=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'service_jz2uhix',template_id:'template_gm0fjii',user_id:'EaIR3N3O3FuzebODC',template_params:{to_email:customer.email,customer_name:customer.name||'there',document_type:doc.doc_type,document_url:link,document_title:doc.title}})});
- if(!response.ok){const detail=await response.text();throw new Error('Email service returned '+response.status+': '+detail);}
- return {link,sentAt:new Date().toISOString()};
+ const shared=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
+ const link='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html#file='+encodeURIComponent(shared.url);
+ try{
+  const response=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'service_jz2uhix',template_id:'template_gm0fjii',user_id:'EaIR3N3O3FuzebODC',template_params:{to_email:customer.email,customer_name:customer.name||'there',document_type:doc.doc_type,document_url:link,document_title:doc.title}})});
+  if(!response.ok){const detail=await response.text();throw new Error('Email service returned '+response.status+': '+detail);}
+  return {link,sentAt:new Date().toISOString()};
+ }catch(error){
+  await client.storage.from('tcs-shared-documents').remove([shared.path]);
+  throw error;
+ }
 }
 window.TCSSendCustomerDocumentEmail=sendCustomerDocumentEmail;
 
