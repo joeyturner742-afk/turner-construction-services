@@ -134,3 +134,12 @@ Updated: 2026-12-13
 - Supabase security advisor was rechecked after implementation: check completed; no critical findings returned. One existing warning remains: leaked-password protection is disabled. It is unrelated to this feature and was not changed.
 - Not yet verified: real Android SMS composer handoff on the owner's phone, customer receipt/opening of a live estimate link, and GitHub Pages publication. The prior main publication workflow run #322 was cancelled; do not claim the live site is updated until publication succeeds.
 - Exact next steps: open a pull request from `feature/text-estimates` to `main`; inspect all PR checks and the exact diff; only merge after checks pass and owner approval. After successful publication, perform a controlled test to the owner's own test phone (do not send to a real customer), verify recipient/body/link and customer-only document view, and confirm the owner dashboard/inbox remain private and unchanged.
+
+
+### Pull request and final pre-release verification
+- Opened draft PR #5: https://github.com/joeyturner742-afk/turner-construction-services/pull/5
+- PR head at creation: `6ca036005155156901b904743c2980033c59c184`; base main: `4ab42d0e60ac73a316a6adf8957a6f9eea36c328`.
+- PR changed-file list was independently fetched and contains exactly: `PROJECT_CHECKPOINT.md`, `customer-documents.js`, `owner-documents.js`, and `owner.html`.
+- Combined commit status endpoint returned no status checks; pull_request workflow-run lookup returned no runs. Therefore automated CI and production deployment are not verified. The PR remains draft and unmerged.
+- No live Android SMS composer launch, actual SMS send, recipient receipt, or customer device link-opening test has been performed. Static simulation verified the generated `sms:` URI and message contents only.
+- Current exact next action: review PR #5, arrange a controlled test on the owner's Android phone using the owner's own test number, then verify website publication. Do not merge or claim live functionality until those checks are completed.
