@@ -55,9 +55,7 @@
    });
   };
   async function approveAndShare(customer,doc,done){
-   if(!customer.email){alert('This customer request does not have an email address. Add a customer email before sharing.');return;}
    if(typeof window.TCSSendCustomerDocumentEmail!=='function'){alert('The secure email service is not ready. Refresh the Owner Dashboard and try again.');return;}
-   if(!confirm('Approve "'+doc.title+'" and email the secure document link to '+customer.email+'?'))return;
    const customerInfo={name:doc.content?.customer?.name||customer.customer_name||'',phone:doc.content?.customer?.phone||customer.phone||'',email:doc.content?.customer?.email||customer.email,project:doc.content?.customer?.project||customer.project_type||'',location:doc.content?.customer?.location||customer.project_location||''};
    if(!customerInfo.email){alert('Add the customer email before sharing this document.');return;}
    if(!confirm('Approve \"'+doc.title+'\" and email the secure document link to '+customerInfo.email+'?'))return;
