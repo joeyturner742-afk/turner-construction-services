@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
       page.on('pageerror', error => failures.push(viewport.name + ' page error: ' + error.message));
       const response = await page.goto(process.env.OWNER_URL, { waitUntil: 'domcontentloaded' });
       if (!response || !response.ok()) throw new Error(viewport.name + ': owner page did not return HTTP 200');
-      await page.waitForSelector('#workspace.owner-shell .owner-sidebar', { timeout: 10000 });
+      await page.waitForSelector('#workspace.owner-shell .owner-sidebar', { state: 'attached', timeout: 10000 });
       const securityHeaders = await page.evaluate(() => ({
         robots: document.querySelector('meta[name="robots"]')?.content,
         csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ''
