@@ -134,7 +134,7 @@ body.owner-menu-open{overflow:hidden}
 </section>
 <input id="newJobPhotoFiles" type="file" accept="image/*" multiple hidden>
 
-<section class="panel" id="dashboardHome"><div class="top-actions"><div><h2>Dashboard Home</h2><p class="meta">Your private business workspace at a glance.</p></div><button type="button" class="secondary" id="homeRefresh">↻ REFRESH</button></div><div class="home-grid"><button type="button" class="home-tile" id="homeInboxTile"><strong id="homeInboxCount">—</strong><span>OPEN CUSTOMER REQUESTS · OPEN</span></button><button type="button" class="home-tile" id="homeSentTile"><strong id="homeSentCount">—</strong><span>ESTIMATES / DOCUMENTS SENT · OPEN</span></button><button type="button" class="home-tile" id="homeContactTile"><strong id="homeContactCount">—</strong><span>SAVED CUSTOMER CONTACTS · OPEN</span></button><button type="button" class="home-tile" id="homePhotoTile"><strong id="homePhotoCount">—</strong><span>PROJECT PHOTOS · OPEN</span></button></div><details class="home-activity"><summary>📊 WEBSITE ACTIVITY — PAGE VIEWS &amp; TRAFFIC SOURCES</summary><div class="analytics-grid"><div class="metric"><strong id="homeViewsToday">—</strong><span>PAGE VIEWS TODAY</span></div><div class="metric"><strong id="homeViewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div><div class="metric"><strong id="homeViewsAll">—</strong><span>ALL-TIME PAGE VIEWS</span></div><div class="metric"><strong id="homeVisitorsAll">—</strong><span>UNIQUE BROWSER VISITORS</span></div></div><div id="homeTrafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div><button type="button" class="secondary" id="homeFullActivity">OPEN FULL WEBSITE ACTIVITY</button></details><div class="home-actions"><button type="button" id="homeOpenInbox">📥 OPEN INBOX</button><button type="button" class="secondary" id="homeNewEstimate">＋ NEW ESTIMATE</button></div></section>
+<section class="panel" id="dashboardHome"><div class="top-actions"><div><h2>Dashboard Home</h2><p class="meta">Your private business workspace at a glance.</p></div><button type="button" class="secondary" id="homeRefresh">↻ REFRESH</button></div><div class="home-grid"><button type="button" class="home-tile" id="homeInboxTile"><strong id="homeInboxCount">—</strong><span>OPEN CUSTOMER REQUESTS · OPEN</span></button><button type="button" class="home-tile" id="homeSentTile"><strong id="homeSentCount">—</strong><span>ESTIMATES / DOCUMENTS SENT · OPEN</span></button><button type="button" class="home-tile" id="homeContactTile"><strong id="homeContactCount">—</strong><span>SAVED CUSTOMER CONTACTS · OPEN</span></button><button type="button" class="home-tile" id="homePhotoTile"><strong id="homePhotoCount">—</strong><span>PROJECT PHOTOS · OPEN</span></button></div><details class="home-activity"><summary>📊 WEBSITE ACTIVITY — PAGE VIEWS &amp; TRAFFIC SOURCES</summary><div class="analytics-grid"><div class="metric"><strong id="homeViewsToday">—</strong><span>PAGE VIEWS TODAY</span></div><div class="metric"><strong id="homeViewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div><div class="metric"><strong id="homeViewsAll">—</strong><span>ALL-TIME PAGE VIEWS</span></div><div class="metric"><strong id="homeVisitorsAll">—</strong><span>UNIQUE BROWSER IDs (NOT INDIVIDUAL PEOPLE)</span></div></div><div id="homeTrafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div><button type="button" class="secondary" id="homeFullActivity">OPEN FULL WEBSITE ACTIVITY</button></details><div class="home-actions"><button type="button" id="homeOpenInbox">📥 OPEN INBOX</button><button type="button" class="secondary" id="homeNewEstimate">＋ NEW ESTIMATE</button></div></section>
 <section class="panel hidden" id="ownerDocuments">
  <div class="top-actions"><div><h2>My Documents</h2></div><button class="secondary" id="refreshOwnerDocs">REFRESH DOCUMENTS</button></div>
  <div class="upload-grid">
@@ -159,7 +159,7 @@ body.owner-menu-open{overflow:hidden}
 
 
 <section class="panel" id="analyticsPanel">
- <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Only your owner account can read these numbers. Visitors cannot see this dashboard.</p></div><button class="secondary" id="enableAlerts">ENABLE PHONE PUSH ALERTS</button></div>
+ <div class="top-actions"><div><h2>Private Website Activity</h2><p class="meta">Private owner-only reporting. Page views count loads; unique browser IDs are approximate and do not identify individual people.</p></div><button class="secondary" id="enableAlerts">ENABLE PHONE PUSH ALERTS</button></div>
  <div class="analytics-grid">
   <div class="metric"><strong id="viewsToday">—</strong><span>PAGE VIEWS TODAY</span></div>
   <div class="metric"><strong id="viewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div>
@@ -306,22 +306,22 @@ document.querySelectorAll('[data-track-source]').forEach(button=>button.addEvent
 async function loadAnalytics(){
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
  const weekStart=new Date(Date.now()-7*24*60*60*1000).toISOString();
- const [today,week,all,sessions,sources,newRequests]=await Promise.all([
+ const [today,week,all,events,newRequests]=await Promise.all([
   client.from('turner_site_events').select('id',{count:'exact',head:true}).gte('created_at',todayStart),
   client.from('turner_site_events').select('id',{count:'exact',head:true}).gte('created_at',weekStart),
   client.from('turner_site_events').select('id',{count:'exact',head:true}),
-  client.from('turner_site_events').select('session_id').limit(10000),
-  client.from('turner_site_events').select('source').limit(10000),
+  client.from('turner_site_events').select('session_id,source').limit(10000),
   client.from('turner_customer_requests').select('id',{count:'exact',head:true}).eq('status','New')
  ]);
  const set=(id,value)=>{[id,...({viewsToday:['homeViewsToday'],viewsWeek:['homeViewsWeek'],viewsAll:['homeViewsAll'],visitorsAll:['homeVisitorsAll']}[id]||[])].forEach(key=>{const el=document.getElementById(key);if(el)el.textContent=value==null?'—':Number(value).toLocaleString();});};
- if(today.error||week.error||all.error||sessions.error||sources.error){
-  document.getElementById('alertStatus').textContent='Analytics could not be loaded: '+(today.error||week.error||all.error||sessions.error||sources.error).message;
+ if(today.error||week.error||all.error||events.error){
+  document.getElementById('alertStatus').textContent='Analytics could not be loaded: '+(today.error||week.error||all.error||events.error).message;
  }else{
   set('viewsToday',today.count);set('viewsWeek',week.count);set('viewsAll',all.count);
-  set('visitorsAll',new Set((sessions.data||[]).map(x=>x.session_id)).size);
-  const counts={};for(const row of sources.data||[]){const name=row.source||'Direct / unknown';counts[name]=(counts[name]||0)+1;}
-  ['trafficSources','homeTrafficSources'].forEach(boxId=>{const box=document.getElementById(boxId);if(!box)return;box.replaceChildren();const heading=document.createElement('h3');heading.textContent='Where Visitors Came From';box.append(heading);const list=document.createElement('div');list.className='source-list';Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>{const row=document.createElement('div');row.className='source-row';const label=document.createElement('span');label.textContent=name;const value=document.createElement('strong');value.textContent=count.toLocaleString();row.append(label,value);list.append(row);});if(!Object.keys(counts).length){const empty=document.createElement('p');empty.className='meta';empty.textContent='No page-view sources recorded yet. New visits will appear here.';box.append(empty);}else box.append(list);});
+  const uniqueAll=new Set((events.data||[]).map(x=>x.session_id).filter(Boolean));
+  set('visitorsAll',uniqueAll.size);
+  const counts={};for(const row of events.data||[]){const name=row.source||'Direct / unknown';if(!counts[name])counts[name]={views:0,browsers:new Set()};counts[name].views++;if(row.session_id)counts[name].browsers.add(row.session_id);}
+  ['trafficSources','homeTrafficSources'].forEach(boxId=>{const box=document.getElementById(boxId);if(!box)return;box.replaceChildren();const heading=document.createElement('h3');heading.textContent='Where Visitors Came From';box.append(heading);const list=document.createElement('div');list.className='source-list';Object.entries(counts).sort((a,b)=>b[1].views-a[1].views).forEach(([name,stats])=>{const row=document.createElement('div');row.className='source-row';const label=document.createElement('span');label.textContent=name;const value=document.createElement('strong');value.textContent=stats.views.toLocaleString()+' views · '+stats.browsers.size.toLocaleString()+' browsers';row.append(label,value);list.append(row);});if(!Object.keys(counts).length){const empty=document.createElement('p');empty.className='meta';empty.textContent='No page-view sources recorded yet. New visits will appear here.';box.append(empty);}else box.append(list);});
  }
  if(!newRequests.error)document.getElementById('alertStatus').textContent=newRequests.count+' estimate request(s) currently marked New. New submissions with customer photos are included in your private inbox.';
 }
