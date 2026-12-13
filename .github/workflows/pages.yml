@@ -162,6 +162,7 @@ jobs:
                       checked += 1
               for filename in ("owner-documents.js", "customer-documents.js", "owner-navigation.js", "tests/owner-navigation-smoke.cjs"):
                   path = Path(tmp) / filename
+                  path.parent.mkdir(parents=True, exist_ok=True)
                   path.write_text(Path(filename).read_text(encoding="utf-8"), encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
                   checked += 1
