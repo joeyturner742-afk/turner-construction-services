@@ -95,7 +95,7 @@ jobs:
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
-          assert '<script src="./owner-navigation.js?v=20261213-6"></script>' in owner_html
+          assert '<script src="./owner-navigation.js?v=20261213-7"></script>' in owner_html
           assert '<nav id="ownerMenu"' not in owner_html
           assert 'turner-construction-services-logo.svg' in owner_html
           assert 'turner-construction-services-logo.svg' in index_html
@@ -103,7 +103,7 @@ jobs:
           assert 'class="brandmark"><img src="./turner-construction-services-logo.svg"' in index_html
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
-          assert "owner-navigation.js?v=20261213-6" in owner_html
+          assert "owner-navigation.js?v=20261213-7" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "template_params:{to_email:customer.email" in owner_docs
