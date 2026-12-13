@@ -39,14 +39,14 @@ async function openTextEstimate(doc,customerOverride){
  let phone=String(customer.phone||'').trim();
  if(!name)name=String(prompt('Enter the customer name:')||'').trim();
  if(!phone)phone=String(prompt('Enter the customer phone number:')||'').trim();
- const digits=phone.replace(/\\D/g,'');
+ const digits=phone.replace(/\D/g,'');
  if(!name||!phone)throw new Error('Enter the customer name and phone number before preparing the text.');
  if(digits.length<7||digits.length>15)throw new Error('Enter a valid phone number with 7 to 15 digits.');
  if(!doc?.id)throw new Error('Save this estimate before preparing its text link.');
  const shareDoc={...doc,content:{...(doc.content||{}),customer:{...customer,name,phone}}};
  const shared=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
  const link='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html#file='+encodeURIComponent(shared.url);
- const firstName=name.split(/\\s+/)[0];
+ const firstName=name.split(/\s+/)[0];
  const message='Hi '+firstName+', your estimate from Turner Construction Services is ready: '+link;
  const smsUrl='sms:'+digits+'?body='+encodeURIComponent(message);
  window.location.href=smsUrl;
