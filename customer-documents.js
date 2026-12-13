@@ -49,23 +49,23 @@
     const actions=el('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
     const button=(label,fn,cls='secondary')=>{const b=el('button',cls,label);b.onclick=fn;actions.append(b);};
     button('EDIT',()=>form(doc));button('PRINT / PDF',()=>printDoc(row,doc));
-    if(row.email)button('APPROVE & SHARE',()=>approveAndShare(row,doc,refresh),'');
+    if(row.email||doc.content?.customer?.email)button('APPROVE & SHARE',()=>approveAndShare(row,doc,refresh),'');
     button('DELETE',async()=>{if(!confirm('Delete this document permanently?'))return;const z=await client.from('turner_customer_documents').delete().eq('id',doc.id);if(z.error)alert(z.error.message);else refresh();},'danger');
     box.append(info,actions);list.append(box);
    });
   };
   async function approveAndShare(customer,doc,done){
-   if(!customer.email){alert('This customer request does not have an email address. Add a customer email before sharing.');return;}
    if(typeof window.TCSSendCustomerDocumentEmail!=='function'){alert('The secure email service is not ready. Refresh the Owner Dashboard and try again.');return;}
-   if(!confirm('Approve "'+doc.title+'" and email the secure document link to '+customer.email+'?'))return;
    const customerInfo={name:doc.content?.customer?.name||customer.customer_name||'',phone:doc.content?.customer?.phone||customer.phone||'',email:doc.content?.customer?.email||customer.email,project:doc.content?.customer?.project||customer.project_type||'',location:doc.content?.customer?.location||customer.project_location||''};
+   if(!customerInfo.email){alert('Add the customer email before sharing this document.');return;}
+   if(!confirm('Approve \"'+doc.title+'\" and email the secure document link to '+customerInfo.email+'?'))return;
    try{
     const delivery=await window.TCSSendCustomerDocumentEmail({...doc,content:{...(doc.content||{}),customer:customerInfo}},customerInfo);
     const sentAt=delivery.sentAt||new Date().toISOString();
     const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
     if(update.error){alert('The email was sent successfully, but the sent status could not be updated: '+update.error.message);return;}
     await done();
-    alert('Document emailed successfully to '+customer.email+'. The customer can tap the secure document link in the email.');
+    alert('Document emailed successfully to '+customerInfo.email+'. The customer can tap the secure document link in the email.');
    }catch(error){alert('The document was not marked Sent because email delivery did not complete. '+(error.message||'Please try again.'));}
   }
   function form(doc){
@@ -109,14 +109,14 @@
    const status=el('p','status','');status.style.gridColumn='1/-1';
    const save=el('button','','SAVE DRAFT'),preview=el('button','secondary','PREVIEW / PRINT'),share=el('button','','✓ APPROVE & SHARE');save.style.cssText='flex:1;min-width:115px;padding:13px 9px';preview.style.cssText='flex:1;min-width:115px;padding:13px 9px';share.style.cssText='flex:1;min-width:145px;padding:13px 9px';
    const actions=el('div');actions.style.cssText='position:sticky;bottom:0;z-index:4;display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:#f7f9f4;padding:10px 0;border-top:1px solid #dce3d7;margin-top:12px';
-   const collect=()=>{const parsed=items.value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{description:p[0]||'',qty:Number(p[1]||1),price:Number(p[2]||0)};});const s=Number(subtotal.value||0),t=Number(tax.value||0);return{request_id:row.id,doc_type:type.value,title:title.value.trim()||type.value,content:{customer:{name:customerName.value.trim(),phone:customerPhone.value.trim(),email:customerEmail.value.trim(),project:customerProject.value.trim(),location:customerLocation.value.trim()},scope:cleanHtml(scope.innerHTML),items:parsed,subtotal:s,tax:t,total:Number(total.value||s+t),terms:cleanHtml(terms.innerHTML),notes:cleanHtml(notes.innerHTML)},status:'Draft'};};
+   const collect=()=>{const parsed=items.value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{description:p[0]||'',qty:Number(p[1]||1),price:Number(p[2]||0)};});const s=Number(subtotal.value||0),t=Number(tax.value||0);return{request_id:row.id,doc_type:type.value,title:title.value.trim()||type.value,content:{customer:{name:customerName.value.trim(),phone:customerPhone.value.trim(),email:customerEmail.value.trim(),project:customerProject.value.trim(),location:customerLocation.value.trim()},scope:cleanHtml(scope.innerHTML),items:parsed,subtotal:s,tax:t,total:Number(total.value||s+t),terms:cleanHtml(terms.innerHTML),notes:cleanHtml(notes.innerHTML),job_photos:(Array.isArray(row.photo_paths)?row.photo_paths:[]).map((path,index)=>({path,name:'Customer photo '+(index+1)}))},status:'Draft'};};
    const saveDraft=async()=>{save.disabled=true;status.textContent='Saving your private draft…';const payload=collect();const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id):await client.from('turner_customer_documents').insert(payload);save.disabled=false;if(z.error){status.textContent='Save failed: '+z.error.message;return null;}status.textContent='Draft saved. You can close this and return to it later.';return payload;};
    save.onclick=async()=>{const payload=await saveDraft();if(payload){overlay.remove();await refresh();}};
    preview.onclick=()=>{const payload=collect();const previewDoc={...doc,...payload};printDoc(row,previewDoc);};
    share.onclick=async()=>{
-    if(!row.email){status.textContent='This customer has no email address on the request. Add their email before sharing.';return;}
+    if(!customerEmail.value.trim()){status.textContent='Enter the customer email address before sharing.';customerEmail.focus();return;}
     if(typeof window.TCSSendCustomerDocumentEmail!=='function'){status.textContent='The secure email service is not ready. Refresh the Owner Dashboard and try again.';return;}
-    if(!confirm('Save this document and email its secure link to '+row.email+'? It will be marked Sent after the email is accepted.'))return;
+    if(!confirm('Save this document and email its secure link to '+customerEmail.value.trim()+'? It will be marked Sent after the email is accepted.'))return;
     share.disabled=true;status.textContent='Saving your document…';
     const payload=collect();payload.status='Draft';
     const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();
