@@ -113,3 +113,24 @@ Updated: 2026-12-13
 - No application code, database schema/policies/data, storage objects, Edge Functions, secrets, or customer records were changed during this preflight.
 - The feature branch's commits to date modify only this checkpoint file; no application files are changed.
 - Exact next action: obtain owner's confirmation that showing/saving the existing business sender number is acceptable. If confirmed, implement only the native SMS composer action using the existing single-estimate signed-link flow; no SMS provider or server-side sending credentials are needed. Verify recipient prefill, message/link composition, no account/session exposure, no request inbox/read-state changes, no other diffs, and successful website publication before declaring complete.
+
+
+## Implemented: native-phone Text Estimate action (December 13, 2026)
+- User confirmed it is acceptable for the customer to see/save the existing business sender number. User reiterated: make only this feature; do not rewrite the program or change anything else.
+- Added an owner-only **TEXT ESTIMATE** action in the existing estimate editor and existing standalone estimate list.
+- Added the same action in the existing customer-request estimate editor and request-linked estimate list. The action is shown only for documents whose type is Estimate.
+- Works for both request-origin estimates and independent estimates. Existing customer name/phone are reused; if missing in the independent estimate list, the owner is prompted for the customer's name and phone. No customer email is required.
+- The action saves the current estimate first, creates the customer snapshot using the existing private `tcs-shared-documents` bucket and existing 7-day signed-link flow, then opens the phone's native SMS composer addressed to the customer with a short Turner Construction Services message and the one-estimate link prefilled. The owner reviews it and presses Send.
+- It does not send automatically, does not mark an estimate Sent merely because the composer opened, and does not change request status, unread/read state, inbox placement, or existing email workflow.
+- No SMS provider, new phone number, paid SMS service, backend function, database schema/policy, storage policy, or credential was added.
+- Existing customer link limitations remain: the signed estimate link is a bearer link valid for 7 days; a recipient can forward/save that link to share the same estimate during that period. It does not provide dashboard access, owner authentication, Supabase session access, or access to other customer records.
+- The native SMS app will display the existing sending business phone number; the user explicitly approved this. A website cannot stop the recipient from saving the sender number as a contact.
+- Changed application files only:
+  - `owner-documents.js`: shared native SMS preparation helper, text action for saved estimates, and text action in estimate editor.
+  - `customer-documents.js`: text action in request-origin estimate editor and request-linked estimate list.
+  - `owner.html`: only the owner-documents.js cache-busting version changed from `20261213-6` to `20261213-7`.
+- Static verification passed: both modified JavaScript files parse; all six inline scripts in owner.html parse; helper test confirms phone normalization, correct recipient prefill, encoded single-estimate secure link in SMS body, and rejection of invalid phone numbers; checks confirm no email address is required and text buttons are restricted to Estimate documents.
+- Diff against main contains exactly four files: the three application files above plus this checkpoint. No unrelated application files, database objects, storage policies, customer records, or Supabase secrets were changed.
+- Supabase security advisor was rechecked after implementation: check completed; no critical findings returned. One existing warning remains: leaked-password protection is disabled. It is unrelated to this feature and was not changed.
+- Not yet verified: real Android SMS composer handoff on the owner's phone, customer receipt/opening of a live estimate link, and GitHub Pages publication. The prior main publication workflow run #322 was cancelled; do not claim the live site is updated until publication succeeds.
+- Exact next steps: open a pull request from `feature/text-estimates` to `main`; inspect all PR checks and the exact diff; only merge after checks pass and owner approval. After successful publication, perform a controlled test to the owner's own test phone (do not send to a real customer), verify recipient/body/link and customer-only document view, and confirm the owner dashboard/inbox remain private and unchanged.
