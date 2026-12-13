@@ -112,6 +112,18 @@ jobs:
           assert '<div id="workspace" class="hidden">' in owner_html
           ET.parse("sitemap.xml")
           PY
+      - name: Check customer request service guardrails
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://atkcqeeafsxrenuuwbbb.supabase.co/functions/v1/turner-customer-request"
+          ORIGIN="https://joeyturner742-afk.github.io"
+          options_status=$(curl --silent --show-error --output /tmp/tcs-options.json --write-out "%{http_code}" -X OPTIONS -H "Origin: $ORIGIN" "$ENDPOINT")
+          test "$options_status" = "200"
+          wrong_origin_status=$(curl --silent --show-error --output /tmp/tcs-wrong-origin.txt --write-out "%{http_code}" -X POST -H "Origin: https://example.invalid" "$ENDPOINT")
+          test "$wrong_origin_status" = "403"
+          invalid_form_status=$(curl --silent --show-error --output /tmp/tcs-invalid-form.json --write-out "%{http_code}" -X POST -H "Origin: $ORIGIN" -F "name=x" -F "phone=1" -F "details=x" "$ENDPOINT")
+          test "$invalid_form_status" = "400"
+          echo "Customer request service passed its allowed-origin, blocked-origin, and invalid-form checks without saving a customer request."
       - name: Browser-test owner dashboard navigation on mobile and desktop
         run: |
           npm install --no-save playwright
