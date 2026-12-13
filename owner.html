@@ -175,7 +175,7 @@ body.owner-menu-open{overflow:hidden}
  </div>
  <div class="alert-strip"><p id="alertStatus">New estimate requests and customer photo uploads will appear in your private inbox.</p><button class="secondary" id="refreshAnalytics">REFRESH ACTIVITY</button></div>
  <div id="trafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div>
- <section class="tracked-links"><h3>📣 Share a Trackable Website Link</h3><p>Copy one of these links into your business Facebook, Nextdoor, or Google Business Profile. Visits from each one will be counted under that source.</p><div class="tracked-link-buttons"><button type="button" data-track-source="facebook">COPY FACEBOOK LINK</button><button type="button" data-track-source="nextdoor">COPY NEXTDOOR LINK</button><button type="button" data-track-source="google">COPY GOOGLE LINK</button></div><div id="trackedLinkStatus" class="tracked-link-status" role="status" aria-live="polite"></div></section>
+ <section class="tracked-links" id="trackedLinks"><h3>📣 Share a Trackable Website Link</h3><p>Copy one of these links into your business Facebook, Nextdoor, or Google Business Profile. Visits from each one will be counted under that source.</p><div class="tracked-link-buttons"><button type="button" data-track-source="facebook">COPY FACEBOOK LINK</button><button type="button" data-track-source="nextdoor">COPY NEXTDOOR LINK</button><button type="button" data-track-source="google">COPY GOOGLE LINK</button></div><div id="trackedLinkStatus" class="tracked-link-status" role="status" aria-live="polite"></div></section>
  
 </section>
 <div id="ownerToast" role="status" aria-live="polite"></div>
@@ -762,7 +762,7 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 
 <script src="./customer-documents.js"></script>
 <script src="./owner-documents.js?v=20261211-3"></script>
-<script src="./owner-navigation.js?v=20261213-2"></script>
+<script src="./owner-navigation.js?v=20261213-3"></script>
 
 </body>
 </html>
