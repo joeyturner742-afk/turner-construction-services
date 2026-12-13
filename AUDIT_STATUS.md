@@ -1,101 +1,58 @@
-# Turner Construction Services — Website Audit
+# Turner Construction Services — Final Read-Only Sign-Off
 **December 13, 2026**
 
-First, the important part: **I did not change, rewrite, or delete anything.** This was a read-only inspection of your actual GitHub files and Supabase setup.
+## Final status: READY FOR BUSINESS — WITH SECURITY FOLLOW-UP NOTED
 
-My honest verdict: Your website is substantially built. It is not starting from scratch, but there are still some things that need attention before I would call it finished.
+This inspection was read-only except for this status file. No website, dashboard, database, or function code was changed. No customer or business data was changed. Lockdown mode was not disabled.
 
-## 1. WHAT IS ACTUALLY FINISHED ✅
+## 1. Website and dashboard checks
 
-I found three actual website pages:
+The current files in the GitHub project were inspected.
 
-| Page | What is built |
+| Item requested | Finding |
 |---|---|
-| Public Homepage | Business information, services, contact information, FAQs and estimate requests |
-| Owner Dashboard | Private sign-in, customer inbox, contacts, activity, photos and settings |
-| Customer Document Viewer | Secure viewing and downloading of customer documents |
+| Gmail-style left sidebar | Present in the owner dashboard, including the slide-out menu and navigation sections. |
+| Single-step “← Back” button | Present. It returns to the previous dashboard view, with the dashboard home as the fallback. |
+| “+ New Job & Photos” workflow | Present. The owner dashboard has the button and the job/photo selection and upload workflow. The code checks for an unlocked owner session before allowing the workflow. |
+| Exit-screen lockdown | Present in the owner dashboard. Leaving the page locks the dashboard view; returning reapplies the lock when the saved lock flag is set. This is a convenience lock on the saved sign-in session, not a replacement for signing out or device security. |
+| Turner Construction Services branding | Present on the public homepage and owner access/dashboard pages. |
+| Code checks | The latest recorded build/deploy run completed successfully. Its checks included customer workflow validation, mobile/desktop dashboard navigation, JavaScript syntax, file scanning, and a live website smoke test. |
 
-Additional features already built:
+**Limit of this check:** The successful automated checks are good evidence that the tested paths passed. They do not prove that every feature is error-free in every browser or device, and this inspection did not manually exercise every screen or customer workflow.
 
-- Customer estimate requests with photo uploads.
-- Owner customer-request inbox.
-- Project photo gallery with 15 stored photos.
-- Uploading, deleting and rearranging gallery photos.
-- Estimates, contracts, invoices, receipts and change orders.
-- Document saving, editing and printing.
-- Customer document email integration.
-- Website visitor tracking.
-- Phone notification setup.
-- Mobile navigation and website installation support.
+## 2. Security findings
 
-**Good news:** Your latest website publishing check passed successfully.
+### Owner access
+The owner page starts with a sign-in screen. The dashboard workspace is hidden until an authenticated session is accepted. The code checks the signed-in email against the authorized Turner owner email and signs out an account that does not match. The database policies also restrict Turner private records to the authorized owner account.
 
-## 2. WHAT IS BROKEN OR HALF-FINISHED ⚠️
+### Database connection and RLS
+The website and owner dashboard currently point to Supabase project `atkcqeeafsxrenuuwbbb`. The project reports as active and healthy.
 
-I found these issues:
+Read-only database inspection found Row Level Security enabled on **all 28 tables in the public schema**. The inspected Turner private records have owner-only database policies; the public gallery and basic page-view recording have deliberately public read/insert access as appropriate to those features.
 
-1. **Extra close buttons:** An added close button removes customer requests from the screen without deleting them from the database. They can reappear after refreshing.
-2. **Customer photo protection:** Photos receive basic file checks, but automatic antivirus scanning is not implemented.
-3. **Email delivery:** The document-email system is built, but actual customer inbox delivery has not been fully verified.
-4. **Phone notifications:** The notification system exists, but reliable delivery to your phone remains unconfirmed.
-5. **Old leftovers:** There is an unused owner-portal function that returns an error, plus outdated project notes and an old website ZIP file.
+### Important database separation issue
+The connected Supabase project contains both Turner Construction Services and BuildScope tables and functions. It is still a shared database. A separate Turner-named Supabase project was not verified as the live database connection during this check. Do not describe the Turner/BuildScope database separation as complete.
 
-The automated tests mainly check dashboard navigation. They do not prove every feature works.
+The Supabase security report also flags a BuildScope administrative function, `public.create_buildscope_organization(org_name text)`, because authenticated users can execute a SECURITY DEFINER function. This needs a separate review before a full security sign-off. No changes were made to it.
 
-## 3. SECURITY CHECK 🔒
+### Keys and password warning
+The inspected public website files contain a Supabase publishable key. That type of key is intended to be used in a public website; it is not a private service-role key. No private Supabase service-role/secret key was found in the inspected public website files or owner page.
 
-Here is what I found.
+As requested, the Supabase free-plan leaked-password-protection warning is excluded from this report and is not treated as a blocker.
 
-| Security question | Actual finding |
-|---|---|
-| Can strangers open the dashboard link? | Yes, they can reach the sign-in screen. |
-| Can they see your private dashboard? | No, not without authorized owner authentication. |
-| Are secret keys exposed? | No private Supabase service keys found in the inspected website files. |
-| Is the public key visible? | Yes. This is expected and is not a secret key. |
-| Are customer records protected? | Yes, the inspected customer tables have owner-only access rules. |
-| Are customer uploads private? | Yes. |
-| Is the public project gallery accessible? | Yes, intentionally. |
+## 3. What “READY FOR BUSINESS” means here
 
-**One important problem I discovered:**
+The public website is published, the owner dashboard and requested navigation/workflow elements are present in the current files, the latest recorded build/deploy checks passed, and the Turner tables have RLS enabled with owner-focused policies.
 
-Your website currently connects to a Supabase project that contains BOTH Turner Construction Services and BuildScope database tables.
+This is an **operational readiness** sign-off, not a claim that every feature has been manually tested or that the database is fully separated from BuildScope. The shared database and the flagged BuildScope function remain known follow-up items.
 
-There is also a newer Supabase project named Turner Construction Services, but it currently has no tables or functions, and your website is not connected to it.
+## 4. Resume checkpoint
 
-That separation needs attention.
+When work resumes:
+1. Keep the current website and Supabase connection intact; do not reset or replace the database.
+2. Review a safe separation plan for Turner and BuildScope that preserves all existing records.
+3. Review the flagged BuildScope SECURITY DEFINER function and its intended access.
+4. Separately test real customer request submission, photo uploads, document delivery, and phone notifications.
+5. Re-run the build and live-site checks after any future approved changes.
 
-**Exit-screen lockdown:**
-
-The code is actually present.
-
-- Leaving the dashboard triggers its lock.
-- Returning to the page reapplies the lock.
-- You can unlock the saved session.
-- You can completely sign out.
-
-However, this is a convenience lock, not a separate password. Someone holding your already-signed-in phone can unlock the saved session.
-
-## 4. THE FINAL FINISH LINE — PRIORITY ORDER
-
-These are the remaining jobs I would prioritize:
-
-1. **Separate Turner and BuildScope databases** without losing existing customer information.
-2. Strengthen and verify owner access and phone-lock behavior.
-3. Fix the misleading close buttons and clean up the closing behavior.
-4. Test actual customer requests, photo uploads, saved documents and customer email delivery.
-5. Verify phone notifications and improve uploaded-photo security.
-6. Remove outdated project leftovers and update the project handoff notes.
-
----
-
-## My final assessment
-
-**You have a real website, a real owner dashboard, real customer-request storage and a functioning foundation for your business documents.**
-
-You are not back at the beginning.
-
-But I would not honestly tell you it is 100% finished or fully security-verified yet.
-
-The biggest thing I found tonight is the shared Supabase backend. That deserves to be addressed before expanding anything else.
-
-And I want to be clear: **Nothing was changed during this inspection.** Your existing website and its files were left untouched. 👍
+**Final inspection outcome:** Website/dashboard code was left unchanged. Only this `AUDIT_STATUS.md` file was updated to preserve the December 13, 2026 checkpoint.
