@@ -32,6 +32,15 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
+      if (!(await page.locator('#newJobPhotosTop').isVisible())) throw new Error(viewport.name + ': New Job & Photos button is missing from the dashboard header');
+      const photoInput = page.locator('#newJobPhotoFiles');
+      if (!(await photoInput.getAttribute('multiple')) || await photoInput.getAttribute('accept') !== 'image/*') {
+        throw new Error(viewport.name + ': job photo picker must accept multiple phone images');
+      }
+      if (!(await page.locator('#ownerBackButton').evaluate(el => el.classList.contains('hidden')))) {
+        throw new Error(viewport.name + ': Back button should be hidden on Dashboard Home');
+      }
+      await page.evaluate(() => { currentUser = { id: '45063d8c-806b-48c1-af9e-239917056488', email: 'joeyturner742@gmail.com' }; });
       const categoryLabels = (await page.locator('.owner-nav-category').allTextContents()).map(x => x.replace(/\\s+/g, ' ').trim());
       if (categoryLabels.length !== 5 || !['Overview','Customers','Orders / Bookings','Messages','Settings'].every(label => categoryLabels.some(value => value.includes(label)))) {
         throw new Error(viewport.name + ': requested five-section owner menu is incomplete');
@@ -59,18 +68,66 @@ const { chromium } = require('playwright');
       const customerCategory = page.locator('.owner-nav-category').nth(1);
       await customerCategory.scrollIntoViewIfNeeded();
       await customerCategory.click();
-      if (await page.locator('.owner-nav-category').nth(1).getAttribute('aria-expanded') !== 'true') {
-        throw new Error(viewport.name + ': accordion did not expand');
+      if (await customerCategory.getAttribute('aria-expanded') !== 'true' ||
+          await page.locator('.owner-nav-category').nth(0).getAttribute('aria-expanded') !== 'false') {
+        throw new Error(viewport.name + ': opening Customers did not close Overview');
       }
+      const ordersCategory = page.locator('.owner-nav-category').nth(2);
+      await ordersCategory.click();
+      if (await ordersCategory.getAttribute('aria-expanded') !== 'true' ||
+          await customerCategory.getAttribute('aria-expanded') !== 'false' ||
+          await page.locator('.owner-nav-category[aria-expanded="true"]').count() !== 1) {
+        throw new Error(viewport.name + ': only one sidebar section should be open at a time');
+      }
+      await page.locator('.owner-nav-category').nth(0).click();
       await page.locator('[data-owner-target="analyticsPanel"]').first().click();
       await page.waitForFunction(() => !document.getElementById('analyticsPanel')?.classList.contains('hidden'));
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      if (!(await page.locator('#ownerBackButton').isVisible())) throw new Error(viewport.name + ': single-step Back button did not appear');
+      await page.locator('#ownerBackButton').click();
+      await page.waitForFunction(() => !document.getElementById('dashboardHome')?.classList.contains('hidden') &&
+        document.getElementById('analyticsPanel')?.classList.contains('hidden'));
       await toggle.click();
       await page.mouse.click(viewport.width - 8, 8);
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await toggle.click();
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      // Both New Job & Photos shortcuts open the phone's multi-photo chooser.
+      await toggle.click();
+      const sidebarChooserPromise = page.waitForEvent('filechooser');
+      await page.locator('#ownerSidebarNewJob').click();
+      const sidebarChooser = await sidebarChooserPromise;
+      if (!sidebarChooser.isMultiple()) throw new Error(viewport.name + ': sidebar job photo picker is not multi-select');
+      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      const topChooserPromise = page.waitForEvent('filechooser');
+      await page.locator('#newJobPhotosTop').click();
+      const topChooser = await topChooserPromise;
+      if (!topChooser.isMultiple()) throw new Error(viewport.name + ': dashboard job photo picker is not multi-select');
+
+      // Open the real estimate editor with a sample photo reference; this does not upload or save anything.
+      await page.route('**/storage/v1/object/sign/**', route => route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ signedURL: 'https://example.invalid/sample-job-photo.jpg' })
+      }));
+      await page.evaluate(() => window.TCSOpenEstimateEditor({
+        job: {
+          id: 'test-job-id', owner_id: '45063d8c-806b-48c1-af9e-239917056488',
+          job_name: 'Sample Test Job', folder_path: 'owner-jobs/test/test'
+        },
+        photos: [{ path: 'owner-jobs/test/test/01-sample.jpg', name: 'sample.jpg' }]
+      }));
+      await page.waitForFunction(() => document.body.innerText.includes('JOB PHOTOS ATTACHED (1)'));
+      const editorText = await page.locator('body').innerText();
+      if (!editorText.includes('NEW JOB ESTIMATE') || !editorText.includes('Sample Test Job')) {
+        throw new Error(viewport.name + ': new job estimate did not open with the selected job details');
+      }
+      const itemTextSize = await page.locator('textarea').nth(1).evaluate(el => getComputedStyle(el).fontSize);
+      if (parseFloat(itemTextSize) < 16) throw new Error(viewport.name + ': estimate line items are too small to type comfortably on a phone');
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('button').filter({ hasText: '← BACK' }).last().click();
+      await page.waitForFunction(() => !document.querySelector('body > div[style*="z-index: 100001"]'));
+
       // A new message row must stay in the inbox; no decorative close button may hide it.
       const fakeRow = await page.evaluate(() => {
         const row = document.createElement('div');
