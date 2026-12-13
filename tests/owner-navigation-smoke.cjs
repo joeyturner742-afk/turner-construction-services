@@ -66,7 +66,7 @@ const { chromium } = require('playwright');
       await page.waitForFunction(() => !document.getElementById('analyticsPanel')?.classList.contains('hidden'));
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await toggle.click();
-      await page.locator('#ownerMenuBackdrop').click({ position: { x: 8, y: 8 } });
+      await page.mouse.click(viewport.width - 8, 8);
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await toggle.click();
       await page.keyboard.press('Escape');
