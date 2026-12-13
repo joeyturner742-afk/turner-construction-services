@@ -76,6 +76,37 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 #sentMailList{padding:14px;background:#fff}.gmail-main .status{padding:10px 16px;margin:0!important;color:#5f6368;font-size:12px;border-top:1px solid #edf0f2}
 @media(max-width:720px){#customerRequestsPanel>section{padding:13px!important}.gmail-layout{grid-template-columns:1fr;gap:8px}.gmail-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0}.gmail-compose{grid-column:1/-1;justify-content:center;margin:0 0 5px}.gmail-folder{justify-content:center;gap:4px;padding:9px 4px;border-radius:18px;font-size:11px}.gmail-folder span{flex:0 1 auto}.gmail-folder b{display:none}.gmail-main{border-radius:9px}.gmail-main .mail-tabs{display:none}.gmail-title h2{font-size:22px!important}.gmail-search-wrap{height:44px;margin-bottom:12px}}
 
+
+/* Owner dashboard: fixed accordion navigation and independent sidebar scrolling. */
+.owner-shell{display:block!important;max-width:none!important}
+.owner-sidebar{position:fixed;z-index:120;left:0;top:0;bottom:0;width:264px;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e1e5dc;box-shadow:4px 0 18px #1721160a;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5d0bb transparent;padding:18px 12px 24px}
+.owner-sidebar::-webkit-scrollbar{width:7px}.owner-sidebar::-webkit-scrollbar-thumb{background:#c5d0bb;border-radius:8px}
+.owner-sidebar-brand{display:flex;align-items:center;gap:10px;padding:5px 9px 18px;border-bottom:1px solid #edf0e9;margin-bottom:14px}
+.owner-sidebar-mark{width:39px;height:39px;display:grid;place-items:center;background:#172116;color:#b5e82a;border-radius:9px;font-weight:950;letter-spacing:-1px}
+.owner-sidebar-brand strong{display:block;font-size:12px;line-height:1.3;letter-spacing:.04em}.owner-sidebar-brand small{display:block;color:#788271;font-size:10px;margin-top:3px}
+.owner-sidebar-label{padding:8px 11px 5px;color:#84907d;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.owner-nav-group{margin:2px 0;border-radius:9px;overflow:hidden}
+.owner-nav-category{display:flex;align-items:center;gap:11px;width:100%;min-height:45px;padding:10px 12px;margin:0;text-align:left;background:transparent;color:#30392c;border-radius:8px;font-size:13px;font-weight:800}
+.owner-nav-category:hover,.owner-nav-category[aria-expanded=true]{background:#f0f4e9}
+.owner-nav-category .owner-nav-icon{width:20px;text-align:center;font-size:16px}.owner-nav-category .owner-chevron{margin-left:auto;color:#788271;transition:transform .2s ease}.owner-nav-category[aria-expanded=true] .owner-chevron{transform:rotate(90deg)}
+.owner-nav-submenu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}.owner-nav-group.open .owner-nav-submenu{grid-template-rows:1fr}
+.owner-nav-submenu-inner{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding-left:22px}
+.owner-nav-link{display:flex;align-items:center;gap:9px;width:100%;min-height:37px;padding:8px 12px;margin:0;border:0;border-radius:7px;background:transparent;color:#596352;text-align:left;font-size:12px;font-weight:650}
+.owner-nav-link:hover{background:#f3f6ef;color:#1c2815}.owner-nav-link.active{background:#eaf3d9;color:#263b12;font-weight:850}
+.owner-nav-footer{margin-top:auto;padding:14px 8px 0;border-top:1px solid #edf0e9}.owner-nav-lock{width:100%;margin:0;background:#fff0ee;color:#8a2118;text-align:left}
+.owner-main{min-width:0;margin-left:264px;padding:20px 22px 36px;max-width:calc(100% - 264px)}
+.owner-main>.panel{width:100%}
+.owner-main .top-actions{align-items:center}
+.owner-sidebar button:focus-visible{outline:3px solid #7a9d36;outline-offset:2px}
+@media(max-width:760px){
+ .owner-sidebar{position:relative;top:auto;bottom:auto;width:100%;max-height:42dvh;min-height:0;padding:10px 10px 12px;border:1px solid #e1e5dc;border-radius:0 0 12px 12px;box-shadow:0 5px 18px #1721160c}
+ .owner-sidebar-brand{padding:2px 8px 10px;margin-bottom:7px}.owner-sidebar-mark{width:33px;height:33px}
+ .owner-sidebar-label{padding-top:5px}
+ .owner-main{margin-left:0;max-width:none;padding:14px 0 28px}
+ #workspace.owner-shell{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -533,7 +564,82 @@ async function openRequestDetail(row){
     }catch(photoError){console.warn('Could not include customer photo',photoError);}
    }
    const photoMarkup=photos.map(photo=>'<figure><img src="'+photo.dataUrl+'" alt="'+photo.name+'"><figcaption>'+photo.name+'</figcaption></figure>').join('');
-   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer project request</title><style>body{font:16px/1.5 Arial,sans-serif;color:#182018;max-width:850px;margin:24px auto;padding:0 18px}header{border-bottom:5px solid #a8e600;padding-bottom:14px}h1{font-size:22px;margin:0}h2{font-size:16px;margin-top:24px;color:#34452a}p{white-space:pre-wrap}.meta{background:#f3f6ed;padding:14px;border-radius:7px}figure{margin:14px 0;padding:10px;border:1px solid #ddd;border-radius:7px}img{display:block;max-width:100%;max-height:650px;object-fit:contain;margin:auto}figcaption{font-size:12px;color:#596454;margin-top:8px}</style></head><body><header><h1>TURNER CONSTRUCTION SERVICES</h1><strong>CUSTOMER PROJECT REQUEST</strong></header><section class="meta"><p>'+escHtml(detailsText)+'</p></section><h2>CUSTOMER PHOTOS ('+photos.length+')</h2>'+photoMarkup+'</body></html>';
+   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer project request</title><style>body{font:16px/1.5 Arial,sans-serif;color:#182018;max-width:850px;margin:24px auto;padding:0 18px}header{border-bottom:5px solid #a8e600;padding-bottom:14px}h1{font-size:22px;margin:0}h2{font-size:16px;margin-top:24px;color:#34452a}p{white-space:pre-wrap}.meta{background:#f3f6ed;padding:14px;border-radius:7px}figure{margin:14px 0;padding:10px;border:1px solid #ddd;border-radius:7px}img{display:block;max-width:100%;max-height:650px;object-fit:contain;margin:auto}figcaption{font-size:12px;color:#596454;margin-top:8px}</style></head><body><header><h1>TURNER CONSTRUCTION SERVICES</h1><strong>CUSTOMER PROJECT REQUEST</strong></header><section class="meta"><p>'+escHtml(detailsText)+'</p></section><h2>CUSTOMER PHOTOS ('+photos.length+')</h2>'+photoMarkup+'
+<script id="tcs-owner-accordion-navigation">
+(function(){
+ 'use strict';
+ const workspace=document.getElementById('workspace');
+ if(!workspace||workspace.dataset.sidebarReady==='1')return;
+ workspace.dataset.sidebarReady='1';
+ workspace.classList.add('owner-shell');
+
+ const sidebar=document.createElement('aside');
+ sidebar.className='owner-sidebar';
+ sidebar.setAttribute('aria-label','Owner dashboard navigation');
+ sidebar.innerHTML=
+  '<div class="owner-sidebar-brand"><div class="owner-sidebar-mark">TCS</div><div><strong>TURNER CONSTRUCTION<br>SERVICES</strong><small>PRIVATE OWNER WORKSPACE</small></div></div>'+
+  '<div class="owner-sidebar-label">Workspace</div>'+
+  '<nav id="ownerAccordionNav">'+
+   '<section class="owner-nav-group open"><button class="owner-nav-category" type="button" aria-expanded="true"><span class="owner-nav-icon">⌂</span><span>Overview</span><span class="owner-chevron">›</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner"><button class="owner-nav-link active" type="button" data-owner-target="dashboardHome">Dashboard Home</button><button class="owner-nav-link" type="button" data-owner-target="analyticsPanel">Website Activity</button></div></div></section>'+
+   '<section class="owner-nav-group"><button class="owner-nav-category" type="button" aria-expanded="false"><span class="owner-nav-icon">♙</span><span>Customers</span><span class="owner-chevron">›</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner"><button class="owner-nav-link" type="button" data-owner-target="customerContactsView">Customer Contacts</button><button class="owner-nav-link" type="button" data-owner-target="customerRequestsPanel">Estimate Requests</button><button class="owner-nav-link" type="button" data-owner-target="gallery">Customer / Project Photos</button></div></div></section>'+
+   '<section class="owner-nav-group"><button class="owner-nav-category" type="button" aria-expanded="false"><span class="owner-nav-icon">▣</span><span>Orders / Bookings</span><span class="owner-chevron">›</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner"><button class="owner-nav-link" type="button" data-owner-target="ownerDocuments">Estimates &amp; Documents</button><button class="owner-nav-link" type="button" data-owner-target="ownerDocuments" data-owner-action="newEstimate">Create Estimate</button><button class="owner-nav-link" type="button" data-owner-target="ownerDocuments" data-owner-action="newInvoice">Create Invoice</button><button class="owner-nav-link" type="button" data-owner-target="ownerDocuments" data-owner-action="newReceipt">Create Receipt</button></div></div></section>'+
+   '<section class="owner-nav-group"><button class="owner-nav-category" type="button" aria-expanded="false"><span class="owner-nav-icon">✉</span><span>Messages</span><span class="owner-chevron">›</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner"><button class="owner-nav-link" type="button" data-owner-target="customerRequestsPanel" data-mail-folder="inbox">Inbox</button><button class="owner-nav-link" type="button" data-owner-target="customerRequestsPanel" data-mail-folder="sent">Sent</button><button class="owner-nav-link" type="button" data-owner-target="customerRequestsPanel" data-mail-folder="drafts">Drafts</button><button class="owner-nav-link" type="button" data-owner-target="customerRequestsPanel" data-mail-folder="archived">Archived</button></div></div></section>'+
+   '<section class="owner-nav-group"><button class="owner-nav-category" type="button" aria-expanded="false"><span class="owner-nav-icon">⚙</span><span>Settings</span><span class="owner-chevron">›</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner"><button class="owner-nav-link" type="button" data-owner-target="ownerSettings">Account &amp; Appearance</button><button class="owner-nav-link" type="button" data-owner-target="ownerSettings" data-owner-action="refreshAll">Refresh Dashboard</button></div></div></section>'+
+  '</nav>'+
+  '<div class="owner-nav-footer"><button class="owner-nav-lock" id="sidebarLockButton" type="button">🔒 Lock Owner Dashboard</button></div>';
+
+ const main=document.createElement('div');
+ main.className='owner-main';
+ const existingNodes=Array.from(workspace.childNodes);
+ workspace.append(sidebar,main);
+ existingNodes.forEach(node=>main.appendChild(node));
+
+ const oldMenuToggle=document.getElementById('ownerMenuToggle');
+ if(oldMenuToggle)oldMenuToggle.hidden=true;
+ const oldMenu=document.getElementById('ownerMenu');
+ if(oldMenu)oldMenu.classList.add('hidden');
+
+ sidebar.querySelectorAll('.owner-nav-category').forEach(button=>{
+  button.addEventListener('click',()=>{
+   const group=button.closest('.owner-nav-group');
+   const expanded=button.getAttribute('aria-expanded')==='true';
+   group.classList.toggle('open',!expanded);
+   button.setAttribute('aria-expanded',String(!expanded));
+  });
+ });
+
+ function activateLink(link){
+  sidebar.querySelectorAll('.owner-nav-link').forEach(item=>item.classList.toggle('active',item===link));
+ }
+ sidebar.querySelectorAll('[data-owner-target]').forEach(link=>{
+  link.addEventListener('click',()=>{
+   const target=link.dataset.ownerTarget;
+   if(typeof showOwnerView==='function')showOwnerView(target);
+   if(target==='customerRequestsPanel'){
+    const folder=link.dataset.mailFolder||'inbox';
+    if(typeof setMailFolder==='function')setMailFolder(folder);
+    if(folder==='inbox'&&typeof loadRequests==='function')loadRequests(false);
+   }
+   if(target==='ownerDocuments'&&link.dataset.ownerAction){
+    const action=document.getElementById(link.dataset.ownerAction);
+    if(action)action.click();
+   }
+   if(target==='ownerSettings'&&link.dataset.ownerAction==='refreshAll'){
+    const refresh=document.getElementById('refreshAll');if(refresh)refresh.click();
+   }
+   activateLink(link);
+  });
+ });
+
+ const lock=document.getElementById('sidebarLockButton');
+ if(lock)lock.addEventListener('click',()=>{
+  const existing=document.getElementById('lockDashboardQuick');
+  if(existing)existing.click();
+ });
+})();
+</script>
+
+</body></html>';
    const file=new File([html],'Turner-Customer-Request-'+(row.customer_name||'Project').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'.html',{type:'text/html'});
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
     await navigator.share({title:'Turner Construction Services — Customer Request',text:'Customer project request with details and attached photos.',files:[file]});
