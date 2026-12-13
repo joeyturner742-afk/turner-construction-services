@@ -22,6 +22,14 @@ const { chromium } = require('playwright');
 
       // Simulate only the authenticated presentation state; do not access or alter customer data.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
+      if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
+      const logoChecks = await page.evaluate(() => ({
+        headerLogo: document.querySelector('.owner-header-logo')?.getAttribute('src'),
+        drawerLogo: document.querySelector('#ownerGmailDrawer .owner-sidebar-mark')?.getAttribute('src')
+      }));
+      if (logoChecks.headerLogo !== './turner-construction-services-logo.svg' || logoChecks.drawerLogo !== './turner-construction-services-logo.svg') {
+        throw new Error(viewport.name + ': official logo missing from private dashboard');
+      }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
       if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'true') {
