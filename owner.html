@@ -77,38 +77,40 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 @media(max-width:720px){#customerRequestsPanel>section{padding:13px!important}.gmail-layout{grid-template-columns:1fr;gap:8px}.gmail-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0}.gmail-compose{grid-column:1/-1;justify-content:center;margin:0 0 5px}.gmail-folder{justify-content:center;gap:4px;padding:9px 4px;border-radius:18px;font-size:11px}.gmail-folder span{flex:0 1 auto}.gmail-folder b{display:none}.gmail-main{border-radius:9px}.gmail-main .mail-tabs{display:none}.gmail-title h2{font-size:22px!important}.gmail-search-wrap{height:44px;margin-bottom:12px}}
 
 
-/* Owner dashboard: fixed accordion navigation and independent sidebar scrolling. */
+/* Gmail-style owner menu drawer: slide-in panel, dimmed page, collapsible sections. */
 .owner-shell:not(.hidden){display:block!important;max-width:none!important}
-#ownerMenuToggle{display:none!important}
-.owner-sidebar[hidden]{display:none!important}
-.owner-sidebar{position:fixed;z-index:120;left:0;top:0;bottom:0;width:264px;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e1e5dc;box-shadow:4px 0 18px #1721160a;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5d0bb transparent;padding:18px 12px 24px}
-.owner-sidebar::-webkit-scrollbar{width:7px}.owner-sidebar::-webkit-scrollbar-thumb{background:#c5d0bb;border-radius:8px}
-.owner-sidebar-brand{display:flex;align-items:center;gap:10px;padding:5px 9px 18px;border-bottom:1px solid #edf0e9;margin-bottom:14px}
-.owner-sidebar-mark{width:39px;height:39px;display:grid;place-items:center;background:#172116;color:#b5e82a;border-radius:9px;font-weight:950;letter-spacing:-1px}
-.owner-sidebar-brand strong{display:block;font-size:12px;line-height:1.3;letter-spacing:.04em}.owner-sidebar-brand small{display:block;color:#788271;font-size:10px;margin-top:3px}
-.owner-sidebar-label{padding:8px 11px 5px;color:#84907d;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
-.owner-nav-group{margin:2px 0;border-radius:9px;overflow:hidden}
-.owner-nav-category{display:flex;align-items:center;gap:11px;width:100%;min-height:45px;padding:10px 12px;margin:0;text-align:left;background:transparent;color:#30392c;border-radius:8px;font-size:13px;font-weight:800}
-.owner-nav-category:hover,.owner-nav-category[aria-expanded=true]{background:#f0f4e9}
-.owner-nav-category .owner-nav-icon{width:20px;text-align:center;font-size:16px}.owner-nav-category .owner-chevron{margin-left:auto;color:#788271;transition:transform .2s ease}.owner-nav-category[aria-expanded=true] .owner-chevron{transform:rotate(90deg)}
-.owner-nav-submenu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}.owner-nav-group.open .owner-nav-submenu{grid-template-rows:1fr}
-.owner-nav-submenu-inner{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding-left:22px}
-.owner-nav-link{display:flex;align-items:center;gap:9px;width:100%;min-height:37px;padding:8px 12px;margin:0;border:0;border-radius:7px;background:transparent;color:#596352;text-align:left;font-size:12px;font-weight:650}
-.owner-nav-link:hover{background:#f3f6ef;color:#1c2815}.owner-nav-link.active{background:#eaf3d9;color:#263b12;font-weight:850}
-.owner-nav-footer{margin-top:auto;padding:14px 8px 0;border-top:1px solid #edf0e9}.owner-nav-lock{width:100%;margin:0;background:#fff0ee;color:#8a2118;text-align:left}
-.owner-main{min-width:0;margin-left:264px;padding:20px 22px 36px;max-width:calc(100% - 264px)}
+#ownerMenuToggle{display:inline-flex!important;align-items:center;gap:8px;min-height:44px}
+.owner-sidebar[hidden],.owner-menu-backdrop[hidden]{display:none!important}
+.owner-sidebar{position:fixed;z-index:10002;left:0;top:0;bottom:0;width:min(82vw,360px);max-width:360px;display:flex;flex-direction:column;background:#e3f1ec;color:#202124;box-shadow:8px 0 28px #0003;overflow:hidden;transform:translateX(-105%);transition:transform .24s ease;visibility:hidden}
+.owner-sidebar.is-open{transform:translateX(0);visibility:visible}
+.owner-sidebar-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;padding:12px 10px 20px}
+.owner-sidebar::-webkit-scrollbar,.owner-sidebar-scroll::-webkit-scrollbar{width:6px}.owner-sidebar-scroll::-webkit-scrollbar-thumb{background:#b8cec5;border-radius:8px}
+.owner-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 14px;border-bottom:1px solid #c7d8d1;margin-bottom:12px}
+.owner-sidebar-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.owner-sidebar-mark{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;background:#172116;color:#b5e82a;border-radius:50%;font-weight:950;letter-spacing:-1px}
+.owner-sidebar-brand strong{display:block;font-size:12px;line-height:1.3;letter-spacing:.04em}.owner-sidebar-brand small{display:block;color:#53675f;font-size:10px;margin-top:3px}
+.owner-sidebar-close{width:42px;height:42px;flex:0 0 42px;margin:0;padding:0;border-radius:50%;background:transparent;color:#34483f;font-size:25px}
+.owner-sidebar-label{padding:9px 13px 5px;color:#53675f;font-size:12px;font-weight:700}
+.owner-nav-group{margin:2px 0;border-radius:0 22px 22px 0;overflow:hidden}
+.owner-nav-category{display:flex;align-items:center;gap:15px;width:100%;min-height:48px;padding:10px 15px;margin:0;text-align:left;background:transparent;color:#202124;border-radius:0 24px 24px 0;font-size:15px;font-weight:600}
+.owner-nav-category:hover,.owner-nav-category[aria-expanded=true]{background:#d1e7df}
+.owner-nav-category .owner-nav-icon{width:22px;flex:0 0 22px;text-align:center;font-size:19px}.owner-nav-category .owner-chevron{margin-left:auto;color:#53675f;transition:transform .2s ease}.owner-nav-category[aria-expanded=true] .owner-chevron{transform:rotate(90deg)}
+.owner-nav-submenu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}.owner-nav-group.open .owner-nav-submenu{grid-template-rows:1fr}
+.owner-nav-submenu-inner{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-left:45px}
+.owner-nav-link{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:9px 13px;margin:0;border:0;border-radius:0 22px 22px 0;background:transparent;color:#33443d;text-align:left;font-size:14px;font-weight:500}
+.owner-nav-link:hover{background:#d7eae3;color:#17251f}.owner-nav-link.active{background:#c5e3d8;color:#17251f;font-weight:750}
+.owner-nav-link .owner-nav-count{margin-left:auto;font-size:12px;font-weight:700}
+.owner-nav-footer{padding:12px 12px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #c7d8d1;background:#e3f1ec}
+.owner-nav-lock{width:100%;min-height:46px;margin:0;background:#fce7e5;color:#8a2118;text-align:left;border-radius:24px}
+.owner-menu-backdrop{position:fixed;z-index:10001;inset:0;background:#0009;opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+.owner-menu-backdrop.is-open{opacity:1;visibility:visible}
+.owner-main{min-width:0;margin:0;padding:20px 22px 36px;max-width:none}
 .owner-main>.panel{width:100%}
 .owner-main .top-actions{align-items:center}
-.owner-sidebar button:focus-visible{outline:3px solid #7a9d36;outline-offset:2px}
-@media(max-width:760px){
- .owner-sidebar{position:relative;top:auto;bottom:auto;width:100%;max-height:42dvh;min-height:0;padding:10px 10px 12px;border:1px solid #e1e5dc;border-radius:0 0 12px 12px;box-shadow:0 5px 18px #1721160c}
- .owner-sidebar-brand{padding:2px 8px 10px;margin-bottom:7px}.owner-sidebar-mark{width:33px;height:33px}
- .owner-sidebar-label{padding-top:5px}
- .owner-main{margin-left:0;max-width:none;padding:14px 0 28px}
- #workspace.owner-shell:not(.hidden){display:block!important}
-}
-@media(prefers-reduced-motion:reduce){.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
-
+.owner-sidebar button:focus-visible,#ownerMenuToggle:focus-visible{outline:3px solid #547c67;outline-offset:2px}
+body.owner-menu-open{overflow:hidden}
+@media(max-width:760px){.owner-main{margin:0;max-width:none;padding:14px 0 28px}.owner-main>.panel{width:auto;margin-left:12px;margin-right:12px}#workspace.owner-shell:not(.hidden){display:block!important}}
+@media(prefers-reduced-motion:reduce){.owner-sidebar,.owner-menu-backdrop,.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
