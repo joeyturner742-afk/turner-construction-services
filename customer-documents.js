@@ -64,8 +64,14 @@
     const sentAt=delivery.sentAt||new Date().toISOString();
     const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
     if(update.error){alert('The email was sent successfully, but the sent status could not be updated: '+update.error.message);return;}
+    const requestUpdate=await client.from('turner_customer_requests').update({status:'Archived',is_read:true,read_at:sentAt}).eq('id',customer.id);
+    if(requestUpdate.error){alert('The estimate was emailed and saved in Sent, but the original request could not be archived: '+requestUpdate.error.message);await done();return;}
+    const requestRow=document.querySelector('.inbox-row[data-request-id="'+customer.id+'"]');
+    if(requestRow)requestRow.remove();
+    const inboxStatus=document.getElementById('inboxStatus');
+    if(inboxStatus)inboxStatus.textContent='Request archived after successful email. It remains available under Archived Requests.';
     await done();
-    alert('Document emailed successfully to '+customerInfo.email+'. The customer can tap the secure document link in the email.');
+    alert('Document emailed successfully to '+customerInfo.email+'. The request was moved to Archived Requests, and the estimate is recorded in Sent.');
    }catch(error){alert('The document was not marked Sent because email delivery did not complete. '+(error.message||'Please try again.'));}
   }
   function form(doc){
