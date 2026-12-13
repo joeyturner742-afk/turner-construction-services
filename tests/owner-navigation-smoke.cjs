@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
       if (!(await page.locator('#newJobPhotosTop').isVisible())) throw new Error(viewport.name + ': New Job & Photos button is missing from the dashboard header');
       const photoInput = page.locator('#newJobPhotoFiles');
-      if (!(await photoInput.getAttribute('multiple')) || await photoInput.getAttribute('accept') !== 'image/*') {
+      if (!(await photoInput.evaluate(el => el.hasAttribute('multiple'))) || await photoInput.getAttribute('accept') !== 'image/*') {
         throw new Error(viewport.name + ': job photo picker must accept multiple phone images');
       }
       if (!(await page.locator('#ownerBackButton').evaluate(el => el.classList.contains('hidden')))) {
