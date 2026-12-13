@@ -32,31 +32,21 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
-      if (viewport.name === 'mobile') {
-        if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'true') {
-          throw new Error('mobile: drawer should start closed');
-        }
-        await toggle.click();
-        await page.waitForFunction(() => document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-        await page.waitForFunction(() => {
-          const backdrop = document.getElementById('ownerMenuBackdrop');
-          return backdrop && backdrop.classList.contains('is-open') &&
-            getComputedStyle(backdrop).visibility === 'visible' &&
-            Number(getComputedStyle(backdrop).opacity) > 0.5;
-        });
-        await page.waitForFunction(() => { const box = document.getElementById('ownerGmailDrawer')?.getBoundingClientRect(); return box && Math.abs(box.left) < 1; });
-        const drawerBox = await page.locator('#ownerGmailDrawer').boundingBox();
-        if (!drawerBox || Math.abs(drawerBox.x) > 1 || drawerBox.width > viewport.width) {
-          throw new Error('mobile: slide-out drawer geometry is incorrect');
-        }
-      } else {
-        if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'false') {
-          throw new Error('desktop: persistent sidebar should remain accessible');
-        }
-        const desktopSidebar = await page.locator('#ownerGmailDrawer').boundingBox();
-        if (!desktopSidebar || desktopSidebar.x < 0 || desktopSidebar.width < 240) {
-          throw new Error('desktop: persistent sidebar is not visible at its expected width');
-        }
+      if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'true') {
+        throw new Error(viewport.name + ': drawer should start closed');
+      }
+      await toggle.click();
+      await page.waitForFunction(() => document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      await page.waitForFunction(() => {
+        const backdrop = document.getElementById('ownerMenuBackdrop');
+        return backdrop && backdrop.classList.contains('is-open') &&
+          getComputedStyle(backdrop).visibility === 'visible' &&
+          Number(getComputedStyle(backdrop).opacity) > 0.5;
+      });
+      await page.waitForFunction(() => { const box = document.getElementById('ownerGmailDrawer')?.getBoundingClientRect(); return box && Math.abs(box.left) < 1; });
+      const drawerBox = await page.locator('#ownerGmailDrawer').boundingBox();
+      if (!drawerBox || Math.abs(drawerBox.x) > 1 || drawerBox.width > viewport.width || drawerBox.width < 240) {
+        throw new Error(viewport.name + ': slide-out drawer geometry is incorrect');
       }
       const customerCategory = page.locator('.owner-nav-category').nth(1);
       await customerCategory.scrollIntoViewIfNeeded();
@@ -66,13 +56,10 @@ const { chromium } = require('playwright');
       }
       await page.locator('[data-owner-target="analyticsPanel"]').first().click();
       await page.waitForFunction(() => !document.getElementById('analyticsPanel')?.classList.contains('hidden'));
-      if (viewport.name === 'mobile') {
-        await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-        await toggle.click();
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-        await toggle.click();
-      }
+      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      await toggle.click();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await page.locator('#sidebarLockButton').click();
       const lockState = await page.evaluate(() => ({
         locked: localStorage.getItem('tcs_owner_locked') === '1',
