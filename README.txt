@@ -65,3 +65,29 @@ PUBLISHING / VERIFICATION
 
 IMPORTANT
 The Turner Construction Services website and BuildScope are separate projects. Do not merge their repositories, deployments, customer databases or product plans.
+
+
+CURRENT VERIFIED STATUS — 2026-12-13
+
+The following checks were completed against the current main branch and live website:
+
+- The visible business name is Turner Construction Services in the website title and install name.
+- The Gmail-style left owner menu is present. Its five expandable groups, menu opening and closing, Escape key, page layout, and lock button passed the automated browser test on a phone-sized screen and a desktop-sized screen.
+- The owner dashboard remains hidden before sign-in. The lock button still saves the locked state, hides the dashboard, and keeps the saved sign-in session available for the owner's unlock button.
+- The extra close button that used to hide customer messages from the screen was removed. The browser test now inserts a temporary sample inbox row and confirms it stays visible without an extra close button.
+- All 27 tables in the public database area have row protection turned on.
+- Read-only access checks confirmed that a non-owner account sees no Turner customer requests or private documents, while the authorized owner policy can see the existing records.
+- Private customer-upload and shared-document storage remain private. Public visitors do not see those private files.
+- The latest publishing run passed: browser checks, JavaScript checks, website-file virus scan, publishing, and live page checks all succeeded.
+
+Existing Turner records were left in place during these checks. At the time of the check, the current database contained 4 customer requests, 2 saved customer documents, 15 public gallery photo records, 7 private customer-upload files, and 10 private shared-document files. No customer records, photos, or notifications were moved or deleted.
+
+REMAINING ITEMS THAT STILL NEED A REAL-WORLD CHECK
+
+- A real customer estimate request with photos still needs a live submission test. Photo requests are held in the private security-review folder; their photos stay hidden until the owner reviews and approves them. The upload service checks the claimed image type, but it does not run a full antivirus scan on each uploaded customer photo.
+- Actual delivery of a customer document email still needs to be confirmed in a real inbox. The website's email service is configured, but an automated website build cannot prove that the message arrived and that the customer can open its link.
+- Phone push alerts still need to be tested on the owner's actual phone. The test needs an active phone registration and the private push-service key.
+- The current live Turner website remains connected to its existing database. That database still contains BuildScope tables and files too. No database move or connection change has been made. To separate the two products without interrupting Turner, BuildScope must be moved to its own database and only the BuildScope app connection changed. Do not change the Turner website's current database connection during that work.
+- An unused owner-portal function still returns a 404 response. The website does not use it. The old ZIP file is being retained rather than deleted.
+
+Do not describe the website as 100% complete until the remaining live email, phone notification, customer form/photo, and database-separation checks have been completed.
