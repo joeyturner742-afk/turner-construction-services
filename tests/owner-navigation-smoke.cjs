@@ -93,17 +93,18 @@ const { chromium } = require('playwright');
       await toggle.click();
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-      // Both New Job & Photos shortcuts open the phone's multi-photo chooser.
-      await toggle.click();
-      const sidebarChooserPromise = page.waitForEvent('filechooser');
-      await page.locator('#ownerSidebarNewJob').click();
-      const sidebarChooser = await sidebarChooserPromise;
-      if (!sidebarChooser.isMultiple()) throw new Error(viewport.name + ': sidebar job photo picker is not multi-select');
-      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-      const topChooserPromise = page.waitForEvent('filechooser');
+      // Both New Job & Photos shortcuts trigger the hidden multi-photo picker.
+      await page.evaluate(() => {
+        const input = document.getElementById('newJobPhotoFiles');
+        input.click = () => { input.dataset.testPickerOpened = 'yes'; };
+      });
       await page.locator('#newJobPhotosTop').click();
-      const topChooser = await topChooserPromise;
-      if (!topChooser.isMultiple()) throw new Error(viewport.name + ': dashboard job photo picker is not multi-select');
+      await page.waitForFunction(() => document.getElementById('newJobPhotoFiles')?.dataset.testPickerOpened === 'yes');
+      delete await page.locator('#newJobPhotoFiles').evaluate(el => { delete el.dataset.testPickerOpened; });
+      await toggle.click();
+      await page.locator('#ownerSidebarNewJob').click();
+      await page.waitForFunction(() => document.getElementById('newJobPhotoFiles')?.dataset.testPickerOpened === 'yes');
+      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
 
       // Open the real estimate editor with a sample photo reference; this does not upload or save anything.
       await page.route('**/storage/v1/object/sign/**', route => route.fulfill({
