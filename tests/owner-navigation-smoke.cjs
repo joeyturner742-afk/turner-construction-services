@@ -58,7 +58,9 @@ const { chromium } = require('playwright');
           throw new Error('desktop: persistent sidebar is not visible at its expected width');
         }
       }
-      await page.locator('.owner-nav-category').nth(1).click();
+      const customerCategory = page.locator('.owner-nav-category').nth(1);
+      await customerCategory.scrollIntoViewIfNeeded();
+      await customerCategory.click();
       if (await page.locator('.owner-nav-category').nth(1).getAttribute('aria-expanded') !== 'true') {
         throw new Error(viewport.name + ': accordion did not expand');
       }
