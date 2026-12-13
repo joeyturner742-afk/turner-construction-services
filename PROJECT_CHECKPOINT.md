@@ -70,5 +70,8 @@ Updated: 2026-12-13
 - Application change commit: `2034f8a166ca70f7a11002d701d4dd08cf512f95`
 - Static verification: `customer-documents.js` parses successfully; all inline scripts in `owner.html` parse successfully; checks confirm Sent status remains, no request archive/read mutation remains in the email-success path, no inbox row removal remains, and secure email delivery remains in place.
 - No schema, RLS, storage, customer records, or other application files changed for this feature.
-- Not yet merged or deployed; no authenticated live phone test has been performed.
+- Merged PR #4: https://github.com/joeyturner742-afk/turner-construction-services/pull/4
+- Merge commit: `cdfec693d91ca4d434277f5b9973d7d2b39232c4`.
+- Main-branch file re-fetch confirms the change is present. GitHub Actions push runs returned: [{"id":49156170181,"name":"Publish Turner Construction Services website","status":"in_progress","conclusion":null,"run_number":322,"jobs_url":"https://api.github.com/repos/joeyturner742-afk/turner-construction-services/actions/runs/49156170181/jobs","logs_url":"https://api.github.com/repos/joeyturner742-afk/turner-construction-services/actions/runs/49156170181/logs","workflow_id":445082684}].
+- Live GitHub Pages publication and authenticated phone test have not yet been independently verified.
 - Exact next step: open a PR for this one-file change, review the exact diff, merge only if the diff remains limited to this intended behavior, then verify the published site and perform a controlled inbox/Unread/Sent test without resending a real customer email.
