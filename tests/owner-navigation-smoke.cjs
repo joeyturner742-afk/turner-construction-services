@@ -32,8 +32,9 @@ const { chromium } = require('playwright');
       if (await page.locator('#ownerMenuBackdrop').evaluate(el => !el.classList.contains('is-open'))) {
         throw new Error(viewport.name + ': dimmed backdrop did not open');
       }
+      await page.waitForFunction(() => { const box = document.getElementById('ownerGmailDrawer')?.getBoundingClientRect(); return box && Math.abs(box.left) < 1; });
       const drawerBox = await page.locator('#ownerGmailDrawer').boundingBox();
-      if (!drawerBox || drawerBox.x !== 0 || drawerBox.width > viewport.width) {
+      if (!drawerBox || Math.abs(drawerBox.x) > 1 || drawerBox.width > viewport.width) {
         throw new Error(viewport.name + ': slide-out drawer geometry is incorrect');
       }
       await page.locator('.owner-nav-category').nth(1).click();
