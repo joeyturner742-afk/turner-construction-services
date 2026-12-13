@@ -32,6 +32,14 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
+      const categoryLabels = (await page.locator('.owner-nav-category').allTextContents()).map(x => x.replace(/\\s+/g, ' ').trim());
+      if (categoryLabels.length !== 5 || !['Overview','Customers','Orders / Bookings','Messages','Settings'].every(label => categoryLabels.some(value => value.includes(label)))) {
+        throw new Error(viewport.name + ': requested five-section owner menu is incomplete');
+      }
+      const menuLabels = (await page.locator('.owner-nav-link').allTextContents()).map(x => x.trim());
+      for (const label of ['Dashboard Home','Website Activity','Customer Contacts','Estimate Requests','Project Photos','Estimates','Documents','New Estimates','Invoices','Receipts','Inbox','Sent','Drafts','Archived','Account','Appearance','Refresh']) {
+        if (!menuLabels.includes(label)) throw new Error(viewport.name + ': missing menu item ' + label);
+      }
       if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'true') {
         throw new Error(viewport.name + ': drawer should start closed');
       }
@@ -58,8 +66,12 @@ const { chromium } = require('playwright');
       await page.waitForFunction(() => !document.getElementById('analyticsPanel')?.classList.contains('hidden'));
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await toggle.click();
+      await page.locator('#ownerMenuBackdrop').click({ position: { x: 8, y: 8 } });
+      await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      await toggle.click();
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      await toggle.click();
       await page.locator('#sidebarLockButton').click();
       const lockState = await page.evaluate(() => ({
         locked: localStorage.getItem('tcs_owner_locked') === '1',
