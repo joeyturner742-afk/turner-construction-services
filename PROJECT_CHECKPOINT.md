@@ -37,3 +37,20 @@ Updated: 2026-12-13
 ## Exact next step
 - Open the Turner Owner Dashboard on the phone, open a non-flagged customer request, tap **CREATE ESTIMATE FROM THIS REQUEST**, confirm the customer details and scope are prefilled, save a draft, reopen it, and test preview/share using a controlled test customer address. Do not send a real customer estimate until the owner confirms the preview and recipient.
 - If the new button is not visible, refresh the Owner Dashboard after GitHub Pages has published the latest main-branch files.
+
+## Completed: archive request after successful estimate email (December 13, 2026)
+- Merged PR #3: https://github.com/joeyturner742-afk/turner-construction-services/pull/3
+- Merge commit: `d7e93e41aafe5092d699a18667ae4d21c78d46aa`
+- Only two application files changed:
+  - `customer-documents.js`: after secure email delivery succeeds and the estimate status is saved as `Sent`, update the linked customer request to `Archived`, set `is_read=true`, and set `read_at` to the sent timestamp. Remove the request from the currently displayed inbox list. If request archiving fails, the already-sent estimate remains recorded in Sent and the owner receives a clear warning.
+  - `owner-documents.js`: the Sent folder now includes documents linked to customer requests. The separate active/all-documents list retains its existing `request_id IS NULL` filter; no other document list behavior was changed.
+- No schema, RLS policy, storage policy, credential, customer record, or unrelated application code changed.
+
+### Security and verification for PR #3
+- Before implementation, confirmed RLS remains enabled on `turner_customer_requests` and `turner_customer_documents`; owner-only authenticated policies are in place; neither table has `anon` grants.
+- Supabase security advisors returned no critical findings. Existing unrelated warnings remain: leaked-password protection disabled; callable SECURITY DEFINER function `public.create_buildscope_organization(text)`; an informational RLS-without-policy finding for private BuildScope admin table. No unrelated findings were changed.
+- PR diff verified as exactly 2 files, 8 additions, 2 deletions. Static checks confirmed request archive runs only after successful email + Sent status update, linked estimates are included in Sent, and the separate standalone-document filter remains intact.
+- No GitHub Actions runs were configured/returned for the feature branch. Authenticated end-to-end email/inbox test and live GitHub Pages publication still need owner-device verification.
+
+### Exact next step
+- Refresh the Turner Owner Dashboard after GitHub Pages publishes the merged main branch. Send a controlled test estimate from a non-flagged request. Verify that the original request disappears from Inbox and appears under Archived Requests, and that the emailed estimate appears in Sent. Do not resend an already-delivered customer email just to test the folder display.
