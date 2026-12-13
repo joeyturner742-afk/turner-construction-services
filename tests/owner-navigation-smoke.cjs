@@ -71,6 +71,23 @@ const { chromium } = require('playwright');
       await toggle.click();
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
+      // A new message row must stay in the inbox; no decorative close button may hide it.
+      const fakeRow = await page.evaluate(() => {
+        const row = document.createElement('div');
+        row.className = 'inbox-row';
+        row.textContent = 'Test message — must remain visible';
+        row.dataset.testRow = 'true';
+        document.getElementById('requests').append(row);
+        return row.dataset.testRow;
+      });
+      await page.waitForTimeout(150);
+      const rowCheck = await page.evaluate(() => {
+        const row = document.querySelector('#requests [data-test-row="true"]');
+        return { exists: !!row, closeButtons: row?.querySelectorAll('.tcs-row-close').length || 0 };
+      });
+      if (!rowCheck.exists || rowCheck.closeButtons !== 0) throw new Error(viewport.name + ': inbox row was hidden by an extra close button');
+      await page.locator('#requests [data-test-row="true"]').evaluate(el => el.remove());
+
       await toggle.click();
       await page.locator('#sidebarLockButton').click();
       const lockState = await page.evaluate(() => ({
