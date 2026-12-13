@@ -107,7 +107,11 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          OWNER_URL="https://joeyturner742-afk.github.io/turner-construction-services/owner.html" node tests/owner-navigation-smoke.cjs
+          python3 -m http.server 4173 --directory . >/tmp/tcs-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do curl --silent --fail http://127.0.0.1:4173/owner.html -o /dev/null && break; sleep 1; done
+          OWNER_URL="http://127.0.0.1:4173/owner.html" node tests/owner-navigation-smoke.cjs
       - name: Check inline JavaScript syntax
         run: |
           python3 - <<'PY'
