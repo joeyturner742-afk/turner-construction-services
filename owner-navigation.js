@@ -25,6 +25,7 @@
       .owner-sidebar-brand strong{display:block;font-size:13px;line-height:1.3;letter-spacing:.045em;color:#b5e82a}.owner-sidebar-brand small{display:block;color:#e8eee2;font-size:10px;margin-top:4px;letter-spacing:.08em}
       .owner-sidebar-close{width:42px;height:42px;flex:0 0 42px;margin:0;padding:0;border-radius:50%;background:#263323!important;color:#b5e82a!important;border:1px solid #b5e82a!important;font-size:25px}
       .owner-sidebar-label{padding:12px 13px 6px;color:#58634f;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+      .owner-nav-new-job{display:block;width:calc(100% - 8px);min-height:50px;margin:8px 4px 12px;padding:12px 14px;border:0;border-radius:9px;background:#b5e82a!important;color:#172116!important;text-align:left;font-size:15px;font-weight:950;box-shadow:0 3px 10px #17211620}
       .owner-nav-group{margin:4px 0;border:1px solid #dce4d4;border-radius:9px;overflow:hidden;background:#fff}
       .owner-nav-category{display:flex;align-items:center;gap:13px;width:100%;min-height:50px;padding:11px 14px;margin:0;text-align:left;background:#fff!important;color:#172116!important;border:0;border-radius:0;font-size:15px;font-weight:850}
       .owner-nav-category:hover,.owner-nav-category[aria-expanded=true]{background:#edf4e3!important}
@@ -50,7 +51,7 @@
     sidebar.setAttribute('aria-hidden', 'true');
     sidebar.innerHTML =
       '<div class="owner-sidebar-head"><div class="owner-sidebar-brand"><img class="owner-sidebar-mark" src="./turner-construction-services-logo.svg" alt="" width="54" height="54"><div><strong>TURNER CONSTRUCTION<br>SERVICES</strong><small>PRIVATE OWNER AREA</small></div></div><button class="owner-sidebar-close" id="ownerMenuClose" type="button" aria-label="Close menu">×</button></div>' +
-      '<div class="owner-sidebar-scroll"><div class="owner-sidebar-label">Owner Dashboard</div><nav id="ownerAccordionNav">' +
+      '<div class="owner-sidebar-scroll"><div class="owner-sidebar-label">Owner Dashboard</div><button class="owner-nav-new-job" id="ownerSidebarNewJob" type="button">＋ New Job &amp; Photos</button><nav id="ownerAccordionNav">' +
       '<section class="owner-nav-group open"><button class="owner-nav-category" type="button" aria-expanded="true"><span class="owner-nav-icon">⌂</span><span>Overview</span><span class="owner-chevron">⌄</span></button><div class="owner-nav-submenu"><div class="owner-nav-submenu-inner">' +
       '<button class="owner-nav-link active" type="button" data-owner-target="dashboardHome">Dashboard Home</button><button class="owner-nav-link" type="button" data-owner-target="analyticsPanel">Website Activity</button>' +
       '</div></div></section>' +
@@ -124,9 +125,22 @@
       button.addEventListener('click', () => {
         const group = button.closest('.owner-nav-group');
         const expanded = button.getAttribute('aria-expanded') === 'true';
+        sidebar.querySelectorAll('.owner-nav-group').forEach(other => {
+          if (other === group) return;
+          other.classList.remove('open');
+          const otherButton = other.querySelector('.owner-nav-category');
+          if (otherButton) otherButton.setAttribute('aria-expanded', 'false');
+        });
         group.classList.toggle('open', !expanded);
         button.setAttribute('aria-expanded', String(!expanded));
       });
+    });
+
+    const newJobButton = document.getElementById('ownerSidebarNewJob');
+    if (newJobButton) newJobButton.addEventListener('click', () => {
+      closeMenu();
+      const trigger = document.getElementById('newJobPhotosTop');
+      if (trigger) trigger.click();
     });
 
     sidebar.querySelectorAll('[data-owner-target]').forEach(link => {
