@@ -54,3 +54,21 @@ Updated: 2026-12-13
 
 ### Exact next step
 - Refresh the Turner Owner Dashboard after GitHub Pages publishes the merged main branch. Send a controlled test estimate from a non-flagged request. Verify that the original request disappears from Inbox and appears under Archived Requests, and that the emailed estimate appears in Sent. Do not resend an already-delivered customer email just to test the folder display.
+
+ 
+## Change in progress: keep emailed estimate requests in Inbox (December 13, 2026)
+- User requested that successfully responded-to customer estimate requests remain in the Inbox for later reference, rather than being automatically moved to Archived. Requests must not be deleted.
+- Exact code change is limited to `customer-documents.js`, inside the existing `approveAndShare` success path:
+  - Preserve the existing secure email-delivery step.
+  - Preserve the estimate document update to `status: 'Sent'`, including `sent_at` and `updated_at`.
+  - Remove the automatic update of the linked `turner_customer_requests` row to `Archived` and `is_read: true`.
+  - Do not remove the request row from the inbox DOM.
+  - Do not modify the request's status, `is_read`, or `read_at`; the existing inbox logic continues to show its unread dot when `is_read` is false and hides it when the owner has read it.
+  - Updated success message confirms the estimate is in Sent and the original request remains in Inbox.
+- Existing inbox logic in `owner.html` was inspected and left unchanged: requests with non-Archived/non-Completed/non-Trash statuses remain in Inbox; unread dot is driven by `is_read`; opening a request marks it read through the existing read handler.
+- Branch: `fix/keep-responded-requests-in-inbox`
+- Application change commit: `2034f8a166ca70f7a11002d701d4dd08cf512f95`
+- Static verification: `customer-documents.js` parses successfully; all inline scripts in `owner.html` parse successfully; checks confirm Sent status remains, no request archive/read mutation remains in the email-success path, no inbox row removal remains, and secure email delivery remains in place.
+- No schema, RLS, storage, customer records, or other application files changed for this feature.
+- Not yet merged or deployed; no authenticated live phone test has been performed.
+- Exact next step: open a PR for this one-file change, review the exact diff, merge only if the diff remains limited to this intended behavior, then verify the published site and perform a controlled inbox/Unread/Sent test without resending a real customer email.
