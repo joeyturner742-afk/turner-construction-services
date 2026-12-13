@@ -50,6 +50,7 @@
     sidebar.className = 'owner-sidebar';
     sidebar.id = 'ownerGmailDrawer';
     sidebar.setAttribute('aria-label', 'Owner dashboard menu');
+    sidebar.setAttribute('aria-hidden', window.matchMedia('(max-width: 760px)').matches ? 'true' : 'false');
     sidebar.innerHTML =
       '<div class="owner-sidebar-head"><div class="owner-sidebar-brand"><img class="owner-sidebar-mark" src="./turner-construction-services-logo.svg" alt="" width="42" height="42"><div><strong>TURNER CONSTRUCTION<br>SERVICES</strong><small>PRIVATE OWNER WORKSPACE</small></div></div><button class="owner-sidebar-close" id="ownerMenuClose" type="button" aria-label="Close menu">×</button></div>' +
       '<div class="owner-sidebar-scroll"><div class="owner-sidebar-label">Dashboard navigation</div><nav id="ownerAccordionNav">' +
@@ -129,10 +130,6 @@
         if (target === 'customerRequestsPanel' && typeof window.setMailFolder === 'function') {
           window.setMailFolder(link.dataset.mailFolder || 'inbox');
         }
-        if (target === 'ownerDocuments' && link.dataset.ownerAction) {
-          const action = document.getElementById(link.dataset.ownerAction);
-          if (action) action.click();
-        }
         if (link.dataset.ownerAction === 'refreshAll') {
           const action = document.getElementById('refreshAll');
           if (action) action.click();
@@ -144,6 +141,9 @@
         if (link.dataset.ownerAction === 'galleryFiles') {
           const input = document.getElementById('galleryFiles');
           if (input) input.click();
+        } else if (link.dataset.ownerAction && !['refreshAll', 'enableAlerts'].includes(link.dataset.ownerAction)) {
+          const action = document.getElementById(link.dataset.ownerAction);
+          if (action) action.click();
         }
         if (link.dataset.ownerScroll) {
           const section = document.getElementById(link.dataset.ownerScroll);
