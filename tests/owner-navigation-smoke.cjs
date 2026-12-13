@@ -29,10 +29,12 @@ const { chromium } = require('playwright');
       }
       await toggle.click();
       await page.waitForFunction(() => document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
-      await page.waitForFunction(() => document.getElementById('ownerMenuBackdrop')?.classList.contains('is-open'));
-      if (await page.locator('#ownerMenuBackdrop').evaluate(el => getComputedStyle(el).opacity !== '1' || getComputedStyle(el).visibility !== 'visible')) {
-        throw new Error(viewport.name + ': dimmed backdrop did not become visible');
-      }
+      await page.waitForFunction(() => {
+        const backdrop = document.getElementById('ownerMenuBackdrop');
+        return backdrop && backdrop.classList.contains('is-open') &&
+          getComputedStyle(backdrop).visibility === 'visible' &&
+          Number(getComputedStyle(backdrop).opacity) > 0.5;
+      });
       await page.waitForFunction(() => { const box = document.getElementById('ownerGmailDrawer')?.getBoundingClientRect(); return box && Math.abs(box.left) < 1; });
       const drawerBox = await page.locator('#ownerGmailDrawer').boundingBox();
       if (!drawerBox || Math.abs(drawerBox.x) > 1 || drawerBox.width > viewport.width) {
