@@ -644,7 +644,7 @@ function showOwnerView(id){
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
  if(id==='customerRequestsPanel')setMailFolder('inbox');
- if(id==='ownerDocuments')loadList();if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
+ if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
  if(id==='gallery')loadGallery();
  if(id==='analyticsPanel')loadAnalytics();
 }
