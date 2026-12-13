@@ -647,7 +647,7 @@ async function loadTrashRequests(){
  inboxStatus.textContent=currentRequestRows.length+' item(s) in Trash. Open one to restore it or permanently delete it.';
  for(const row of currentRequestRows){const button=document.createElement('button');button.type='button';button.className='inbox-row';const box=document.createElement('span'),name=document.createElement('strong'),summary=document.createElement('small');name.textContent=row.customer_name||'Customer request';summary.textContent=(row.project_type||'Project request')+' · Moved to Trash';box.append(name,summary);button.append(box);button.onclick=()=>openRequestDetail(row);target.append(button);}
 }
-document.getElementById('ownerMenuToggle').addEventListener('click',()=>document.getElementById('ownerMenu').classList.toggle('hidden'));
+// Owner menu toggle is handled by owner-navigation.js (Gmail-style drawer).
 function showOwnerView(id){
  ['dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'].forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
  document.getElementById('ownerMenu').classList.add('hidden');
