@@ -62,11 +62,11 @@
    try{
     const delivery=await window.TCSSendCustomerDocumentEmail({...doc,content:{...(doc.content||{}),customer:customerInfo}},customerInfo);
     const sentAt=delivery.sentAt||new Date().toISOString();
-    const update=await client.from('turner_customer_documents').update({status:'Approved',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
-    if(update.error){alert('The email was sent successfully, but the approval status could not be updated: '+update.error.message);return;}
+    const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
+    if(update.error){alert('The email was sent successfully, but the sent status could not be updated: '+update.error.message);return;}
     await done();
-    alert('Approved document emailed successfully to '+customer.email+'. The customer can tap the secure document link in the email.');
-   }catch(error){alert('The document was not marked Approved because email delivery did not complete. '+(error.message||'Please try again.'));}
+    alert('Document emailed successfully to '+customer.email+'. The customer can tap the secure document link in the email.');
+   }catch(error){alert('The document was not marked Sent because email delivery did not complete. '+(error.message||'Please try again.'));}
   }
   function form(doc){
    const overlay=el('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#e9ede5;display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;';
@@ -110,7 +110,7 @@
    share.onclick=async()=>{
     if(!row.email){status.textContent='This customer has no email address on the request. Add their email before sharing.';return;}
     if(typeof window.TCSSendCustomerDocumentEmail!=='function'){status.textContent='The secure email service is not ready. Refresh the Owner Dashboard and try again.';return;}
-    if(!confirm('Save this document and email its secure link to '+row.email+'? It will be marked Approved after the email is accepted.'))return;
+    if(!confirm('Save this document and email its secure link to '+row.email+'? It will be marked Sent after the email is accepted.'))return;
     share.disabled=true;status.textContent='Saving your document…';
     const payload=collect();payload.status='Draft';
     const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();
@@ -121,11 +121,11 @@
     try{delivery=await window.TCSSendCustomerDocumentEmail({...savedDoc,content:{...(savedDoc.content||payload.content),customer:customerInfo}},customerInfo);}
     catch(error){share.disabled=false;status.textContent='Your draft is saved, but email was not sent: '+(error.message||'Please try again.');return;}
     const sentAt=delivery.sentAt||new Date().toISOString();
-    const update=await client.from('turner_customer_documents').update({status:'Approved',sent_at:sentAt,updated_at:sentAt}).eq('id',savedDoc.id);
-    if(update.error){share.disabled=false;status.textContent='Email was sent, but approval status could not be updated: '+update.error.message;return;}
-    status.textContent='Approved document emailed successfully to '+row.email+'.';
+    const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',savedDoc.id);
+    if(update.error){share.disabled=false;status.textContent='Email was sent, but sent status could not be updated: '+update.error.message;return;}
+    status.textContent='Document emailed successfully to '+row.email+'.';
     overlay.remove();await refresh();
-    alert('Approved document emailed successfully to '+row.email+'. The customer can tap the secure document link in the email.');
+    alert('Document emailed successfully to '+row.email+'. The customer can tap the secure document link in the email.');
    };
    actions.append(save,preview,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
    wrap.append(brand,grid,actions);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
