@@ -100,7 +100,7 @@ const { chromium } = require('playwright');
       });
       await page.locator('#newJobPhotosTop').click();
       await page.waitForFunction(() => document.getElementById('newJobPhotoFiles')?.dataset.testPickerOpened === 'yes');
-      delete await page.locator('#newJobPhotoFiles').evaluate(el => { delete el.dataset.testPickerOpened; });
+      await page.locator('#newJobPhotoFiles').evaluate(el => { delete el.dataset.testPickerOpened; });
       await toggle.click();
       await page.locator('#ownerSidebarNewJob').click();
       await page.waitForFunction(() => document.getElementById('newJobPhotoFiles')?.dataset.testPickerOpened === 'yes');
