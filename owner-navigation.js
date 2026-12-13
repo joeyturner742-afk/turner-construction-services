@@ -41,7 +41,7 @@
         .owner-menu-backdrop[hidden]{display:none}.owner-menu-backdrop.is-open{opacity:1}
         .owner-main{padding-left:0}.owner-menu-open{overflow:hidden}
       }
-      @media(min-width:761px){.owner-sidebar{transform:none!important}.owner-sidebar-close{display:none!important}}
+      @media(min-width:761px){.owner-sidebar{position:sticky;top:12px;left:auto;bottom:auto;width:278px;max-width:278px;height:calc(100vh - 24px);max-height:calc(100vh - 24px);min-height:0;transform:none!important;visibility:visible!important;box-shadow:none}.owner-sidebar-close{display:none!important}}
       .owner-nav-category:focus-visible,.owner-nav-link:focus-visible,.owner-nav-lock:focus-visible,#ownerMenuToggle:focus-visible{outline:3px solid #d6ff70!important;outline-offset:2px}
     `;
     document.head.appendChild(style);
