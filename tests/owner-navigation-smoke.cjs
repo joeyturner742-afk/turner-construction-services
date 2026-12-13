@@ -120,7 +120,8 @@ const { chromium } = require('playwright');
       }));
       await page.waitForFunction(() => document.body.innerText.includes('JOB PHOTOS ATTACHED (1)'));
       const editorText = await page.locator('body').innerText();
-      const prefilledJobTitle = await page.locator('body > div[style*="z-index:100001"] input').first().inputValue();
+      const editorOverlay = page.locator('body > div').filter({ hasText: 'JOB PHOTOS ATTACHED (1)' });
+      const prefilledJobTitle = await editorOverlay.locator('input').first().inputValue();
       if (!editorText.includes('NEW JOB ESTIMATE') || prefilledJobTitle !== 'Sample Test Job') {
         throw new Error(viewport.name + ': new job estimate did not open with the selected job details');
       }
@@ -128,7 +129,7 @@ const { chromium } = require('playwright');
       if (parseFloat(itemTextSize) < 16) throw new Error(viewport.name + ': estimate line items are too small to type comfortably on a phone');
       page.once('dialog', dialog => dialog.accept());
       await page.locator('button').filter({ hasText: '← BACK' }).last().click();
-      await page.waitForFunction(() => !document.querySelector('body > div[style*="z-index:100001"]'));
+      await editorOverlay.waitFor({ state: 'detached' });
 
       // A new message row must stay in the inbox; no decorative close button may hide it.
       const fakeRow = await page.evaluate(() => {
