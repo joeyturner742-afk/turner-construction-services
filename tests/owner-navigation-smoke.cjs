@@ -120,7 +120,8 @@ const { chromium } = require('playwright');
       }));
       await page.waitForFunction(() => document.body.innerText.includes('JOB PHOTOS ATTACHED (1)'));
       const editorText = await page.locator('body').innerText();
-      if (!editorText.includes('NEW JOB ESTIMATE') || !editorText.includes('Sample Test Job')) {
+      const prefilledJobTitle = await page.locator('body > div[style*="z-index:100001"] input').first().inputValue();
+      if (!editorText.includes('NEW JOB ESTIMATE') || prefilledJobTitle !== 'Sample Test Job') {
         throw new Error(viewport.name + ': new job estimate did not open with the selected job details');
       }
       const itemTextSize = await page.locator('textarea').nth(1).evaluate(el => getComputedStyle(el).fontSize);
