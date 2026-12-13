@@ -1,4 +1,5 @@
 name: Publish Turner Construction Services website
+# Gmail-style owner drawer verification run; publish only after browser and security checks pass.
 
 on:
   push:
