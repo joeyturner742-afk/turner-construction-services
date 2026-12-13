@@ -99,6 +99,11 @@ jobs:
           assert '<div id="workspace" class="hidden">' in owner_html
           ET.parse("sitemap.xml")
           PY
+      - name: Browser-test owner dashboard navigation on mobile and desktop
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          OWNER_URL="https://joeyturner742-afk.github.io/turner-construction-services/owner.html" node tests/owner-navigation-smoke.cjs
       - name: Check inline JavaScript syntax
         run: |
           python3 - <<'PY'
