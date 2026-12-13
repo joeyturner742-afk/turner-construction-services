@@ -104,7 +104,7 @@ jobs:
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
           assert "owner-navigation.js?v=20261213-11" in owner_html
-          assert "owner-documents.js?v=20261213-5" in owner_html
+          assert "owner-documents.js?v=20261213-6" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "template_params:{to_email:customer.email" in owner_docs
