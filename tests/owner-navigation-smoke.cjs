@@ -9,6 +9,13 @@ const { chromium } = require('playwright');
       const response = await page.goto(process.env.OWNER_URL, { waitUntil: 'domcontentloaded' });
       if (!response || !response.ok()) throw new Error(viewport.name + ': owner page did not return HTTP 200');
       await page.waitForSelector('#workspace.owner-shell .owner-sidebar', { timeout: 10000 });
+      const securityHeaders = await page.evaluate(() => ({
+        robots: document.querySelector('meta[name="robots"]')?.content,
+        csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ''
+      }));
+      if (securityHeaders.robots !== 'noindex,nofollow' || !securityHeaders.csp.includes("object-src 'none'")) {
+        throw new Error(viewport.name + ': owner page security metadata is missing or weakened');
+      }
       const hiddenBeforeAuth = await page.locator('#workspace').evaluate(el => el.classList.contains('hidden') && getComputedStyle(el).display === 'none');
       if (!hiddenBeforeAuth) throw new Error(viewport.name + ': private workspace is visible before authentication');
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden')); // Simulate the authenticated UI state without accessing real customer data.
@@ -22,6 +29,10 @@ const { chromium } = require('playwright');
       await page.locator('[data-owner-target="dashboardHome"]').click();
       const active = await page.locator('[data-owner-target="dashboardHome"]').evaluate(el => el.classList.contains('active'));
       if (!active) throw new Error(viewport.name + ': navigation selection did not activate');
+      await page.locator('#sidebarLockButton').click();
+      const locked = await page.evaluate(() => localStorage.getItem('tcs_owner_locked') === '1');
+      const hiddenAfterLock = await page.locator('#workspace').evaluate(el => el.classList.contains('hidden') && getComputedStyle(el).display === 'none');
+      if (!locked || !hiddenAfterLock) throw new Error(viewport.name + ': sidebar lock did not re-hide the private workspace');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (viewport.name === 'mobile' && overflow) throw new Error('mobile: horizontal page overflow detected');
       await page.close();
