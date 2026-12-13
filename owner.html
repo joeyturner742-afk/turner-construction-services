@@ -78,7 +78,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
 
 
 /* Owner dashboard: fixed accordion navigation and independent sidebar scrolling. */
-.owner-shell{display:block!important;max-width:none!important}
+.owner-shell:not(.hidden){display:block!important;max-width:none!important}
 .owner-sidebar{position:fixed;z-index:120;left:0;top:0;bottom:0;width:264px;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e1e5dc;box-shadow:4px 0 18px #1721160a;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5d0bb transparent;padding:18px 12px 24px}
 .owner-sidebar::-webkit-scrollbar{width:7px}.owner-sidebar::-webkit-scrollbar-thumb{background:#c5d0bb;border-radius:8px}
 .owner-sidebar-brand{display:flex;align-items:center;gap:10px;padding:5px 9px 18px;border-bottom:1px solid #edf0e9;margin-bottom:14px}
@@ -103,7 +103,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{ba
  .owner-sidebar-brand{padding:2px 8px 10px;margin-bottom:7px}.owner-sidebar-mark{width:33px;height:33px}
  .owner-sidebar-label{padding-top:5px}
  .owner-main{margin-left:0;max-width:none;padding:14px 0 28px}
- #workspace.owner-shell{display:block!important}
+ #workspace.owner-shell:not(.hidden){display:block!important}
 }
 @media(prefers-reduced-motion:reduce){.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
 
