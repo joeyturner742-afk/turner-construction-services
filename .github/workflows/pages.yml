@@ -26,6 +26,8 @@ jobs:
           test -s owner.html
           test -s document-viewer.html
           test -s owner-documents.js
+          test -s owner-navigation.js
+          test -s tests/owner-navigation-smoke.cjs
           test -s customer-documents.js
           test -s manifest.webmanifest
           test -s icon-192.png
@@ -92,6 +94,8 @@ jobs:
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
+          assert '<script src="./owner-navigation.js?v=20261213-1"></script>' in owner_html
+          assert "ownerMenuToggle{display:none!important}" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "template_params:{to_email:customer.email" in owner_docs
           assert "TCSSendCustomerDocumentEmail" in customer_docs
@@ -143,7 +147,7 @@ jobs:
                       path.write_text(script, encoding="utf-8")
                       subprocess.run(["node", "--check", str(path)], check=True)
                       checked += 1
-              for filename in ("owner-documents.js", "customer-documents.js"):
+              for filename in ("owner-documents.js", "customer-documents.js", "owner-navigation.js", "tests/owner-navigation-smoke.cjs"):
                   path = Path(tmp) / filename
                   path.write_text(Path(filename).read_text(encoding="utf-8"), encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
