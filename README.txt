@@ -91,3 +91,28 @@ REMAINING ITEMS THAT STILL NEED A REAL-WORLD CHECK
 - An unused owner-portal function still returns a 404 response. The website does not use it. The old ZIP file is being retained rather than deleted.
 
 Do not describe the website as 100% complete until the remaining live email, phone notification, customer form/photo, and database-separation checks have been completed.
+
+
+ONE-TAP JOB & ESTIMATE WORKFLOW — December 13, 2026
+
+Added to the existing Owner Dashboard:
+
+- A bright “New Job & Photos” button in the dashboard header and the Gmail-style left menu.
+- The phone photo picker accepts multiple images from the camera or photo gallery.
+- Photos are resized and uploaded into the existing private Turner customer-upload storage, under their own owner-only job folder.
+- A new owner-only job-folder record links the folder, customer details, photos, and saved estimate.
+- The estimate opens on the same screen after the upload. It shows the attached job photos and has larger phone-friendly fields for customer information, work items, prices, tax, and totals.
+- Saving or emailing an estimate keeps the estimate screen open. Job photos are included in estimate previews and customer copies.
+- Sidebar sections now open one at a time, and the dashboard has a one-step Back button.
+- The existing exit-lock behavior and sign-in connection were left in place.
+
+Safety and verification:
+
+- The current live Turner website remains connected to its original Supabase project and the existing private storage bucket. No database URL or key was changed.
+- The new job-folder table has row protection enabled. Only the Turner owner account can read, create, or update job folders. No delete permission was granted.
+- The new storage upload rule only accepts files in the owner’s own job-folder path. The existing upload bucket remains private.
+- A test owner session successfully passed the new job-folder permission check. A non-owner test could not see any job folders.
+- The publishing checks passed on mobile and desktop, including the one-at-a-time menu, Back button, photo-picker buttons, and estimate editor with a sample photo reference. JavaScript checks and the website-file virus scan passed, and the live website publishing check passed.
+- No real camera upload was performed from the owner’s phone yet. The first real photo selection and upload should be tested while signed in to Owner Dashboard.
+
+Existing data was checked after the changes and remained present: 4 customer requests, 2 saved customer documents, 15 gallery photo records, 7 private customer-upload files, 10 private shared-document files, and 3 BuildScope files. No existing customer records, photos, notifications, or BuildScope files were deleted or moved.
