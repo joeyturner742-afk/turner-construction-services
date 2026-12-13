@@ -22,6 +22,7 @@ input,select{font:inherit;padding:12px;border:1px solid #cbd5c5;border-radius:5p
 button{border:0;background:var(--green);color:#17200f;font-weight:900;padding:12px 16px;border-radius:5px;cursor:pointer;margin:8px 8px 0 0}
 button:disabled{opacity:.55;cursor:wait}.secondary{background:#e9eee4}.danger{background:#ffe5e2;color:#8a2118}
 .hidden{display:none!important}.status{font-weight:700;color:#40532f;min-height:22px;margin-top:12px;overflow-wrap:anywhere}.meta{font-size:13px;color:#66715f;margin:0 0 12px}
+.job-photo-button{background:#b5e82a!important;color:#172116!important;border:2px solid #7da31b!important;font-weight:950;min-height:46px;padding:11px 14px;box-shadow:0 3px 10px #17211620}.job-photo-button:disabled{opacity:.6}
 .details{white-space:pre-wrap;overflow-wrap:anywhere;color:#303a2d;line-height:1.5}
 .top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0}.hint{font-size:12px;margin:7px 0 0}
@@ -128,9 +129,10 @@ body.owner-menu-open{overflow:hidden}
 </section>
 <div id="workspace" class="hidden">
 <section class="panel">
- <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="danger" id="lockDashboardQuick" type="button">🔒 LOCK</button><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div></div>
+ <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="secondary hidden" id="ownerBackButton" type="button">← Back</button><button type="button" class="job-photo-button" id="newJobPhotosTop">＋ New Job &amp; Photos</button><button class="danger" id="lockDashboardQuick" type="button">🔒 LOCK</button><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div></div>
  <section id="ownerSettings" class="owner-settings hidden"><h2>Account &amp; Settings</h2><p class="meta">Choose how your private dashboard looks. These preferences are saved on this device.</p><h3>SCREEN APPEARANCE</h3><div class="theme-controls"><button type="button" class="secondary" data-theme="light">☀ Light</button><button type="button" class="secondary" data-theme="dark">🌙 Dark</button><button type="button" class="secondary" data-theme="compact">▤ Compact</button></div><p class="meta" id="themeStatus">Light appearance selected.</p><p class="meta">Locking the dashboard does not erase saved customer requests, contacts, photos or documents.</p><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
 </section>
+<input id="newJobPhotoFiles" type="file" accept="image/*" multiple hidden>
 
 <section class="panel" id="dashboardHome"><div class="top-actions"><div><h2>Dashboard Home</h2><p class="meta">Your private business workspace at a glance.</p></div><button type="button" class="secondary" id="homeRefresh">↻ REFRESH</button></div><div class="home-grid"><button type="button" class="home-tile" id="homeInboxTile"><strong id="homeInboxCount">—</strong><span>OPEN CUSTOMER REQUESTS · OPEN</span></button><button type="button" class="home-tile" id="homeSentTile"><strong id="homeSentCount">—</strong><span>ESTIMATES / DOCUMENTS SENT · OPEN</span></button><button type="button" class="home-tile" id="homeContactTile"><strong id="homeContactCount">—</strong><span>SAVED CUSTOMER CONTACTS · OPEN</span></button><button type="button" class="home-tile" id="homePhotoTile"><strong id="homePhotoCount">—</strong><span>PROJECT PHOTOS · OPEN</span></button></div><details class="home-activity"><summary>📊 WEBSITE ACTIVITY — PAGE VIEWS &amp; TRAFFIC SOURCES</summary><div class="analytics-grid"><div class="metric"><strong id="homeViewsToday">—</strong><span>PAGE VIEWS TODAY</span></div><div class="metric"><strong id="homeViewsWeek">—</strong><span>PAGE VIEWS · 7 DAYS</span></div><div class="metric"><strong id="homeViewsAll">—</strong><span>ALL-TIME PAGE VIEWS</span></div><div class="metric"><strong id="homeVisitorsAll">—</strong><span>UNIQUE BROWSER VISITORS</span></div></div><div id="homeTrafficSources" class="traffic-sources"><h3>Where Visitors Came From</h3></div><button type="button" class="secondary" id="homeFullActivity">OPEN FULL WEBSITE ACTIVITY</button></details><div class="home-actions"><button type="button" id="homeOpenInbox">📥 OPEN INBOX</button><button type="button" class="secondary" id="homeNewEstimate">＋ NEW ESTIMATE</button></div></section>
 <section class="panel hidden" id="ownerDocuments">
@@ -211,6 +213,68 @@ async function compressPhoto(file){
  if(!blob)throw new Error(file.name+': photo compression failed. Please try another photo.');
  if(blob.size>9*1024*1024)throw new Error(file.name+': photo is still too large after resizing.');
  return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+}
+
+let newJobUploadBusy=false;
+function safeJobPhotoName(name){return String(name||'job-photo.jpg').replace(/[^a-z0-9._-]+/gi,'-').replace(/^-+|-+$/g,'').slice(-90)||'job-photo.jpg';}
+function startNewJobPhotoFlow(){
+ if(!currentUser){showOwnerToast('Please unlock Owner Access before starting a new job.');return;}
+ const input=document.getElementById('newJobPhotoFiles');
+ if(!input)return;
+ input.value='';
+ input.click();
+}
+async function handleNewJobPhotoSelection(event){
+ const input=event.currentTarget,files=Array.from(input.files||[]);
+ input.value='';
+ if(!files.length)return;
+ if(newJobUploadBusy)return;
+ if(!currentUser){showOwnerToast('Your owner session is locked. Unlock it and choose the photos again.');return;}
+ if(files.length>12){showOwnerToast('Please choose up to 12 photos at a time.');return;}
+ const buttons=[document.getElementById('newJobPhotosTop'),document.getElementById('ownerSidebarNewJob')].filter(Boolean);
+ newJobUploadBusy=true;buttons.forEach(button=>{button.disabled=true;});
+ const originalLabel=document.getElementById('newJobPhotosTop')?.textContent||'＋ New Job & Photos';
+ const status=document.getElementById('ownerToast');
+ try{
+  showOwnerToast('Preparing '+files.length+' job photo(s)…');
+  const prepared=[];
+  for(const file of files){
+   const photo=await compressPhoto(file);
+   if(photo.size>7.5*1024*1024)throw new Error(photo.name+': the photo is too large for the secure upload. Please choose a smaller copy.');
+   prepared.push(photo);
+  }
+  const jobId=crypto.randomUUID();
+  const folderPath='owner-jobs/'+currentUser.id+'/'+jobId;
+  const created=await client.from('turner_owner_jobs').insert({
+   id:jobId,owner_id:currentUser.id,job_name:'New Job',folder_path:folderPath
+  }).select('*').single();
+  if(created.error||!created.data)throw new Error('The private job folder could not be started: '+(created.error?.message||'Please try again.'));
+  const uploaded=[],uploadErrors=[];
+  for(let index=0;index<prepared.length;index++){
+   const photo=prepared[index];
+   const path=folderPath+'/'+String(index+1).padStart(2,'0')+'-'+crypto.randomUUID()+'-'+safeJobPhotoName(photo.name);
+   const result=await client.storage.from('turner-customer-uploads').upload(path,photo,{cacheControl:'3600',upsert:false,contentType:'image/jpeg'});
+   if(result.error){uploadErrors.push(photo.name+': '+result.error.message);continue;}
+   uploaded.push({path,name:photo.name,type:'image/jpeg',size:photo.size});
+  }
+  if(uploaded.length){
+   const saved=await client.from('turner_owner_jobs').update({photo_paths:uploaded.map(photo=>photo.path),updated_at:new Date().toISOString()}).eq('id',jobId).eq('owner_id',currentUser.id);
+   if(saved.error)uploadErrors.push('The photo list could not be refreshed: '+saved.error.message);
+  }
+  if(!uploaded.length)throw new Error('The job folder was created, but no photos uploaded. '+uploadErrors.join(' '));
+  const job={...created.data,folder_path:folderPath,photo_paths:uploaded.map(photo=>photo.path)};
+  showOwnerView('ownerDocuments');
+  if(typeof window.TCSOpenEstimateEditor!=='function')throw new Error('The estimate screen is not ready yet. Your photos are safe in the new private job folder; refresh the dashboard and try again.');
+  window.TCSOpenEstimateEditor({job,photos:uploaded});
+  if(uploadErrors.length)showOwnerToast(uploaded.length+' photo(s) saved. '+uploadErrors.join(' '));
+  else showOwnerToast(uploaded.length+' photo(s) saved in a private job folder. Your estimate is ready on this screen.');
+ }catch(error){
+  showOwnerToast(error.message||'The job folder could not be created. Your existing records were not changed.');
+ }finally{
+  newJobUploadBusy=false;buttons.forEach(button=>{button.disabled=false;});
+  const top=document.getElementById('newJobPhotosTop');if(top)top.textContent=originalLabel;
+  if(status)status.setAttribute('aria-live','polite');
+ }
 }
 
 let ownerRequestChannel=null;
@@ -639,8 +703,13 @@ async function loadTrashRequests(){
  for(const row of currentRequestRows){const button=document.createElement('button');button.type='button';button.className='inbox-row';const box=document.createElement('span'),name=document.createElement('strong'),summary=document.createElement('small');name.textContent=row.customer_name||'Customer request';summary.textContent=(row.project_type||'Project request')+' · Moved to Trash';box.append(name,summary);button.append(box);button.onclick=()=>openRequestDetail(row);target.append(button);}
 }
 // Owner menu toggle is handled by owner-navigation.js (Gmail-style drawer).
-function showOwnerView(id){
- ['dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'].forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
+const ownerViewHistory=[];
+function showOwnerView(id,skipHistory=false){
+ const viewIds=['dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'];
+ const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
+ if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current);
+ viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
+ const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='dashboardHome');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
  if(id==='customerRequestsPanel')setMailFolder('inbox');
@@ -648,6 +717,10 @@ function showOwnerView(id){
  if(id==='gallery')loadGallery();
  if(id==='analyticsPanel')loadAnalytics();
 }
+document.getElementById('ownerBackButton').addEventListener('click',()=>{
+ const previous=ownerViewHistory.pop()||'dashboardHome';
+ showOwnerView(previous,true);
+});
 document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.ownerView;showOwnerView(id);if(id==='customerRequestsPanel')loadRequests(false);}));
 const legacyContactsLink=document.querySelector('[data-owner-action="contacts"]');if(legacyContactsLink)legacyContactsLink.addEventListener('click',()=>{showOwnerView('customerContactsView');});
 document.getElementById('showArchivedRequests').addEventListener('click',()=>loadRequests(!showingArchivedRequests));
@@ -689,6 +762,8 @@ let currentMailFolder='inbox';function setMailFolder(folder){currentMailFolder=f
 document.querySelectorAll('[data-mail-folder]').forEach(b=>b.addEventListener('click',()=>setMailFolder(b.dataset.mailFolder)));
 document.getElementById('sendLink').addEventListener('click',async()=>{const button=document.getElementById('sendLink');button.disabled=true;loginStatus.textContent='Sending secure sign-in email…';const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});button.disabled=false;loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Only open it on your own device. Do not forward or share the link.';});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
+document.getElementById('newJobPhotosTop').addEventListener('click',startNewJobPhotoFlow);
+document.getElementById('newJobPhotoFiles').addEventListener('change',handleNewJobPhotoSelection);
 document.getElementById('refreshAll').addEventListener('click',async()=>{await Promise.all([loadGallery(),loadRequests(),loadAnalytics()]);});
 document.getElementById('refreshRequests').addEventListener('click',()=>{if(currentMailFolder==='inbox')loadRequests(false);else if(currentMailFolder==='unread')loadRequests(false,true);else if(currentMailFolder==='archived')loadRequests(true);else if(currentMailFolder==='trash')loadTrashRequests();else if(currentMailFolder==='spam')loadSecurityReviewRequests();else if(window.loadOwnerMailFolder)window.loadOwnerMailFolder(currentMailFolder);});
 
