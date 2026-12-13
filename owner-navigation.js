@@ -109,6 +109,13 @@
     }
     document.getElementById('ownerMenuClose').addEventListener('click', closeMenu);
     backdrop.addEventListener('click', closeMenu);
+    // Close on any pointer interaction outside the drawer. Capture pointerdown so
+    // full-screen overlays or injected controls cannot swallow the backdrop click.
+    document.addEventListener('pointerdown', event => {
+      if (!sidebar.classList.contains('is-open')) return;
+      if (sidebar.contains(event.target) || (toggle && toggle.contains(event.target))) return;
+      closeMenu();
+    }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && sidebar.classList.contains('is-open')) closeMenu(); });
 
     sidebar.querySelectorAll('.owner-nav-category').forEach(button => {
