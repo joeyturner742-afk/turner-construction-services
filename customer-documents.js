@@ -137,7 +137,7 @@
     overlay.remove();await refresh();
     alert('Document emailed successfully to '+row.email+'. The customer can tap the secure document link in the email.');
    };
-   actions.append(save,preview,textEstimate,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
+   textEstimate.hidden=type.value!=='Estimate';type.addEventListener('change',()=>{textEstimate.hidden=type.value!=='Estimate';});actions.append(save,preview,textEstimate,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
    wrap.append(brand,grid,actions);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
    type.addEventListener('change',()=>{if(type.value==='Contract'&&!plain(terms.innerHTML))terms.innerHTML='Payment schedule: enter deposit, progress payments, and final payment due dates.';});
   }
