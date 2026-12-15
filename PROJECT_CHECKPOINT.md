@@ -125,14 +125,13 @@ Updated: 2026-12-13
 ### Website connection and deployment
 - `index.html` and `owner.html` now use the destination Supabase URL and destination publishable key.
 - `document-viewer.html` accepts signed document links from both the new destination and preserved source project so previously issued customer links can continue to work.
-- GitHub Pages workflow run #333 built successfully, including customer workflow checks, mobile/desktop owner-dashboard navigation tests, JavaScript syntax checks, and ClamAV scan. The Pages deploy job was queued at the last check; do not claim the live deployment is complete until that job reports success and the published site is rechecked.
+- GitHub Pages workflow run #333 completed successfully, including customer workflow checks, mobile/desktop owner-dashboard navigation tests, JavaScript syntax checks, ClamAV scan, Pages publication, and the live-site smoke test. The later documentation-only run #335 also completed successfully with its Pages publication and live smoke test.
 - Destination `turner-push-test` currently returns a clear configuration notice. Phone push notifications are not configured on the destination because the VAPID private key is not available through the connected controls. Customer requests and dashboard records remain available; do not claim phone push alerts are active.
 - Temporary storage-transfer endpoints were replaced with HTTP 410 handlers requiring JWT verification, and temporary `http` / `pg_net` database extensions were removed.
 
 ### Remaining checks before final sign-off
-1. Confirm GitHub Pages run #333 deploy job completes successfully and recheck the published homepage, owner page, and document viewer.
-2. Verify the destination Auth Site URL and redirect allowlist include the GitHub Pages owner URL. The connected tools do not expose project Auth settings; do not assume email-link login works until tested.
-3. Enable leaked-password protection in Supabase Auth when the project plan/settings permit it.
-4. Configure the destination VAPID private key securely before advertising phone push notifications as working.
-5. Keep the source project intact until the owner confirms the new dashboard and customer document links work.
+1. The GitHub Pages publication and live-site smoke test are complete (runs #333 and #335 succeeded). The actual owner email-link login still needs a real sign-in confirmation; the connected controls do not expose the Auth Site URL/redirect allowlist.
+2. Enable leaked-password protection if the Supabase organization plan is upgraded to a plan that supports it; the current organization is on the Free plan.
+3. Configure the destination VAPID private key securely before advertising phone push notifications as working.
+4. Keep the source project intact until the owner confirms the new dashboard and customer document links work.
 
