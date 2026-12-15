@@ -183,3 +183,14 @@ Updated: 2026-12-13
 ### Safety boundary
 - Only the Turner Construction Services repository and its Pages workflow were changed. BuildScope was not touched.
 - Do not modify unrelated site features, customer data/photos, RLS, storage, Auth configuration, or live Edge Functions while completing the remaining owner-only security checks.
+
+
+## Follow-up repair — December 15, 2026 (owner push test)
+
+- Replaced the placeholder `turner-push-test` Edge Function with version 2 in the dedicated Supabase project `mbmacrujelwvwricreys`.
+- The endpoint now validates the bearer session against the fixed Turner owner user ID and owner email, reads only that owner's saved push subscriptions under the signed-in user's RLS context, and attempts a real Web Push delivery using the server-only `VAPID_PRIVATE_KEY`.
+- The endpoint never returns or logs the private key. If the key is absent, it returns a specific configuration message without changing the existing phone subscription. If delivery succeeds, it reports the number of subscriptions sent.
+- Deployment was confirmed ACTIVE at version 2 and the deployed source was fetched back for inspection. No customer data, subscriptions, Auth factors, Auth settings, RLS, storage, or website files were changed.
+- End-to-end phone delivery is **not yet verified**: this session does not have the owner's live bearer token, and the connected Supabase controls do not provide a safe way to inspect or set the Edge Function secret. The owner must not be asked to repeat phone subscription setup. First real test should use the existing saved subscription from Owner Access after the server secret is confirmed.
+- The Supabase security advisor still reports only the existing leaked-password-protection warning. It was not changed.
+- Authenticator clarification: the dedicated Turner Supabase account currently has no verified `auth.mfa_factors` row and its active sessions are AAL1. This is not evidence that the user's authenticator app was never set up for another service/account. Do not force re-enrollment or enable AAL2 enforcement until the intended authenticator account is positively identified and an owner-controlled enrollment can be completed.
