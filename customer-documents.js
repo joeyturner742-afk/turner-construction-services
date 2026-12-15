@@ -117,7 +117,7 @@
     try{const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();if(z.error)throw new Error('Could not save document: '+z.error.message);const savedDoc=z.data||{...doc,...payload};if(!savedDoc?.id)throw new Error('Document saved, but its record could not be confirmed.');await window.TCSPrepareCustomerDocumentEmail({...savedDoc,content:{...(savedDoc.content||payload.content),customer:payload.content.customer}},payload.content.customer);status.textContent='Email draft opened. Finish sending it in your email app. This document remains a draft until you confirm it was sent.';}
     catch(error){status.textContent='Your draft is saved, but the email draft could not be prepared: '+(error.message||error);}finally{share.disabled=false;}
    };
-   actions.append(save,preview,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
+   actions.append(save,preview,textEstimate,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
    wrap.append(brand,grid,actions);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
    type.addEventListener('change',()=>{if(type.value==='Contract'&&!plain(terms.innerHTML))terms.innerHTML='Payment schedule: enter deposit, progress payments, and final payment due dates.';});
   }
