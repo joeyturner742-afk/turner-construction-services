@@ -1,0 +1,63 @@
+name: TCS isolated branch validation
+on:
+  push:
+    branches: [fix/tcs-notifications-owner-security]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required files and security boundaries
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s owner.html
+          test -s service-worker.js
+          test -s .github/workflows/pages.yml
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, subprocess, tempfile
+          from html.parser import HTMLParser
+          owner = Path("owner.html").read_text(encoding="utf-8")
+          home = Path("index.html").read_text(encoding="utf-8")
+          sw = Path("service-worker.js").read_text(encoding="utf-8")
+          pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
+          assert "PHONE SUBSCRIBED — DELIVERY NOT VERIFIED" in owner
+          assert "VAPID_PRIVATE_KEY" not in owner + home
+          assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
+          assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
+          assert "shouldCreateUser:false" in owner
+          assert "new URL(requested, APP_ROOT)" in sw
+          assert "candidate.origin === self.location.origin" in sw
+          assert "mbmacrujelwvwricreys.supabase.co/functions/v1/turner-customer-request" in pages
+          assert "atkcqeeafsxrenuuwbbb.supabase.co" not in pages
+          json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=False; self.parts=[]; self.current=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag=="script":
+                      a=dict(attrs); self.active="src" not in a and a.get("type","").lower()!="application/ld+json"; self.current=[]
+              def handle_data(self, data):
+                  if self.active: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag=="script" and self.active:
+                      self.parts.append("".join(self.current)); self.active=False
+          checked=0
+          with tempfile.TemporaryDirectory() as tmp:
+              for filename in ("index.html","owner.html","document-viewer.html"):
+                  parser=Scripts(); parser.feed(Path(filename).read_text(encoding="utf-8"))
+                  for script in parser.parts:
+                      if script.strip():
+                          path=Path(tmp)/f"inline-{checked}.js"; path.write_text(script,encoding="utf-8")
+                          subprocess.run(["node","--check",str(path)],check=True); checked+=1
+              for filename in ("service-worker.js","owner-documents.js","customer-documents.js","owner-navigation.js"):
+                  path=Path(tmp)/Path(filename).name
+                  path.write_text(Path(filename).read_text(encoding="utf-8"),encoding="utf-8")
+                  subprocess.run(["node","--check",str(path)],check=True); checked+=1
+          assert checked >= 4
+          print(f"Validated {checked} JavaScript files/blocks and TCS security boundaries.")
+          PY
