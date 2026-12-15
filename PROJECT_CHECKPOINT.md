@@ -96,3 +96,43 @@ Updated: 2026-12-13
 - GitHub searches of both repositories returned no matches for service-role key names or common private-key environment variable names in indexed source. This is not a substitute for GitHub secret-scanning or full history review.
 - Architectural status: there is one active shared Supabase backend with app-specific tables and access rules, plus the now-pausing empty extra project. This is not yet full infrastructure separation. No production URL or app deployment was changed. The user wants one backend if safely possible; keep BuildScope and Turner customer/owner data access isolated by explicit policies and continue testing before any structural migration.
 - Next security tasks: confirm the empty extra project reaches PAUSED; check the live public/owner app behavior after the existing Pages workflow; review MFA and leaked-password protection through supported account settings; perform a two-real-account cross-workspace test when a disposable second workspace/account is available. Preserve all existing customer data and avoid moving/deleting tables or buckets without a verified migration/backup.
+
+
+## December 15, 2026 — Turner-only Supabase migration and live-site cutover
+
+### Destination and owner
+- Dedicated Turner Construction Services Supabase project: `mbmacrujelwvwricreys` (ACTIVE_HEALTHY, us-east-1).
+- Original shared source project: `atkcqeeafsxrenuuwbbb`. It has been preserved unchanged as a rollback/source copy; do not delete or pause it until the new live setup has been fully accepted.
+- Destination owner Auth user: `joeyturner742@gmail.com`, UUID `ddefae3b-2ef2-4138-82e2-968df3909c8f`, confirmed account.
+- The one migrated owner job's `owner_id` was remapped to the destination owner UUID. Its existing storage folder path and photo paths were preserved so the job photos remain linked.
+
+### Data and file transfer — verified
+- Database rows copied: 4 customer requests, 4 customer documents, 1 owner job, 0 mail messages, 17 gallery records, and 88 analytics events (114 rows total).
+- Storage files copied: 11 private shared documents, 11 private customer-upload photos, and 17 public gallery photos (39 total).
+- All 39 destination storage objects were checked against the source by object path, byte size, and storage ETag; every count and fingerprint matched.
+- Destination bucket visibility and upload restrictions now match the source: shared documents private (5 MiB, HTML only), customer uploads private (8 MiB, approved image types), project gallery public (10 MiB, approved image types).
+- Source data and source storage objects were not deleted.
+
+### Access-control correction and verification
+- The destination's Turner owner policies initially had restrictive policies without the matching permissive owner policies. This was corrected before cutover.
+- Each private Turner table now has a permissive owner policy plus a restrictive owner-only policy. Public active gallery metadata is readable to anonymous visitors; authenticated non-owners do not receive gallery table access.
+- Test as the destination owner: 4 requests, 4 documents, 1 job, 0 mail messages, 17 gallery records, and 88 analytics events visible.
+- Test as a synthetic unrelated authenticated account: zero requests, documents, jobs, mail messages, gallery rows, or analytics events visible.
+- Storage test as owner: all 39 objects visible. Synthetic non-owner: only the 17 public gallery objects visible; zero private documents or customer uploads.
+- Anonymous direct access to customer request records remains denied.
+- Destination security advisor currently reports no critical Turner-specific findings. Remaining Auth warning: leaked-password protection is disabled. The available Supabase connection does not expose the Auth setting needed to enable it. One unused-index info notice is expected while the push-subscription table is empty.
+
+### Website connection and deployment
+- `index.html` and `owner.html` now use the destination Supabase URL and destination publishable key.
+- `document-viewer.html` accepts signed document links from both the new destination and preserved source project so previously issued customer links can continue to work.
+- GitHub Pages workflow run #333 built successfully, including customer workflow checks, mobile/desktop owner-dashboard navigation tests, JavaScript syntax checks, and ClamAV scan. The Pages deploy job was queued at the last check; do not claim the live deployment is complete until that job reports success and the published site is rechecked.
+- Destination `turner-push-test` currently returns a clear configuration notice. Phone push notifications are not configured on the destination because the VAPID private key is not available through the connected controls. Customer requests and dashboard records remain available; do not claim phone push alerts are active.
+- Temporary storage-transfer endpoints were replaced with HTTP 410 handlers requiring JWT verification, and temporary `http` / `pg_net` database extensions were removed.
+
+### Remaining checks before final sign-off
+1. Confirm GitHub Pages run #333 deploy job completes successfully and recheck the published homepage, owner page, and document viewer.
+2. Verify the destination Auth Site URL and redirect allowlist include the GitHub Pages owner URL. The connected tools do not expose project Auth settings; do not assume email-link login works until tested.
+3. Enable leaked-password protection in Supabase Auth when the project plan/settings permit it.
+4. Configure the destination VAPID private key securely before advertising phone push notifications as working.
+5. Keep the source project intact until the owner confirms the new dashboard and customer document links work.
+
