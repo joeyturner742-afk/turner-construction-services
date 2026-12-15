@@ -116,7 +116,7 @@ jobs:
       - name: Check customer request service guardrails
         run: |
           set -euo pipefail
-          ENDPOINT="https://atkcqeeafsxrenuuwbbb.supabase.co/functions/v1/turner-customer-request"
+          ENDPOINT="https://mbmacrujelwvwricreys.supabase.co/functions/v1/turner-customer-request"
           ORIGIN="https://joeyturner742-afk.github.io"
           options_status=$(curl --silent --show-error --output /tmp/tcs-options.json --write-out "%{http_code}" -X OPTIONS -H "Origin: $ORIGIN" "$ENDPOINT")
           test "$options_status" = "200"
