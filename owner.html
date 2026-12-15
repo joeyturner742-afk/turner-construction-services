@@ -351,7 +351,7 @@ async function refreshPushButtonState(){
  try{
   const registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
   const subscription=await registration.pushManager.getSubscription();
-  button.textContent=subscription?'PHONE PUSH ALERTS ON':'FINISH PUSH ALERT SETUP';
+  button.textContent=subscription?'PHONE SUBSCRIBED — DELIVERY NOT VERIFIED':'FINISH PUSH ALERT SETUP';
  }catch(e){button.textContent='FINISH PUSH ALERT SETUP';}
 }
 async function enablePhonePush(){
