@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
   try {
     const maxRequestBytes = 45 * 1024 * 1024;
     const declaredLengthHeader = req.headers.get('content-length');
-    if (declaredLengthHeader && (!/^\\d+$/.test(declaredLengthHeader) || Number(declaredLengthHeader) > maxRequestBytes)) {
+    if (declaredLengthHeader && (!/^\d+$/.test(declaredLengthHeader) || Number(declaredLengthHeader) > maxRequestBytes)) {
       return json({ error: 'Please keep the total request and photo uploads under 45 MB.' }, 413, origin);
     }
     const url = Deno.env.get('SUPABASE_URL');
