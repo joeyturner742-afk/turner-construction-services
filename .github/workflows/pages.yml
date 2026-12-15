@@ -60,6 +60,10 @@ jobs:
           assert 'Content-Security-Policy' in Path("document-viewer.html").read_text(encoding="utf-8")
           assert 'name="referrer" content="no-referrer"' in owner_html
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner_html+index_html
+          assert "I CHECKED THIS MYSELF — ALLOW PHOTOS" not in owner_html
+          assert "PHOTOS LOCKED — WAITING FOR ANTIVIRUS SCAN" in owner_html
+          assert "photo_scan_status==='clean'" in owner_html
+          assert "Manual review cannot bypass this protection." in owner_html
           assert "VAPID_PRIVATE_KEY" not in owner_html+index_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
           assert "localStorage.setItem('tcs_owner_locked','1')" in owner_html

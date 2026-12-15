@@ -598,10 +598,27 @@ async function openRequestDetail(row){
  const card=document.createElement('div');card.className='request-detail';
  const meta=document.createElement('p');meta.className='meta';meta.textContent=new Date(row.created_at).toLocaleString()+' · '+(row.project_type||'Project type not specified')+' · '+(row.status||'New');card.append(meta);
  if(row.security_status==='flagged'){
-  const warning=document.createElement('div');warning.className='alert-strip';const msg=document.createElement('p');msg.textContent='⚠ SECURITY REVIEW: '+((row.security_reasons||[]).join(' ')||'This request was flagged for manual review.');const safetyNote=document.createElement('p');safetyNote.className='meta';safetyNote.textContent='Important: this website checks file signatures and suspicious message patterns, but it does NOT run antivirus or live phishing-reputation scans. Photos stay private until you approve them. Do not approve or open anything you do not trust.';warning.append(msg,safetyNote);
-  const approve=document.createElement('button');approve.type='button';approve.className='secondary';approve.textContent='I CHECKED THIS MYSELF — ALLOW PHOTOS';approve.onclick=async()=>{approve.disabled=true;const result=await client.from('turner_customer_requests').update({security_status:'approved'}).eq('id',row.id);if(result.error){approve.disabled=false;alert('Could not update review: '+result.error.message);return;}row.security_status='approved';openRequestDetail(row);};warning.append(approve);card.append(warning);
+  const warning=document.createElement('div');warning.className='alert-strip';
+  const msg=document.createElement('p');msg.textContent='⚠ SECURITY REVIEW: '+((row.security_reasons||[]).join(' ')||'This request was flagged for manual review.');
+  const hasPhotos=Array.isArray(row.photo_paths)&&row.photo_paths.length>0;
+  const photoScanClean=row.photo_scan_status==='clean';
+  const safetyNote=document.createElement('p');safetyNote.className='meta';
+  safetyNote.textContent=hasPhotos&&!photoScanClean
+   ? 'Customer photo attachments are quarantined. No photo can be opened, downloaded, shared, or approved until the server-side antivirus scanner marks every file clean. Manual review cannot bypass this protection.'
+   : 'This request was flagged for security review. Verify the sender and message before responding. Never open unfamiliar links or attachments.';
+  warning.append(msg,safetyNote);
+  if(hasPhotos&&!photoScanClean){
+   const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 PHOTOS LOCKED — WAITING FOR ANTIVIRUS SCAN';
+   warning.append(hold);
+  }else{
+   const approve=document.createElement('button');approve.type='button';approve.className='secondary';approve.textContent='I REVIEWED THIS REQUEST — CLEAR TEXT-ONLY REVIEW';
+   approve.onclick=async()=>{approve.disabled=true;const result=await client.from('turner_customer_requests').update({security_status:'approved'}).eq('id',row.id);if(result.error){approve.disabled=false;alert('Could not update review: '+result.error.message);return;}row.security_status='approved';openRequestDetail(row);};
+   warning.append(approve);
+  }
+  card.append(warning);
  }else if(row.security_status==='approved'){
-  const ok=document.createElement('p');ok.className='meta';ok.textContent='✓ Manually reviewed by owner.';card.append(ok);
+  const ok=document.createElement('p');ok.className='meta';ok.textContent='✓ Request manually reviewed. Customer photos remain subject to antivirus scan status.';
+  card.append(ok);
  }
  const contact=document.createElement('p');contact.className='details';contact.textContent='Phone: '+(row.phone||'Not provided')+'\nEmail: '+(row.email||'Not provided')+'\nLocation: '+(row.project_location||'Not provided');card.append(contact);
  const scope=document.createElement('h3');scope.textContent='PROJECT DETAILS';card.append(scope);
@@ -662,7 +679,7 @@ async function openRequestDetail(row){
   estimateFromRequest.onclick=async()=>{if(!window.openCustomerDocs){alert('The estimate editor is not available. Refresh the Owner Dashboard and try again.');return;}docArea.classList.remove('hidden');docArea.dataset.loaded='yes';await window.openCustomerDocs(row,docArea,{startNewEstimate:true});};
   actions.append(estimateFromRequest);
  }
- if(row.security_status==='flagged' && Array.isArray(row.photo_paths)&&row.photo_paths.length){const hold=document.createElement('p');hold.className='meta';hold.textContent='Customer photos are hidden until you mark this request reviewed.';card.append(hold);}else if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
+ if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&(row.photo_scan_status||'pending')!=='clean'){const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 Customer photos remain hidden until the server-side antivirus scanner marks every file clean.';card.append(hold);}else if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&row.security_status!=='flagged'){
   const ph=document.createElement('h3');ph.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(ph);
   const strip=document.createElement('div');strip.className='photos';card.append(strip);
   for(const path of row.photo_paths){const {data:signed,error}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(error)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
