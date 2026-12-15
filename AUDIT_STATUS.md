@@ -77,3 +77,25 @@ Remaining known limitations: leaked-password protection is disabled in Supabase 
 - The corrected Edge Function source is synchronized into the repository in this follow-up commit. A new production publish run must pass before calling the website release complete.
 - Runtime antivirus scanning of customer uploads is NOT implemented yet. Signature checks and quarantine are not equivalent to malware scanning. Quarantined photos must remain unavailable until a real trusted scanner is integrated and verified.
 - Existing customer files and records were preserved. No third-party antivirus service was authorized or sent customer files.
+
+
+## Final production audit — December 15, 2026
+
+### Passed
+- Production release run `49665185004` succeeded, including the customer-request endpoint origin and invalid-input checks, mobile/desktop owner dashboard browser tests, inline JavaScript syntax validation, ClamAV scan of repository website files, Pages deployment, and live smoke tests of the homepage, owner page, and document viewer.
+- Customer request photo manual-approval bypass removed from the production Owner Dashboard.
+- Customer-request photo Storage SELECT access is now denied until a corresponding request is marked `photo_scan_status='clean'`. A signed-in owner-context SQL test confirmed zero visibility for all seven currently quarantined photo objects.
+- Owner job-photo paths remain owner-only; shared customer documents remain private; public gallery policy remains separate.
+- `turner-customer-request` is active at Edge Function version 3; the Content-Length parsing bug is corrected and source is versioned.
+- Existing customer records and seven photos were preserved in quarantine.
+
+### Not complete — do not represent as secure/fully scanned
+- No runtime antivirus engine is yet integrated for incoming customer photo uploads. The ClamAV workflow scans repository source files, not uploaded customer files. Existing/new request photos remain inaccessible until a trusted scanner can mark them clean.
+- Supabase Auth leaked-password protection remains disabled (security advisor warning).
+- No verified TOTP factor is enrolled on the dedicated Turner Supabase Auth account. Owner MFA enforcement therefore remains unverified.
+- Push delivery remains unverified pending secure server-only VAPID secret configuration and an actual owner-device test.
+- No system can guarantee a site is impossible to hack; continue monitoring and security maintenance.
+
+### Scope
+- Production website: `https://joeyturner742-afk.github.io/turner-construction-services/`
+- Only Turner Construction Services repository and dedicated Supabase project `mbmacrujelwvwricreys` were changed. BuildScope and the older shared Supabase project were not accessed.
