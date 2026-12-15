@@ -37,6 +37,7 @@ jobs:
           assert "TCSOpenTextEstimate" in owner_docs
           assert "mailto:" in owner_docs and "sms:" in owner_docs
           assert "TEXT ESTIMATE" in owner_docs and "TEXT ESTIMATE" in customer_docs
+          assert "actions.append(save,preview,textEstimate,share)" in customer_docs
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
           assert "shouldCreateUser:false" in owner
           assert "new URL(requested, APP_ROOT)" in sw
