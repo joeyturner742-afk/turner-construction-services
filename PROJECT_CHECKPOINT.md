@@ -206,3 +206,16 @@ Updated: 2026-12-13
 - The public upload handler still does not have an integrated runtime antivirus engine. Do not release quarantined photos or claim malware scanning is active until a trusted scanner is deployed and its clean/infected/error outcomes are tested end to end.
 - The owner account still has no verified Supabase TOTP factor; AAL2 enforcement, leaked-password protection, and push delivery remain unverified/outstanding as noted above.
 - Only Turner Construction Services resources were changed. BuildScope was not accessed.
+
+
+## Production photo quarantine hardening — December 15, 2026
+
+- PR #9 is merged to `main`; the live Owner Dashboard removes the manual photo-approval bypass and keeps customer request photos hidden until the trusted scan state is clean.
+- The live `turner-customer-request` Supabase Edge Function is ACTIVE at version 3. Fixed a malformed Content-Length validation regex and synchronized the exact deployed source to `supabase/functions/turner-customer-request/index.ts`.
+- Production Pages run `49665185004` completed successfully: website asset/customer workflow assertions, live endpoint allowed-origin/blocked-origin/invalid-form tests, mobile and desktop owner navigation browser tests, inline JavaScript syntax checks, repository ClamAV scan, Pages publication, and live homepage/owner/document-viewer smoke tests all passed.
+- Tightened live Storage RLS: owner job photos are accessible only under the authenticated owner's `owner-jobs/{owner-id}/` path; shared documents and gallery retain owner-only management; customer-request photo objects are readable by the owner only when their corresponding request has `photo_scan_status='clean'`. Direct authenticated Storage read test against all seven existing quarantined photo paths returned zero visible objects.
+- Versioned the Storage RLS policy change in `supabase/migrations/20261215_restrict_customer_photo_storage_to_clean_scans.sql`. Migration was applied to the dedicated Turner Supabase project before the policy test.
+- Existing three customer requests and seven photo objects were preserved and remain `pending` / `flagged`. No customer file was opened, deleted, or released.
+- Important: repository ClamAV scan covers website source files only. There is still no runtime antivirus engine scanning incoming customer photos. They remain fail-closed in quarantine; do not release them until a trusted scanner is deployed and verified end-to-end.
+- Supabase security advisor's remaining warning is leaked-password protection disabled. The available connected controls do not expose the Auth setting needed to enable it. Owner TOTP MFA is also not enrolled/verified in this Supabase Auth account; do not claim account MFA protection is active. Push delivery remains unverified until its server-only VAPID secret is configured.
+- Production URL remains `https://joeyturner742-afk.github.io/turner-construction-services/`. No preview URL was substituted. BuildScope was not accessed or changed.
