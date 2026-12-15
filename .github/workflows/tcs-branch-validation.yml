@@ -1,7 +1,7 @@
 name: TCS isolated branch validation
 on:
   push:
-    branches: [fix/tcs-notifications-owner-security]
+    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,9 +25,16 @@ jobs:
           home = Path("index.html").read_text(encoding="utf-8")
           sw = Path("service-worker.js").read_text(encoding="utf-8")
           pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
+          owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
+          customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "PHONE SUBSCRIBED — DELIVERY NOT VERIFIED" in owner
           assert "VAPID_PRIVATE_KEY" not in owner + home
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
+          assert "emailjs.com" not in owner + home + owner_docs
+          assert "TCSPrepareCustomerDocumentEmail" in owner_docs
+          assert "TCSOpenTextEstimate" in owner_docs
+          assert "mailto:" in owner_docs and "sms:" in owner_docs
+          assert "TEXT ESTIMATE" in owner_docs and "TEXT ESTIMATE" in customer_docs
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
           assert "shouldCreateUser:false" in owner
           assert "new URL(requested, APP_ROOT)" in sw
