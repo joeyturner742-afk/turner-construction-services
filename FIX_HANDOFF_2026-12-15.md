@@ -28,3 +28,29 @@ Commits:
 3. Verify Auth Site URL and redirect allowlist.
 4. Reproduce the repeated phone alert on device and identify the exact Android/Chrome notification source before changing notification behavior.
 5. Confirm the isolated branch-validation workflow has run and passed; it was not yet visible in the commit-run lookup at the time of this update. Then complete browser testing. Only after successful review should a pull request be offered for production publication.
+
+## Resume checkpoint — end of 2026-12-15 session
+
+Current review item:
+- Draft pull request #6: https://github.com/joeyturner742-afk/turner-construction-services/pull/6
+- Head branch: `fix/tcs-notifications-owner-security`
+- Base: `main`
+- PR is draft/review-only. Do not merge or publish as part of resuming unless the owner explicitly approves production publication.
+- The PR description identifies the remaining security and device-verification blockers. It is not a claim that the public website is fully fixed.
+- Added workflow file: `.github/workflows/tcs-branch-validation.yml`. It is designed to run on this branch only and has no GitHub Pages deployment step. Its run status has not yet been confirmed.
+- Latest handoff update commit: `8ea16986fa7a0d8883426ad4f6ad641f25d0f458`.
+
+User's immediate priority:
+- Get the Turner Construction Services website reliably working so customers can find the business and submit inquiries, and the owner can receive and manage those leads.
+- User is exhausted by repeated setup and wants the assistant to carry out the remaining work, not give a checklist and stop. Do not ask the user to repeat setup or perform technical steps unless an owner-only action is genuinely unavoidable.
+- Keep Turner Construction Services separate from BuildScope.
+
+Exact resume sequence:
+1. Check the current status of draft PR #6 and the isolated branch-validation workflow; inspect any failures and fix them on the same branch.
+2. Continue the owner dashboard security work: implement a safe TOTP enrollment/challenge flow and enforce AAL2 without introducing a password-only bypass or locking the owner out. Owner must personally scan the authenticator QR and enter the authenticator code; never ask them to disclose passwords or OTPs in chat.
+3. Trace the repeated Android phone alerts and recurring “copy this URL” prompt. Inspect all notification paths and service-worker event handling; reproduce with safe synthetic/local tests where possible. Do not send live customer requests or create real customer records as test data. Do not claim fixed until the trigger is isolated.
+4. Determine a secure, supported route to configure `VAPID_PRIVATE_KEY` as a Supabase Edge Function secret. Never put it in GitHub, HTML, JavaScript, logs, or chat. If the connected tools still lack a secure secret-management operation, keep this as the sole push-delivery infrastructure blocker and complete all other work.
+5. Review public customer lead form, mobile layout, contact links, gallery, and owner lead handling end-to-end using safe non-production or synthetic checks. Preserve customer records, uploaded photos, existing storage, RLS, and the dedicated Turner Supabase project.
+6. Verify GitHub Pages production status and the public customer journey. Do not merge or publish branch changes until the owner explicitly authorizes production publication. Before that point, provide an accurate concise report of what is verified and any owner-only action still needed.
+
+Do not confuse draft PR #6 with the older Text Estimate draft PR #5 on branch `feature/text-estimates`; that is a separate limited-scope change and remains unmerged.
