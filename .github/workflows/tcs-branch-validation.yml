@@ -1,7 +1,7 @@
 name: TCS isolated branch validation
 on:
   push:
-    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2]
+    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2, fix/customer-contact-estimate-flow]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,14 @@ jobs:
           assert "TCSPrepareCustomerDocumentEmail" in owner_docs
           assert "TCSOpenTextEstimate" in owner_docs
           assert "mailto:" in owner_docs and "sms:" in owner_docs
+          assert "window.TCSOpenCustomerContact=openCustomerContact" in owner_docs
+          assert "tcsContactStartEstimate" in owner_docs
+          assert "tcsSavedCustomerOptions" in owner_docs
+          assert "matchSavedCustomer" in owner_docs
+          assert "project_location" in owner_docs
+          assert "estimateCustomerPhone" in owner_docs
+          assert "estimateJobLocation" in owner_docs
+          assert "TCSOpenCustomerContact" in Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           assert "TEXT ESTIMATE" in owner_docs and "TEXT ESTIMATE" in customer_docs
           assert "actions.append(save,preview,textEstimate,share)" in customer_docs
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
@@ -71,3 +79,12 @@ jobs:
           assert checked >= 4
           print(f"Validated {checked} JavaScript files/blocks and TCS security boundaries.")
           PY
+      - name: Browser-test responsive contact and estimate workflow
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory . >/tmp/tcs-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do curl --silent --fail http://127.0.0.1:4173/owner.html -o /dev/null && break; sleep 1; done
+          OWNER_URL="http://127.0.0.1:4173/owner.html" node tests/owner-navigation-smoke.cjs
