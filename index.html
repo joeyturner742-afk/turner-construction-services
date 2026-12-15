@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atkcqeeafsxrenuuwbbb.supabase.co; connect-src 'self' https://atkcqeeafsxrenuuwbbb.supabase.co wss://atkcqeeafsxrenuuwbbb.supabase.co https://api.emailjs.com; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mbmacrujelwvwricreys.supabase.co; connect-src 'self' https://mbmacrujelwvwricreys.supabase.co wss://atkcqeeafsxrenuuwbbb.supabase.co https://api.emailjs.com; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101510">
@@ -166,8 +166,8 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
   }
   button.textContent='SENDING REQUEST…';
   status.textContent='Sending your project details and photos securely. Please keep this page open.';
-  const response=await fetch('https://atkcqeeafsxrenuuwbbb.supabase.co/functions/v1/turner-customer-request',{
-   method:'POST',headers:{'apikey':'sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9'},body:payload
+  const response=await fetch('https://mbmacrujelwvwricreys.supabase.co/functions/v1/turner-customer-request',{
+   method:'POST',headers:{'apikey':'sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur'},body:payload
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Your request could not be sent. Please call 334-322-6149.');
@@ -203,7 +203,7 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 <script>
 (async function(){
  try{
-  const client=window.supabase.createClient('https://atkcqeeafsxrenuuwbbb.supabase.co','sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9');
+  const client=window.supabase.createClient('https://mbmacrujelwvwricreys.supabase.co','sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur');
   const {data,error}=await client.from('turner_project_photos').select('id,title,category,storage_path,created_at').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(60);
   if(error||!data||!data.length)return;
   const grid=document.getElementById('projectGallery');if(!grid)return;
@@ -265,9 +265,9 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
    else if(/(^|\.)bing\.com$/.test(referrerHost))source='Bing';
    else source=referrerHost;
   }
-  fetch('https://atkcqeeafsxrenuuwbbb.supabase.co/functions/v1/turner-site-analytics',{
+  fetch('https://mbmacrujelwvwricreys.supabase.co/functions/v1/turner-site-analytics',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':'sb_publishable_oHq8qXy0BN4WWQ0VvX11Sw_qqzjY6e9'},
+   headers:{'Content-Type':'application/json','apikey':'sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur'},
    body:JSON.stringify({session_id:sessionId,page_path:location.pathname||'/',source:source,referrer_host:referrerHost&&referrerHost!==ownHost?referrerHost:null}),
    keepalive:true
   }).catch(()=>console.warn('Page view tracking unavailable.'));
