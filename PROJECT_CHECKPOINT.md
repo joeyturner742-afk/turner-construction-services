@@ -79,7 +79,7 @@ Updated: 2026-12-13
 
 ## Security and shared-backend review — December 14, 2026
 - Read-only review confirmed the Turner Owner Dashboard in `owner.html` and BuildScope `cloud.js` both reference Supabase project `atkcqeeafsxrenuuwbbb`. The public Turner landing page itself uses a mailto-based estimate form; the owner dashboard and customer request/analytics functions use the shared backend.
-- The separately named Supabase project `mbmacrujelwvwricreys` ("Turner Construction Services") was verified empty: zero public tables, zero Auth users, zero storage buckets, and zero Edge Functions. A pause request was accepted; last observed status was `PAUSING`, so final `PAUSED` status remains unconfirmed. It was not deleted.
+- The separately named Supabase project `mbmacrujelwvwricreys` ("Turner Construction Services") was verified empty: zero public tables, zero Auth users, zero storage buckets, and zero Edge Functions. A pause request was accepted; follow-up status check confirmed `INACTIVE` (paused). It was not deleted.
 - No schema, data, Auth, storage, Edge Function, policy, repository application code, or deployment changes were made in this review.
 - Read-only authorization tests on the active shared backend:
   - A synthetic unrelated authenticated user saw zero rows in Turner private tables, BuildScope organizations/customers/projects/estimates/invoices/job photos, and zero objects in BuildScope/TCS private storage buckets.
