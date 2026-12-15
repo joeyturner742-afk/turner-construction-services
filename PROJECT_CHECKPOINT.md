@@ -194,3 +194,15 @@ Updated: 2026-12-13
 - End-to-end phone delivery is **not yet verified**: this session does not have the owner's live bearer token, and the connected Supabase controls do not provide a safe way to inspect or set the Edge Function secret. The owner must not be asked to repeat phone subscription setup. First real test should use the existing saved subscription from Owner Access after the server secret is confirmed.
 - The Supabase security advisor still reports only the existing leaked-password-protection warning. It was not changed.
 - Authenticator clarification: the dedicated Turner Supabase account currently has no verified `auth.mfa_factors` row and its active sessions are AAL1. This is not evidence that the user's authenticator app was never set up for another service/account. Do not force re-enrollment or enable AAL2 enforcement until the intended authenticator account is positively identified and an owner-controlled enrollment can be completed.
+
+
+## Production security repair — December 15, 2026 (continued)
+
+- Merged PR #9, commit `719ec305fc8d71f0d34d746f34d3c3154a4ef201`, removing the manual customer-photo approval bypass and requiring the owner dashboard to keep request photos hidden unless the trusted scan status is clean. Branch validation passed before merge.
+- The first Pages production workflow run `49664939057` failed at the live customer-request service guardrail check before publishing. Investigation identified a malformed Content-Length digit regex in the production Edge Function; it rejected normal numeric Content-Length headers.
+- Corrected the Edge Function in the dedicated production Turner Supabase project. Function `turner-customer-request` is ACTIVE at version 3. The exact corrected source is being synchronized to the repository so the live service and source of truth stay aligned.
+- This correction is a request-size validation fix; it is not antivirus scanning.
+- Existing request photos remain quarantined. No existing customer records or uploaded objects were deleted.
+- The public upload handler still does not have an integrated runtime antivirus engine. Do not release quarantined photos or claim malware scanning is active until a trusted scanner is deployed and its clean/infected/error outcomes are tested end to end.
+- The owner account still has no verified Supabase TOTP factor; AAL2 enforcement, leaked-password protection, and push delivery remain unverified/outstanding as noted above.
+- Only Turner Construction Services resources were changed. BuildScope was not accessed.
