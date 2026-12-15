@@ -147,7 +147,7 @@ Updated: 2026-12-13
 ### Safe email and text-estimate implementation in review branch
 - Branch: `release/tcs-safe-email-text-estimates-v2`.
 - Adds owner-side and request-linked **TEXT ESTIMATE** actions. The owner saves the estimate, creates a private single-document share link using the existing seven-day signed-link process, and opens the phone's SMS composer with recipient and message prefilled. The owner reviews and presses Send; no SMS provider or automatic SMS sending is used.
-- Removes the browser's direct EmailJS API call and EmailJS CSP network permission. Email sharing now prepares a `mailto:` draft in the owner's email app. The owner must review and press Send; the website does not claim delivery or mark a document Sent automatically.
+- Removes all browser-side EmailJS sending paths (estimate sharing and the owner mail composer) and EmailJS CSP network permissions. Email sharing now prepares a `mailto:` draft in the owner's email app. The owner must review and press Send; the website does not claim delivery or mark a document Sent automatically.
 - Existing private storage, signed-link viewer, customer request records, inbox/read state, database schema, RLS, and unrelated website features are not intentionally changed.
 - Updated owner script cache-busting query to load the new owner document logic.
 - This branch is not yet merged or published. It requires automated syntax/security validation and PR review before release.
