@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atkcqeeafsxrenuuwbbb.supabase.co; connect-src 'self' https://atkcqeeafsxrenuuwbbb.supabase.co wss://atkcqeeafsxrenuuwbbb.supabase.co https://api.emailjs.com; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atkcqeeafsxrenuuwbbb.supabase.co https://mbmacrujelwvwricreys.supabase.co; connect-src 'self' https://atkcqeeafsxrenuuwbbb.supabase.co https://mbmacrujelwvwricreys.supabase.co wss://atkcqeeafsxrenuuwbbb.supabase.co wss://mbmacrujelwvwricreys.supabase.co https://api.emailjs.com; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -35,7 +35,7 @@
   }else{
    if(!signedUrl)throw new Error('This document link is incomplete. Please contact Turner Construction Services for a new link.');
    const fileUrl=new URL(signedUrl);
-   if(fileUrl.protocol!=='https:'||fileUrl.hostname!=='atkcqeeafsxrenuuwbbb.supabase.co'||!fileUrl.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/customer-documents/'))throw new Error('This document link is not a valid Turner document link.');
+   if(fileUrl.protocol!=='https:'||!['atkcqeeafsxrenuuwbbb.supabase.co','mbmacrujelwvwricreys.supabase.co'].includes(fileUrl.hostname)||!fileUrl.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/customer-documents/'))throw new Error('This document link is not a valid Turner document link.');
    const response=await fetch(fileUrl.href,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
    if(!response.ok)throw new Error(response.status===404||response.status===400?'This document link has expired. Please contact Turner Construction Services for a new link.':'The secure document could not be loaded. Please try again.');
    const contentType=response.headers.get('content-type')||'';
