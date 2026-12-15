@@ -135,3 +135,26 @@ Updated: 2026-12-13
 3. Configure the destination VAPID private key securely before advertising phone push notifications as working.
 4. Keep the source project intact until the owner confirms the new dashboard and customer document links work.
 
+## Release work — December 15, 2026
+
+### Production release of owner-alert guardrail correction
+- Merged PR #6 to main as commit `e71280ba83b03068d447a6284617da9864d79227`.
+- GitHub Pages workflow run #339 completed successfully (customer guardrail, mobile/desktop navigation, JavaScript syntax, ClamAV, Pages publication, live smoke test).
+- Owner dashboard now distinguishes a registered browser push subscription from verified delivery; no claim that push delivery is active.
+- Customer-request workflow guardrail now targets the dedicated Turner Supabase project `mbmacrujelwvwricreys`, not the retired shared project.
+- No customer records, storage objects, RLS policies, Auth settings, secrets, or live Edge Functions were changed by this release.
+
+### Safe email and text-estimate implementation in review branch
+- Branch: `release/tcs-safe-email-text-estimates-v2`.
+- Adds owner-side and request-linked **TEXT ESTIMATE** actions. The owner saves the estimate, creates a private single-document share link using the existing seven-day signed-link process, and opens the phone's SMS composer with recipient and message prefilled. The owner reviews and presses Send; no SMS provider or automatic SMS sending is used.
+- Removes the browser's direct EmailJS API call and EmailJS CSP network permission. Email sharing now prepares a `mailto:` draft in the owner's email app. The owner must review and press Send; the website does not claim delivery or mark a document Sent automatically.
+- Existing private storage, signed-link viewer, customer request records, inbox/read state, database schema, RLS, and unrelated website features are not intentionally changed.
+- Updated owner script cache-busting query to load the new owner document logic.
+- This branch is not yet merged or published. It requires automated syntax/security validation and PR review before release.
+- Real Android SMS composer launch and actual customer email-client behavior cannot be proven by repository tests alone; do not claim device-level delivery until verified on the owner's phone.
+
+### Remaining owner/security-only blockers
+- Phone push delivery still requires the VAPID private key to be securely configured as a Supabase Edge Function secret. Never place it in public files, chat, or logs. The connected secure controls do not currently expose a secret-setting action.
+- Owner account has no verified TOTP factor. MFA enrollment requires the owner to scan a QR code and enter a one-time code while signed in. Do not bypass this or request passwords/OTP values in chat.
+- Auth Site URL/redirect allowlist and the reported repeated Android notification behavior still need owner-device confirmation.
+- EmailJS Google authorization was revoked by the owner on December 15. Do not reauthorize it. The new branch removes its use from the website.
