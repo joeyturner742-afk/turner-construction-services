@@ -158,3 +158,28 @@ Updated: 2026-12-13
 - Owner account has no verified TOTP factor. MFA enrollment requires the owner to scan a QR code and enter a one-time code while signed in. Do not bypass this or request passwords/OTP values in chat.
 - Auth Site URL/redirect allowlist and the reported repeated Android notification behavior still need owner-device confirmation.
 - EmailJS Google authorization was revoked by the owner on December 15. Do not reauthorize it. The new branch removes its use from the website.
+
+
+## Production release checkpoint — December 15, 2026 (latest)
+
+### Published and verified
+- PR #6 owner-alert/customer-request guardrail correction is merged into `main`.
+- PR #7 safe email and text-estimate workflow is merged into `main` as commit `4788510850ec58b9fa19ce9a4d3dc03e658a0b6a`.
+- The initial Pages build after PR #7 exposed obsolete workflow assertions that still expected EmailJS. Updated only `.github/workflows/pages.yml` to validate the new safe mailto/SMS draft flow, private signed document sharing, cache-busted owner document script, and absence of EmailJS in website files.
+- Updated Pages workflow commit: `19fcd5a54a16130e0c8eda58eaa42f15903d0721`.
+- Production GitHub Pages workflow run `49642668663` completed successfully. Asset/customer workflow checks, customer-request service guardrails (allowed origin, blocked origin, invalid form without creating a request), mobile/desktop owner navigation browser test, JavaScript syntax checks, and ClamAV scan passed. Pages deployment and live smoke tests for homepage, owner sign-in page, and sandboxed document viewer all passed.
+- Production URL: https://joeyturner742-afk.github.io/turner-construction-services/
+- EmailJS is absent from the published owner and document JavaScript files. Email sharing now opens an owner-reviewed email draft; text estimates open an owner-reviewed native SMS draft. Neither is auto-sent or marked Sent automatically.
+- Existing seven-day signed document link process and private storage bucket are preserved. No customer records, photos, database schema, RLS policies, Auth settings, or live Supabase Edge Functions were modified by this release.
+- Older draft PR #5 was closed as superseded by PR #7. PR #6 and PR #7 are merged.
+
+### Remaining items — not falsely marked complete
+- Push delivery remains unverified until the private VAPID key is securely configured as a Supabase Edge Function secret and a real owner push test succeeds. The connected Supabase tools do not expose a secure secret-setting action; do not place this key in GitHub, website code, logs, or chat.
+- Owner TOTP enrollment and AAL2 enforcement remain outstanding. The owner must personally enroll an authenticator and verify the code while signed in; never request passwords or one-time codes in chat.
+- Supabase Auth Site URL/redirect allowlist needs owner confirmation.
+- Repeated Android notification behavior and actual Android SMS/email-app handoff need device-level verification. Do not claim those symptoms are fixed or messages delivered without that test.
+- Do not reauthorize EmailJS to personal Gmail. The website no longer depends on EmailJS.
+
+### Safety boundary
+- Only the Turner Construction Services repository and its Pages workflow were changed. BuildScope was not touched.
+- Do not modify unrelated site features, customer data/photos, RLS, storage, Auth configuration, or live Edge Functions while completing the remaining owner-only security checks.
