@@ -30,7 +30,7 @@ jobs:
           assert "PHONE SUBSCRIBED — DELIVERY NOT VERIFIED" in owner
           assert "VAPID_PRIVATE_KEY" not in owner + home
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
-          assert "emailjs.com" not in owner + home + owner_docs
+          assert "emailjs.com" not in owner + home + owner_docs + customer_docs
           assert "TCSPrepareCustomerDocumentEmail" in owner_docs
           assert "TCSOpenTextEstimate" in owner_docs
           assert "mailto:" in owner_docs and "sms:" in owner_docs
