@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mbmacrujelwvwricreys.supabase.co; connect-src 'self' https://mbmacrujelwvwricreys.supabase.co wss://mbmacrujelwvwricreys.supabase.co https://api.emailjs.com; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mbmacrujelwvwricreys.supabase.co; connect-src 'self' https://mbmacrujelwvwricreys.supabase.co wss://mbmacrujelwvwricreys.supabase.co ; frame-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101510">
@@ -752,7 +752,7 @@ function openTurnerMailComposer(existing=null){
  function button(label,fn,cls='secondary'){const b=document.createElement('button');b.textContent=label;b.className=cls;b.style.cssText='flex:1;min-width:125px;padding:13px 10px';b.onclick=fn;actions.append(b);return b;}
  button('SAVE DRAFT',async()=>{await saveDraft();});
  button('SEND MESSAGE',async ev=>{const b=ev.currentTarget;if(b.disabled)return;if(!to.value.trim()||!subject.value.trim()||!body.value.trim()){status.textContent='Enter the customer email, subject, and message.';return;}b.disabled=true;status.textContent='Sending message…';const payload={to_name:name.value.trim(),to_email:to.value.trim(),subject:subject.value.trim(),body:body.value};try{
-  const response=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'service_jz2uhix',template_id:'template_gm0fjii',user_id:'EaIR3N3O3FuzebODC',template_params:{to_email:payload.to_email,customer_name:payload.to_name||'there',subject:payload.subject,message:payload.body,message_body:payload.body,document_type:'Message',document_title:payload.subject,document_url:'',reply_to:'joeyturner742@gmail.com'}})});
+  const response=await fetch('/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'service_jz2uhix',template_id:'template_gm0fjii',user_id:'EaIR3N3O3FuzebODC',template_params:{to_email:payload.to_email,customer_name:payload.to_name||'there',subject:payload.subject,message:payload.body,message_body:payload.body,document_type:'Message',document_title:payload.subject,document_url:'',reply_to:'joeyturner742@gmail.com'}})});
   if(!response.ok)throw new Error('Email service returned '+response.status+': '+(await response.text()).slice(0,300));
   const sentAt=new Date().toISOString();const record={...payload,folder:'sent',sent_at:sentAt,updated_at:sentAt};
   const saved=existing?.id?await client.from('turner_owner_mail_messages').update(record).eq('id',existing.id):await client.from('turner_owner_mail_messages').insert(record);
@@ -837,7 +837,7 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 </script>
 
 <script src="./customer-documents.js"></script>
-<script src="./owner-documents.js?v=20261213-6"></script>
+<script src="./owner-documents.js?v=20261215-1"></script>
 <script src="./owner-navigation.js?v=20261213-11"></script>
 
 </body>
