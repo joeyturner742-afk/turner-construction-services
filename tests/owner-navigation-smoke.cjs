@@ -131,6 +131,59 @@ const { chromium } = require('playwright');
       await page.locator('button').filter({ hasText: '← BACK' }).last().click();
       await editorOverlay.waitFor({ state: 'detached' });
 
+      // Opening a saved contact should offer Start Estimate and prefill the customer fields.
+      await page.evaluate(() => window.TCSOpenCustomerContact({
+        name: 'Saved Test Customer', phone: '334-555-0188',
+        email: 'saved-customer@example.com', project: 'Decks & Porches',
+        location: 'Prattville, AL'
+      }));
+      await page.locator('#tcsContactDetailOverlay').waitFor({ state: 'visible' });
+      if (!(await page.locator('#tcsContactDetailOverlay').innerText()).includes('Saved Test Customer')) {
+        throw new Error(viewport.name + ': contact details did not open');
+      }
+      await page.locator('#tcsContactStartEstimate').click();
+      await page.locator('#estimateCustomerName').waitFor({ state: 'visible' });
+      const contactPrefill = await page.evaluate(() => ({
+        name: document.getElementById('estimateCustomerName')?.value,
+        phone: document.getElementById('estimateCustomerPhone')?.value,
+        email: document.getElementById('estimateCustomerEmail')?.value,
+        project: document.getElementById('estimateProjectType')?.value,
+        location: document.getElementById('estimateJobLocation')?.value,
+        list: document.getElementById('estimateCustomerName')?.getAttribute('list'),
+        options: document.querySelectorAll('#tcsSavedCustomerOptions option').length
+      }));
+      if (contactPrefill.name !== 'Saved Test Customer' ||
+          contactPrefill.phone !== '334-555-0188' ||
+          contactPrefill.email !== 'saved-customer@example.com' ||
+          contactPrefill.project !== 'Decks & Porches' ||
+          contactPrefill.location !== 'Prattville, AL' ||
+          contactPrefill.list !== 'tcsSavedCustomerOptions' ||
+          contactPrefill.options < 1) {
+        throw new Error(viewport.name + ': contact did not prefill the estimate or populate customer suggestions');
+      }
+
+      // Typing the saved name should restore matching details; manual edits must be preserved.
+      await page.locator('#estimateCustomerPhone').fill('');
+      await page.locator('#estimateCustomerEmail').fill('');
+      await page.locator('#estimateProjectType').fill('');
+      await page.locator('#estimateJobLocation').fill('');
+      await page.locator('#estimateCustomerName').fill('Saved Test Customer');
+      await page.waitForFunction(() =>
+        document.getElementById('estimateCustomerPhone')?.value === '334-555-0188' &&
+        document.getElementById('estimateCustomerEmail')?.value === 'saved-customer@example.com' &&
+        document.getElementById('estimateProjectType')?.value === 'Decks & Porches' &&
+        document.getElementById('estimateJobLocation')?.value === 'Prattville, AL'
+      );
+      await page.locator('#estimateCustomerPhone').fill('334-555-0199');
+      await page.locator('#estimateCustomerName').fill('Saved Test Customer');
+      if (await page.locator('#estimateCustomerPhone').inputValue() !== '334-555-0199') {
+        throw new Error(viewport.name + ': customer autocomplete overwrote a manual phone edit');
+      }
+      page.once('dialog', dialog => dialog.accept());
+      const contactEstimateOverlay = page.locator('body > div').filter({ has: page.locator('#estimateCustomerName') });
+      await contactEstimateOverlay.locator('button').filter({ hasText: '← BACK' }).click();
+      await contactEstimateOverlay.waitFor({ state: 'detached' });
+
       // A new message row must stay in the inbox; no decorative close button may hide it.
       const fakeRow = await page.evaluate(() => {
         const row = document.createElement('div');
