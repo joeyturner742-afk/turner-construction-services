@@ -68,3 +68,12 @@ The destination owner account is confirmed. RLS was corrected so owner policies 
 The public homepage, owner dashboard, and document viewer were updated to the destination project. The document viewer deliberately still accepts old source-project signed URLs so previously issued links are not immediately invalidated. GitHub Pages workflow runs #333 and #335 completed successfully: build, browser navigation, syntax, asset, customer workflow, malware-scan, Pages publication, and live-site smoke-test steps all passed.
 
 Remaining known limitations: leaked-password protection is disabled in Supabase Auth; the connected controls cannot change that setting. The destination Auth Site URL/redirect allowlist still needs live confirmation. Phone push delivery is not configured because the destination VAPID private key is unavailable through the connected controls. Do not describe these items as complete. The temporary transfer functions were closed with JWT verification required, and temporary HTTP extensions were removed. The source project and all original records remain intact.
+
+
+## Production security follow-up — December 15, 2026
+
+- PR #9 merged to production source: owner dashboard no longer provides a manual customer-photo approval bypass; request photos stay hidden until trusted server-side scan status is clean.
+- First production publish attempt `49664939057` failed at the customer-request endpoint guardrail test before Pages deployment. A malformed Content-Length digit regex was identified and corrected in the live `turner-customer-request` Edge Function (active version 3).
+- The corrected Edge Function source is synchronized into the repository in this follow-up commit. A new production publish run must pass before calling the website release complete.
+- Runtime antivirus scanning of customer uploads is NOT implemented yet. Signature checks and quarantine are not equivalent to malware scanning. Quarantined photos must remain unavailable until a real trusted scanner is integrated and verified.
+- Existing customer files and records were preserved. No third-party antivirus service was authorized or sent customer files.
