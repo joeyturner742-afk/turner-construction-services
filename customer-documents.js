@@ -49,26 +49,19 @@
     const actions=el('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
     const button=(label,fn,cls='secondary')=>{const b=el('button',cls,label);b.onclick=fn;actions.append(b);};
     button('EDIT',()=>form(doc));button('PRINT / PDF',()=>printDoc(row,doc));
+    if(String(doc.doc_type||'').toLowerCase()==='estimate'&&typeof window.TCSOpenTextEstimate==='function')button('TEXT ESTIMATE',async()=>{try{await window.TCSOpenTextEstimate(doc,{name:doc.content?.customer?.name||row.customer_name||'',phone:doc.content?.customer?.phone||row.phone||''});alert('Your text is prepared. Review the recipient and estimate link in your messaging app, then press Send.');}catch(error){alert('Could not prepare the estimate text: '+(error.message||error));}},'');
     if(row.email||doc.content?.customer?.email)button('APPROVE & SHARE',()=>approveAndShare(row,doc,refresh),'');
     button('DELETE',async()=>{if(!confirm('Delete this document permanently?'))return;const z=await client.from('turner_customer_documents').delete().eq('id',doc.id);if(z.error)alert(z.error.message);else refresh();},'danger');
     box.append(info,actions);list.append(box);
    });
   };
   async function approveAndShare(customer,doc,done){
-   if(typeof window.TCSSendCustomerDocumentEmail!=='function'){alert('The secure email service is not ready. Refresh the Owner Dashboard and try again.');return;}
+   if(typeof window.TCSPrepareCustomerDocumentEmail!=='function'){alert('The email draft feature is not ready. Refresh the Owner Dashboard and try again.');return;}
    const customerInfo={name:doc.content?.customer?.name||customer.customer_name||'',phone:doc.content?.customer?.phone||customer.phone||'',email:doc.content?.customer?.email||customer.email,project:doc.content?.customer?.project||customer.project_type||'',location:doc.content?.customer?.location||customer.project_location||''};
    if(!customerInfo.email){alert('Add the customer email before sharing this document.');return;}
-   if(!confirm('Approve \"'+doc.title+'\" and email the secure document link to '+customerInfo.email+'?'))return;
-   try{
-    const delivery=await window.TCSSendCustomerDocumentEmail({...doc,content:{...(doc.content||{}),customer:customerInfo}},customerInfo);
-    const sentAt=delivery.sentAt||new Date().toISOString();
-    const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',doc.id);
-    if(update.error){alert('The email was sent successfully, but the sent status could not be updated: '+update.error.message);return;}
-    // Keep the original customer request in Inbox. Do not change its status or
-    // read/unread fields; the existing inbox indicator remains authoritative.
-    await done();
-    alert('Document emailed successfully to '+customerInfo.email+'. The estimate is recorded in Sent, and the original request remains in your Inbox.');
-   }catch(error){alert('The document was not marked Sent because email delivery did not complete. '+(error.message||'Please try again.'));}
+   if(!confirm('Prepare a secure email draft for '+customerInfo.email+'? You will review and send it in your email app.'))return;
+   try{await window.TCSPrepareCustomerDocumentEmail({...doc,content:{...(doc.content||{}),customer:customerInfo}},customerInfo);await done();alert('Email draft opened. Finish sending it in your email app. The document is not marked Sent automatically.');}
+   catch(error){alert('Could not prepare the email draft. '+(error.message||error));}
   }
   function form(doc){
    const overlay=el('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#e9ede5;display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;';
@@ -109,31 +102,20 @@
    const calculate=()=>{const parsed=items.value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{description:p[0]||'',qty:Number(p[1]||1),price:Number(p[2]||0)};});const s=parsed.reduce((a,x)=>a+x.qty*x.price,0);subtotal.value=s.toFixed(2);total.value=(s+Number(tax.value||0)).toFixed(2);};
    calc.onclick=calculate;tax.addEventListener('input',()=>{total.value=(Number(subtotal.value||0)+Number(tax.value||0)).toFixed(2);});
    const status=el('p','status','');status.style.gridColumn='1/-1';
-   const save=el('button','','SAVE DRAFT'),preview=el('button','secondary','PREVIEW / PRINT'),share=el('button','','✓ APPROVE & SHARE');save.style.cssText='flex:1;min-width:115px;padding:13px 9px';preview.style.cssText='flex:1;min-width:115px;padding:13px 9px';share.style.cssText='flex:1;min-width:145px;padding:13px 9px';
-   const actions=el('div');actions.style.cssText='position:sticky;bottom:0;z-index:4;display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:#f7f9f4;padding:10px 0;border-top:1px solid #dce3d7;margin-top:12px';
+   const save=el('button','','SAVE DRAFT'),preview=el('button','secondary','PREVIEW / PRINT'),textEstimate=el('button','secondary','TEXT ESTIMATE'),share=el('button','','OPEN EMAIL DRAFT');save.style.cssText='flex:1;min-width:115px;padding:13px 9px';preview.style.cssText='flex:1;min-width:115px;padding:13px 9px';share.style.cssText='flex:1;min-width:145px;padding:13px 9px';
+   const actions=el('div');actions.style.cssText='position:sticky;bottom:0;z-index:4;display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:#f7f9f4;padding:10px 0;border-top:1px solid #dce3d7;margin-top:12px';textEstimate.hidden=type.value!=='Estimate';type.addEventListener('change',()=>{textEstimate.hidden=type.value!=='Estimate';});
    const collect=()=>{const parsed=items.value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{description:p[0]||'',qty:Number(p[1]||1),price:Number(p[2]||0)};});const s=Number(subtotal.value||0),t=Number(tax.value||0);return{request_id:row.id,doc_type:type.value,title:title.value.trim()||type.value,content:{customer:{name:customerName.value.trim(),phone:customerPhone.value.trim(),email:customerEmail.value.trim(),project:customerProject.value.trim(),location:customerLocation.value.trim()},scope:cleanHtml(scope.innerHTML),items:parsed,subtotal:s,tax:t,total:Number(total.value||s+t),terms:cleanHtml(terms.innerHTML),notes:cleanHtml(notes.innerHTML),job_photos:(Array.isArray(row.photo_paths)?row.photo_paths:[]).map((path,index)=>({path,name:'Customer photo '+(index+1)}))},status:'Draft'};};
    const saveDraft=async()=>{save.disabled=true;status.textContent='Saving your private draft…';const payload=collect();const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id):await client.from('turner_customer_documents').insert(payload);save.disabled=false;if(z.error){status.textContent='Save failed: '+z.error.message;return null;}status.textContent='Draft saved. You can close this and return to it later.';return payload;};
    save.onclick=async()=>{const payload=await saveDraft();if(payload){overlay.remove();await refresh();}};
-   preview.onclick=()=>{const payload=collect();const previewDoc={...doc,...payload};printDoc(row,previewDoc);};
+   preview.onclick=()=>{const payload=collect();const previewDoc={...doc,...payload};printDoc(row,previewDoc);};textEstimate.onclick=async()=>{if(!customerPhone.value.trim()){status.textContent='Enter the customer phone number before preparing the text.';customerPhone.focus();return;}textEstimate.disabled=true;status.textContent='Saving estimate and preparing its secure text link…';try{const payload=collect();payload.status='Draft';const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();if(z.error)throw new Error('Could not save estimate: '+z.error.message);const savedDoc=z.data||{...doc,...payload};if(!savedDoc?.id)throw new Error('Estimate was saved but its record could not be confirmed.');await window.TCSOpenTextEstimate({...savedDoc,created_at:savedDoc.created_at||new Date().toISOString()},payload.content.customer);status.textContent='Text prepared. Review the recipient and estimate link in your messaging app, then press Send.';}catch(error){status.textContent='Estimate is saved if the save completed, but the text could not be prepared: '+(error.message||error);}finally{textEstimate.disabled=false;}};
    share.onclick=async()=>{
     if(!customerEmail.value.trim()){status.textContent='Enter the customer email address before sharing.';customerEmail.focus();return;}
-    if(typeof window.TCSSendCustomerDocumentEmail!=='function'){status.textContent='The secure email service is not ready. Refresh the Owner Dashboard and try again.';return;}
-    if(!confirm('Save this document and email its secure link to '+customerEmail.value.trim()+'? It will be marked Sent after the email is accepted.'))return;
+    if(typeof window.TCSPrepareCustomerDocumentEmail!=='function'){status.textContent='The email draft feature is not ready. Refresh the Owner Dashboard and try again.';return;}
+    if(!confirm('Save this document and open a secure email draft for '+customerEmail.value.trim()+'? You will review and send it in your email app.'))return;
     share.disabled=true;status.textContent='Saving your document…';
     const payload=collect();payload.status='Draft';
-    const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();
-    if(z.error){share.disabled=false;status.textContent='Could not save document: '+z.error.message;return;}
-    const savedDoc=z.data||{...doc,...payload};
-    const customerInfo=payload.content.customer;
-    let delivery;
-    try{delivery=await window.TCSSendCustomerDocumentEmail({...savedDoc,content:{...(savedDoc.content||payload.content),customer:customerInfo}},customerInfo);}
-    catch(error){share.disabled=false;status.textContent='Your draft is saved, but email was not sent: '+(error.message||'Please try again.');return;}
-    const sentAt=delivery.sentAt||new Date().toISOString();
-    const update=await client.from('turner_customer_documents').update({status:'Sent',sent_at:sentAt,updated_at:sentAt}).eq('id',savedDoc.id);
-    if(update.error){share.disabled=false;status.textContent='Email was sent, but sent status could not be updated: '+update.error.message;return;}
-    status.textContent='Document emailed successfully to '+row.email+'.';
-    overlay.remove();await refresh();
-    alert('Document emailed successfully to '+row.email+'. The customer can tap the secure document link in the email.');
+    try{const z=doc?.id?await client.from('turner_customer_documents').update({...payload,updated_at:new Date().toISOString()}).eq('id',doc.id).select().single():await client.from('turner_customer_documents').insert(payload).select().single();if(z.error)throw new Error('Could not save document: '+z.error.message);const savedDoc=z.data||{...doc,...payload};if(!savedDoc?.id)throw new Error('Document saved, but its record could not be confirmed.');await window.TCSPrepareCustomerDocumentEmail({...savedDoc,content:{...(savedDoc.content||payload.content),customer:payload.content.customer}},payload.content.customer);status.textContent='Email draft opened. Finish sending it in your email app. This document remains a draft until you confirm it was sent.';}
+    catch(error){status.textContent='Your draft is saved, but the email draft could not be prepared: '+(error.message||error);}finally{share.disabled=false;}
    };
    actions.append(save,preview,share);grid.append(scopeLabel,editorTools,scope,hint,itemLabel,items,calc,termsLabel,terms,notesLabel,notes,status);
    wrap.append(brand,grid,actions);scroll.append(wrap);overlay.append(bar,scroll);document.body.append(overlay);
