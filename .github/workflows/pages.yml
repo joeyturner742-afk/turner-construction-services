@@ -94,7 +94,7 @@ jobs:
           assert "VAPID_PRIVATE_KEY" not in owner_html+index_html+push_function+customer_request_function
           assert "Notification.requestPermission()" in owner_html
           assert "Notification.permission==='denied'" in owner_html
-          assert "registrationRenewed" in owner_html
+          assert "registrationRenewed" not in owner_html
           assert "tcsPushSubscriptionMatchesKey" in owner_html
           assert "A test alert has been sent" not in owner_html
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")

@@ -377,15 +377,12 @@ async function enablePhonePush(){
   const registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
   await navigator.serviceWorker.ready;
   let subscription=await registration.pushManager.getSubscription();
-  let registrationRenewed=false;
   if(subscription&&!tcsPushSubscriptionMatchesKey(subscription)){
    await subscription.unsubscribe();
    subscription=null;
-   registrationRenewed=true;
   }
   if(!subscription){
    subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tcsBase64UrlToBytes(TCS_VAPID_PUBLIC_KEY)});
-   registrationRenewed=true;
   }
   const json=subscription.toJSON();
   const {error:saveError}=await client.from('tcs_push_subscriptions').upsert({
@@ -394,11 +391,6 @@ async function enablePhonePush(){
   if(saveError)throw saveError;
   const {error:cleanupError}=await client.from('tcs_push_subscriptions').delete().eq('user_id',currentUser.id).neq('endpoint',json.endpoint);
   if(cleanupError)throw cleanupError;
-  if(registrationRenewed){
-   button.textContent='SEND TEST PHONE ALERT';
-   showOwnerToast('Phone alert registration is saved. Tap SEND TEST PHONE ALERT once to verify delivery.');
-   return;
-  }
   const {data:sessionData}=await client.auth.getSession();
   const token=sessionData.session?.access_token;
   if(!token)throw new Error('Your secure owner session expired. Sign in again.');
