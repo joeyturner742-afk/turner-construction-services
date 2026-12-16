@@ -659,11 +659,11 @@ async function openRequestDetail(row){
   const photoScanClean=row.photo_scan_status==='clean';
   const safetyNote=document.createElement('p');safetyNote.className='meta';
   safetyNote.textContent=hasPhotos&&!photoScanClean
-   ? 'Customer photo attachments are quarantined. No photo can be opened, downloaded, shared, or approved until the server-side antivirus scanner marks every file clean. Manual review cannot bypass this protection.'
+   ? 'These customer photos have not been antivirus scanned. They are visible only inside your signed-in owner dashboard. Do not download, forward, or share them until malware scanning is available.'
    : 'This request was flagged for security review. Verify the sender and message before responding. Never open unfamiliar links or attachments.';
   warning.append(msg,safetyNote);
   if(hasPhotos&&!photoScanClean){
-   const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 PHOTOS LOCKED — WAITING FOR ANTIVIRUS SCAN';
+   const hold=document.createElement('p');hold.className='meta';hold.textContent='⚠ UN-SCANNED PHOTOS — OWNER-ONLY PREVIEW IS AVAILABLE BELOW. DO NOT FORWARD OR SHARE.';
    warning.append(hold);
   }else{
    const approve=document.createElement('button');approve.type='button';approve.className='secondary';approve.textContent='I REVIEWED THIS REQUEST — CLEAR TEXT-ONLY REVIEW';
@@ -734,7 +734,7 @@ async function openRequestDetail(row){
   estimateFromRequest.onclick=async()=>{if(!window.openCustomerDocs){alert('The estimate editor is not available. Refresh the Owner Dashboard and try again.');return;}docArea.classList.remove('hidden');docArea.dataset.loaded='yes';await window.openCustomerDocs(row,docArea,{startNewEstimate:true});};
   actions.append(estimateFromRequest);
  }
- if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&(row.photo_scan_status||'pending')!=='clean'){const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 Customer photos remain hidden until the server-side antivirus scanner marks every file clean.';card.append(hold);}else if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
+ if(Array.isArray(row.photo_paths)&&row.photo_paths.length){if((row.photo_scan_status||'pending')!=='clean'){const scanNote=document.createElement('p');scanNote.className='meta';scanNote.textContent='⚠ NOT ANTIVIRUS-SCANNED — private owner-only preview. Use caution; do not download or share.';card.append(scanNote);}
   const ph=document.createElement('h3');ph.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(ph);
   const strip=document.createElement('div');strip.className='photos';card.append(strip);
   for(const path of row.photo_paths){const {data:signed,error}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(error)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
