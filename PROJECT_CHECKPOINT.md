@@ -233,3 +233,32 @@ Updated: 2026-12-13
 - Updated the repository Edge Function source to match deployed `turner-customer-request` version 5; blank descriptions are accepted. No test customer request was inserted and no existing request/photo was deleted.
 - Pages workflow run `49730070114` completed successfully: asset/workflow validation, request endpoint guardrails, mobile and desktop browser tests, inline JavaScript syntax checks, ClamAV scan of website source files, publication, and live homepage/owner/document-viewer HTTP smoke tests all passed.
 - Production URL remains `https://joeyturner742-afk.github.io/turner-construction-services/`. BuildScope was not accessed or changed.
+
+
+## Owner estimate inbox / customer photo visibility checkpoint — December 16, 2026
+
+**User request:** Make customer estimates visible in the owner dashboard, allow the owner to see submitted photos, and fix/test the estimate request flow. The user now asked to save progress for later. Keep Turner Construction Services separate from BuildScope.
+
+### Implemented changes
+- Owner Inbox no longer filters out requests marked `flagged`; flagged requests remain visibly marked for review.
+- Public estimate form project description is optional; the deployed `turner-customer-request` Edge Function validation was updated to match while retaining its 4,000-character maximum.
+- Public estimate form now shows selected photo previews, filenames/sizes, and per-photo remove controls before submission.
+- Owner dashboard now shows private attached customer photos even when they have not been antivirus-scanned, with a clear unscanned warning.
+- Dedicated Supabase project `mbmacrujelwvwricreys`: applied migration `20261216055500_owner_only_unscanned_customer_photo_preview`. It replaces the previous clean-only photo-read gate with an owner-only read policy scoped to objects attached to customer requests. Bucket `turner-customer-uploads` remains private.
+- Access test results: owner can read 8 attached photo objects; non-owner authenticated user can read 0; anonymous user can read 0.
+- Existing customer data and photos were preserved. Database currently has five requests total: one active owner test request, four archived older requests. No active external-customer estimate was verified.
+- No new test customer request was submitted.
+
+### Verification and publication
+- GitHub Pages workflow run `49730070114` passed its asset validation, request endpoint guardrails, mobile/desktop browser tests, JavaScript syntax checks, website-source ClamAV scan, Pages publication, and live HTTP smoke tests.
+- A later workflow run `49730357336` was triggered by the policy migration/checkpoint updates; at the last check it was still in progress. Recheck this run before making any claim about its final result.
+- Live site: `https://joeyturner742-afk.github.io/turner-construction-services/`
+- Owner dashboard: `https://joeyturner742-afk.github.io/turner-construction-services/owner.html`
+
+### Important limitations / next actions
+- There is still **no actual antivirus scanner for customer-uploaded photos**. ClamAV in the passing workflow scanned website source files, not customer-uploaded images. The owner-only photo preview is not antivirus protection; photos are labeled unscanned. Never mark them clean or make the bucket public.
+- User declined paid hosting/scanning. Do not send private customer photos to a public scanning service or add recurring costs without explicit informed approval.
+- The prior email authorization remains revoked; user said leave email setup alone. Do not reauthorize EmailJS or Gmail.
+- On resume, first verify final status of workflow run `49730357336` and confirm the live Pages files contain the latest changes. Then ask user to check the Owner Dashboard Inbox and open the existing test request/photo. Do not mark the full customer estimate/photo workflow complete until an actual external customer submission is tested end-to-end.
+- Do not proceed to the next checklist item until user accepts this item.
+- No BuildScope files, database, or deployment were changed in this work.
