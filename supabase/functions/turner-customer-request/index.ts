@@ -195,8 +195,8 @@ Deno.serve(async (req: Request) => {
     const details = String(form.get('details') ?? '').trim();
     const photos = form.getAll('photos').filter((item): item is File => item instanceof File && item.size > 0);
 
-    if (customerName.length < 2 || customerName.length > 120 || phone.length < 7 || phone.length > 30 || details.length < 8 || details.length > 4000) {
-      return json({ error: 'Please check your name, phone number and project details.' }, 400, origin);
+    if (customerName.length < 2 || customerName.length > 120 || phone.length < 7 || phone.length > 30 || details.length > 4000) {
+      return json({ error: 'Please check your name and phone number. Project details are optional and may be up to 4,000 characters.' }, 400, origin);
     }
     if (email.length > 200 || location.length > 200 || projectType.length > 100) {
       return json({ error: 'One of the fields is too long. Please shorten it and try again.' }, 400, origin);
