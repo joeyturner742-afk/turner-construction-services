@@ -640,7 +640,7 @@ async function setRequestRead(row,read){
  const cached=allRequestRows.find(item=>item.id===row.id);if(cached){cached.is_read=row.is_read;cached.read_at=row.read_at;}
  const listRow=Array.from(document.querySelectorAll('.inbox-row')).find(item=>item.dataset.requestId===row.id);
  if(listRow){listRow.classList.toggle('is-read',row.is_read);listRow.classList.toggle('is-unread',!row.is_read);const dot=listRow.querySelector('.unread-dot');if(dot)dot.style.visibility=row.is_read?'hidden':'visible';}
- const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(allRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&item.security_status!=='flagged'&&!item.is_read).length);
+ const badge=document.getElementById('inboxCount');if(badge)badge.textContent=String(allRequestRows.filter(item=>!['Archived','Completed','Trash'].includes(item.status)&&!item.is_read).length);
  return true;
 }
 async function openRequestDetail(row){
