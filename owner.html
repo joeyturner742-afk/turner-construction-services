@@ -734,7 +734,7 @@ async function openRequestDetail(row){
   estimateFromRequest.onclick=async()=>{if(!window.openCustomerDocs){alert('The estimate editor is not available. Refresh the Owner Dashboard and try again.');return;}docArea.classList.remove('hidden');docArea.dataset.loaded='yes';await window.openCustomerDocs(row,docArea,{startNewEstimate:true});};
   actions.append(estimateFromRequest);
  }
- if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&(row.photo_scan_status||'pending')!=='clean'){const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 Customer photos remain hidden until the server-side antivirus scanner marks every file clean.';card.append(hold);}else if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&row.security_status!=='flagged'){
+ if(Array.isArray(row.photo_paths)&&row.photo_paths.length&&(row.photo_scan_status||'pending')!=='clean'){const hold=document.createElement('p');hold.className='meta';hold.textContent='🔒 Customer photos remain hidden until the server-side antivirus scanner marks every file clean.';card.append(hold);}else if(Array.isArray(row.photo_paths)&&row.photo_paths.length){
   const ph=document.createElement('h3');ph.textContent='CUSTOMER PHOTOS ('+row.photo_paths.length+')';card.append(ph);
   const strip=document.createElement('div');strip.className='photos';card.append(strip);
   for(const path of row.photo_paths){const {data:signed,error}=await client.storage.from('turner-customer-uploads').createSignedUrl(path,3600);if(error)continue;const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='Customer project photo';link.append(img);strip.append(link);}
@@ -750,16 +750,16 @@ async function loadRequests(showArchived=showingArchivedRequests,unreadOnly=fals
  if(error){inboxStatus.textContent='Could not load requests: '+error.message;return;}
  const rows=[...new Map((data||[]).map(row=>[row.id,row])).values()];
  allRequestRows=rows;
- const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status)&&row.security_status!=='flagged'&&(!unreadOnly||!row.is_read));
+ const filtered=rows.filter(row=>showingArchivedRequests?row.status==='Archived':!['Archived','Trash','Completed'].includes(row.status)&&(!unreadOnly||!row.is_read));
  currentRequestRows=filtered;
- const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&row.security_status!=='flagged'&&!row.is_read).length);
+ const count=document.getElementById('inboxCount');if(count)count.textContent=String(rows.filter(row=>!['Archived','Completed','Trash'].includes(row.status)&&!row.is_read).length);
  if(!filtered.length){inboxStatus.textContent=showingArchivedRequests?'No archived requests.':unreadOnly?'No unread requests.':'Your inbox is clear. New customer requests will appear here.';return;}
  inboxStatus.textContent=filtered.length+(showingArchivedRequests?' archived request(s).':unreadOnly?' unread request(s).':' request(s) waiting in your inbox.');
  for(const row of filtered){
   if(loadToken!==requestLoadToken)return;
   const button=document.createElement('button');button.type='button';button.className='inbox-row '+(row.is_read?'is-read':'is-unread');button.dataset.requestId=row.id;
   const textBox=document.createElement('span');const name=document.createElement('strong');name.textContent=row.customer_name||'Customer request';
-  const summary=document.createElement('small');summary.textContent=(row.project_type||'Project request')+' · '+new Date(row.created_at).toLocaleDateString()+' · '+(row.status||'New');
+  const summary=document.createElement('small');summary.textContent=(row.project_type||'Project request')+' · '+new Date(row.created_at).toLocaleDateString()+' · '+(row.status||'New')+(row.security_status==='flagged'?' · ⚠ REVIEW':'')+(Array.isArray(row.photo_paths)&&row.photo_paths.length?' · '+row.photo_paths.length+' photo(s)':'');
   textBox.append(name,summary);const dot=document.createElement('span');dot.className='unread-dot';dot.setAttribute('aria-label',row.is_read?'Read':'Unread');if(row.is_read)dot.style.visibility='hidden';button.append(textBox,dot);button.onclick=()=>openRequestDetail(row);target.append(button);
  }
 }
