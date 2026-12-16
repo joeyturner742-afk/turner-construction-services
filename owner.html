@@ -528,28 +528,45 @@ function renderGallery(){
   card.setAttribute('aria-label','Project photo '+(index+1)+'. Press and hold anywhere on the photo card, then drag to rearrange.');card.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,card));
   const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='EDIT TITLE / CAPTION';
   edit.addEventListener('pointerdown',event=>event.stopPropagation());
-  edit.addEventListener('click',async event=>{
+  edit.addEventListener('click',event=>{
    event.preventDefault();event.stopPropagation();
    if(!currentUser){showOwnerToast('Please unlock Owner Access before editing gallery photos.');return;}
-   const titleInput=prompt('Edit photo title:',row.title||'');
-   if(titleInput===null)return;
-   const categoryInput=prompt('Edit photo caption/category:',row.category||'');
-   if(categoryInput===null)return;
-   const titleValue=titleInput.trim(),categoryValue=categoryInput.trim();
-   if(!titleValue||!categoryValue){alert('Please enter both a photo title and a caption/category.');return;}
-   if(titleValue.length>120||categoryValue.length>120){alert('Keep the title and caption/category to 120 characters or fewer.');return;}
-   edit.disabled=true;edit.textContent='SAVING…';
-   try{
-    const {data:savedPhoto,error}=await client.from('turner_project_photos').update({title:titleValue,category:categoryValue}).eq('id',row.id).select('id').maybeSingle();
-    if(error)throw error;
-    if(!savedPhoto)throw new Error('No gallery photo was updated. Please refresh and try again.');
-    row.title=titleValue;row.category=categoryValue;
-    renderGallery();
-    document.getElementById('galleryStatus').textContent='Photo title and caption saved.';
-   }catch(error){
-    edit.disabled=false;edit.textContent='EDIT TITLE / CAPTION';
-    alert('The photo details were not saved: '+(error?.message||'Please try again.'));
-   }
+   const shade=document.createElement('div');
+   shade.style.cssText='position:fixed;inset:0;z-index:100030;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px';
+   const form=document.createElement('section');
+   form.style.cssText='width:min(460px,100%);max-height:90dvh;overflow:auto;background:#fff;color:#172116;border-radius:14px;padding:20px;box-shadow:0 16px 50px #0005';
+   const heading=document.createElement('h2');heading.textContent='Edit gallery photo';heading.style.margin='0 0 14px';
+   const titleLabel=document.createElement('label');titleLabel.textContent='PHOTO TITLE';titleLabel.style.cssText='display:block;font-size:12px;font-weight:900;margin:12px 0 6px';
+   const titleField=document.createElement('input');titleField.type='text';titleField.maxLength=120;titleField.value=row.title||'';titleField.style.cssText='width:100%;max-width:none;padding:12px;border:1px solid #cbd5c5;border-radius:7px;font:inherit';
+   titleLabel.append(titleField);
+   const categoryLabel=document.createElement('label');categoryLabel.textContent='PHOTO CATEGORY';categoryLabel.style.cssText='display:block;font-size:12px;font-weight:900;margin:14px 0 6px';
+   const categoryField=document.createElement('select');categoryField.style.cssText='width:100%;max-width:none;padding:12px;border:1px solid #cbd5c5;border-radius:7px;background:#fff;font:inherit';
+   ['Decks & Porches','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;categoryField.append(option);});
+   categoryField.value=row.category;
+   const note=document.createElement('p');note.textContent='Choose a category from the list so the website can save it correctly.';note.style.cssText='font-size:12px;color:#65705f;margin:8px 0 14px';
+   const status=document.createElement('p');status.style.cssText='min-height:20px;font-size:13px;color:#8a2118;margin:8px 0';
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:9px;margin-top:12px';
+   const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='CANCEL';cancel.style.cssText='flex:1;margin:0;min-height:46px';
+   const save=document.createElement('button');save.type='button';save.textContent='SAVE CHANGES';save.style.cssText='flex:1;margin:0;min-height:46px';
+   const close=()=>shade.remove();
+   cancel.addEventListener('click',close);
+   save.addEventListener('click',async()=>{
+    const titleValue=titleField.value.trim(),categoryValue=categoryField.value;
+    if(!titleValue){status.textContent='Enter a photo title.';titleField.focus();return;}
+    if(titleValue.length>120){status.textContent='Keep the title to 120 characters or fewer.';return;}
+    if(!['Decks & Porches','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects'].includes(categoryValue)){status.textContent='Choose one of the listed categories.';return;}
+    save.disabled=true;cancel.disabled=true;status.style.color='#40532f';status.textContent='Saving…';
+    try{
+     const {data:savedPhoto,error}=await client.from('turner_project_photos').update({title:titleValue,category:categoryValue}).eq('id',row.id).select('id').maybeSingle();
+     if(error)throw error;
+     if(!savedPhoto)throw new Error('No gallery photo was updated. Please refresh and try again.');
+     row.title=titleValue;row.category=categoryValue;close();renderGallery();
+     document.getElementById('galleryStatus').textContent='Photo title and category saved.';
+    }catch(error){save.disabled=false;cancel.disabled=false;status.style.color='#8a2118';status.textContent='Could not save: '+(error?.message||'Please try again.');}
+   });
+   actions.append(cancel,save);form.append(heading,titleLabel,categoryLabel,note,status,actions);shade.append(form);
+   shade.addEventListener('click',event=>{if(event.target===shade)close();});
+   document.body.append(shade);titleField.focus();
   });
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
