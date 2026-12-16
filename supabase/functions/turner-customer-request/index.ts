@@ -31,7 +31,7 @@ function assessRequest(name: string, phone: string, email: string, details: stri
 }
 
 
-const VAPID_PUBLIC_KEY = "BH-zmW2btAQUVRSiZOv3yMj7JgvdNMAbwuH9E9or4tRSDqKDb_5aQc8k4PtpS4JHq-Ub9bfy34T09z15UMl_8kU";
+const VAPID_PUBLIC_KEY = "BJsVb4SeiRcSPsLbvfewZSXtr7QfADrnjj1bhO-tnluL2HiPg8MCuFXYvrw13xTolNfZbET6hXRvrueEOMWEFpU";
 function b64urlToBytes(value: string): Uint8Array {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
   const raw = atob(value.replace(/-/g, "+").replace(/_/g, "/") + padding);
@@ -54,8 +54,11 @@ function vapidJwks(publicKey: string, privateKey: string) {
   };
 }
 async function sendOwnerPush(admin: ReturnType<typeof createClient>, payload: {title:string;body:string;url:string;tag?:string}) {
-  const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-  if (!privateKey) { console.error("VAPID_PRIVATE_KEY is not configured; push alert skipped."); return; }
+  const { data: privateKey, error: secretError } = await admin.rpc("get_tcs_vapid_private_key");
+  if (secretError || !privateKey) {
+    console.error("The server-only VAPID signing key is unavailable in Supabase Vault:", secretError?.message || "secret missing");
+    return;
+  }
   const { data: rows, error } = await admin.from("tcs_push_subscriptions").select("id,endpoint,keys");
   if (error || !rows?.length) { if (error) console.error("Could not load owner push subscriptions:", error.message); return; }
   try {

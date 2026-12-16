@@ -83,6 +83,20 @@ jobs:
           assert "DOWNLOAD WORD DOCUMENT" in viewer
           assert 'sandbox=""' in viewer
           assert "allow-scripts" not in viewer
+          push_function = Path("supabase/functions/turner-push-test/index.ts").read_text(encoding="utf-8")
+          customer_request_function = Path("supabase/functions/turner-customer-request/index.ts").read_text(encoding="utf-8")
+          push_migration = Path("supabase/migrations/20261215_tcs_vapid_secret_rpc.sql").read_text(encoding="utf-8")
+          expected_vapid_public_key = "BJsVb4SeiRcSPsLbvfewZSXtr7QfADrnjj1bhO-tnluL2HiPg8MCuFXYvrw13xTolNfZbET6hXRvrueEOMWEFpU"
+          assert expected_vapid_public_key in owner
+          assert expected_vapid_public_key in push_function
+          assert expected_vapid_public_key in customer_request_function
+          assert "get_tcs_vapid_private_key" in push_function+customer_request_function+push_migration
+          assert "VAPID_PRIVATE_KEY" not in owner+index_html+push_function+customer_request_function
+          assert "Notification.requestPermission()" in owner
+          assert "Notification.permission==='denied'" in owner
+          assert "registrationRenewed" in owner
+          assert "tcsPushSubscriptionMatchesKey" in owner
+          assert "A test alert has been sent" not in owner
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "emailjs.com" not in owner_docs+customer_docs+owner_html+index_html

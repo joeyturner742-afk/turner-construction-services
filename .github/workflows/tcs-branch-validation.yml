@@ -27,7 +27,8 @@ jobs:
           pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
-          assert "PHONE SUBSCRIBED — DELIVERY NOT VERIFIED" in owner
+          assert "SEND TEST PHONE ALERT" in owner
+          assert "FINISH PUSH ALERT SETUP" not in owner
           assert "VAPID_PRIVATE_KEY" not in owner + home
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
           assert "I CHECKED THIS MYSELF — ALLOW PHOTOS" not in owner

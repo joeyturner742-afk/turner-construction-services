@@ -337,22 +337,30 @@ function startOwnerRequestAlerts(){
    loadRequests();loadAnalytics();
   }).subscribe();
 }
-const TCS_VAPID_PUBLIC_KEY='BH-zmW2btAQUVRSiZOv3yMj7JgvdNMAbwuH9E9or4tRSDqKDb_5aQc8k4PtpS4JHq-Ub9bfy34T09z15UMl_8kU';
+const TCS_VAPID_PUBLIC_KEY='BJsVb4SeiRcSPsLbvfewZSXtr7QfADrnjj1bhO-tnluL2HiPg8MCuFXYvrw13xTolNfZbET6hXRvrueEOMWEFpU';
 function tcsBase64UrlToBytes(value){
  const padding='='.repeat((4-(value.length%4))%4);
  const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
  return Uint8Array.from(raw,c=>c.charCodeAt(0));
 }
+function tcsPushSubscriptionMatchesKey(subscription){
+ const currentKey=subscription?.options?.applicationServerKey;
+ if(!currentKey)return false;
+ const actual=new Uint8Array(currentKey);
+ const expected=tcsBase64UrlToBytes(TCS_VAPID_PUBLIC_KEY);
+ return actual.length===expected.length&&expected.every((value,index)=>value===actual[index]);
+}
 async function refreshPushButtonState(){
  const button=document.getElementById('enableAlerts');
  if(!button)return;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){button.textContent='PUSH ALERTS NOT AVAILABLE';button.disabled=true;return;}
+ if(Notification.permission==='denied'){button.textContent='ENABLE ALERTS IN CHROME SETTINGS';return;}
  if(Notification.permission!=='granted'){button.textContent='ENABLE PHONE PUSH ALERTS';return;}
  try{
   const registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
   const subscription=await registration.pushManager.getSubscription();
-  button.textContent=subscription?'PHONE SUBSCRIBED — DELIVERY NOT VERIFIED':'FINISH PUSH ALERT SETUP';
- }catch(e){button.textContent='FINISH PUSH ALERT SETUP';}
+  button.textContent=!subscription?'ENABLE PHONE PUSH ALERTS':tcsPushSubscriptionMatchesKey(subscription)?'SEND TEST PHONE ALERT':'RENEW PHONE ALERT REGISTRATION';
+ }catch(e){button.textContent='ENABLE PHONE PUSH ALERTS';}
 }
 async function enablePhonePush(){
  const button=document.getElementById('enableAlerts');
@@ -363,39 +371,52 @@ async function enablePhonePush(){
  button.disabled=true;button.textContent='SETTING UP PHONE ALERTS…';
  try{
   let permission=Notification.permission;
+  if(permission==='denied')throw new Error('Phone notifications are blocked in Chrome settings. This page will not keep asking.');
   if(permission!=='granted')permission=await Notification.requestPermission();
-  if(permission!=='granted')throw new Error('Phone notification permission was not granted. Enable notifications for Chrome in your phone settings and try again.');
+  if(permission!=='granted')throw new Error('Phone notification permission was not granted.');
   const registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
   await navigator.serviceWorker.ready;
   let subscription=await registration.pushManager.getSubscription();
+  let registrationRenewed=false;
+  if(subscription&&!tcsPushSubscriptionMatchesKey(subscription)){
+   await subscription.unsubscribe();
+   subscription=null;
+   registrationRenewed=true;
+  }
   if(!subscription){
    subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tcsBase64UrlToBytes(TCS_VAPID_PUBLIC_KEY)});
+   registrationRenewed=true;
   }
   const json=subscription.toJSON();
-  const {error}=await client.from('tcs_push_subscriptions').upsert({
+  const {error:saveError}=await client.from('tcs_push_subscriptions').upsert({
    user_id:currentUser.id,endpoint:json.endpoint,keys:json.keys
   },{onConflict:'endpoint'});
-  if(error)throw error;
+  if(saveError)throw saveError;
+  const {error:cleanupError}=await client.from('tcs_push_subscriptions').delete().eq('user_id',currentUser.id).neq('endpoint',json.endpoint);
+  if(cleanupError)throw cleanupError;
+  if(registrationRenewed){
+   button.textContent='SEND TEST PHONE ALERT';
+   showOwnerToast('Phone alert registration is saved. Tap SEND TEST PHONE ALERT once to verify delivery.');
+   return;
+  }
   const {data:sessionData}=await client.auth.getSession();
   const token=sessionData.session?.access_token;
-  if(!token)throw new Error('Your secure owner session expired. Sign in again and retry.');
+  if(!token)throw new Error('Your secure owner session expired. Sign in again.');
   const response=await fetch(SUPABASE_URL+'/functions/v1/turner-push-test',{
    method:'POST',headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},
    body:JSON.stringify({})
   });
   const result=await response.json().catch(()=>({}));
-  if(response.status===410&&result.stale){
-   try{const oldSubscription=await registration.pushManager.getSubscription();if(oldSubscription)await oldSubscription.unsubscribe();}catch(cleanupError){console.warn('Could not clear the expired browser subscription:',cleanupError);}
-   button.textContent='FINISH PUSH ALERT SETUP';
-   throw new Error('The expired registration has been cleared. Tap FINISH PUSH ALERT SETUP once more to create a fresh phone registration.');
-  }
   if(!response.ok)throw new Error(result.error||'The push test could not be sent yet.');
-  button.textContent='PHONE PUSH ALERTS ON';
-  showOwnerToast('Phone push is enabled. A test alert has been sent. You can close this website and still receive new estimate alerts.');
+  button.textContent='SEND TEST PHONE ALERT';
+  showOwnerToast('The push provider accepted the test alert. Check your phone notification shade for the Turner alert.');
  }catch(error){
-  button.textContent='FINISH PUSH ALERT SETUP';
+  button.textContent='ENABLE PHONE PUSH ALERTS';
   showOwnerToast(error.message||'Phone push setup failed. Please try again.');
- }finally{button.disabled=false;await refreshPushButtonState();}
+ }finally{
+  button.disabled=false;
+  await refreshPushButtonState();
+ }
 }
 document.getElementById('enableAlerts').addEventListener('click',enablePhonePush);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});}
