@@ -54,6 +54,8 @@ jobs:
           assert "item.security_status!=='flagged'&&!item.is_read" not in owner_html
           assert "⚠ REVIEW" in owner_html
           assert 'TELL US ABOUT THE PROJECT (OPTIONAL)' in Path("index.html").read_text(encoding="utf-8")
+          assert 'id="photoPreviewGrid"' in Path("index.html").read_text(encoding="utf-8")
+          assert "renderCustomerPhotoPreviews" in Path("index.html").read_text(encoding="utf-8")
           index_html = Path("index.html").read_text(encoding="utf-8")
           assert '<a href="./owner.html" rel="nofollow">Owner Sign In</a>' in index_html
           assert "owner-manifest.webmanifest" not in owner_html
