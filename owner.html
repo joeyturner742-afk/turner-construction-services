@@ -526,9 +526,34 @@ function renderGallery(){
   const down=document.createElement('button');down.type='button';down.className='secondary';down.textContent='↓ MOVE DOWN';down.disabled=index===galleryRows.length-1;down.dataset.move='1';down.dataset.index=String(index);
   order.append(up,down);
   card.setAttribute('aria-label','Project photo '+(index+1)+'. Press and hold anywhere on the photo card, then drag to rearrange.');card.addEventListener('pointerdown',event=>beginGalleryDrag(event,row.id,card));
+  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='EDIT TITLE / CAPTION';
+  edit.addEventListener('pointerdown',event=>event.stopPropagation());
+  edit.addEventListener('click',async event=>{
+   event.preventDefault();event.stopPropagation();
+   if(!currentUser){showOwnerToast('Please unlock Owner Access before editing gallery photos.');return;}
+   const titleInput=prompt('Edit photo title:',row.title||'');
+   if(titleInput===null)return;
+   const categoryInput=prompt('Edit photo caption/category:',row.category||'');
+   if(categoryInput===null)return;
+   const titleValue=titleInput.trim(),categoryValue=categoryInput.trim();
+   if(!titleValue||!categoryValue){alert('Please enter both a photo title and a caption/category.');return;}
+   if(titleValue.length>120||categoryValue.length>120){alert('Keep the title and caption/category to 120 characters or fewer.');return;}
+   edit.disabled=true;edit.textContent='SAVING…';
+   try{
+    const {data:savedPhoto,error}=await client.from('turner_project_photos').update({title:titleValue,category:categoryValue}).eq('id',row.id).select('id').maybeSingle();
+    if(error)throw error;
+    if(!savedPhoto)throw new Error('No gallery photo was updated. Please refresh and try again.');
+    row.title=titleValue;row.category=categoryValue;
+    renderGallery();
+    document.getElementById('galleryStatus').textContent='Photo title and caption saved.';
+   }catch(error){
+    edit.disabled=false;edit.textContent='EDIT TITLE / CAPTION';
+    alert('The photo details were not saved: '+(error?.message||'Please try again.'));
+   }
+  });
   const del=document.createElement('button');del.className='danger';del.textContent='REMOVE PHOTO';
   del.addEventListener('click',async()=>{if(!confirm('Remove this photo from the public website?'))return;del.disabled=true;const {error:storageError}=await client.storage.from(GALLERY_BUCKET).remove([row.storage_path]);if(storageError){del.disabled=false;alert('Could not remove photo: '+storageError.message);return;}const {error:rowError}=await client.from('turner_project_photos').delete().eq('id',row.id);if(rowError){alert('The image file was removed, but its gallery record could not be removed: '+rowError.message);}await loadGallery();});
-  meta.append(title,category,order,del);card.append(img,meta);target.append(card);
+  meta.append(title,category,order,edit,del);card.append(img,meta);target.append(card);
  });
 }
 
