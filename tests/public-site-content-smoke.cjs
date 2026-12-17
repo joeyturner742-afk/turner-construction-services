@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
       footerTagline: 'Updated footer tagline',
       servicesIntro: 'Updated services introduction.',
       services: [{ title: 'Test Deck Service', description: 'Test description from the public content record.' }],
-      quoteFormEnabled: false,
+      quoteFormEnabled: true,
       accentColor: '#123456',
       accentDark: '#234567',
       socialLinks: { facebook: 'https://facebook.com/example', nextdoor: '', instagram: '', google: '' }
@@ -42,7 +42,12 @@ const { chromium } = require('playwright');
       }, body: JSON.stringify({ content: fixture }) });
     });
     await page.route('**/rest/v1/turner_project_photos*', route => route.fulfill({
-      status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '[]'
+      status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+      body: JSON.stringify([
+        { id: 'before-1', title: 'Before: Sample Porch', category: 'Decks & Porches', storage_path: 'projects/before.jpg', created_at: '2026-12-17T00:00:00Z' },
+        { id: 'after-1', title: 'After: Sample Porch', category: 'Decks & Porches', storage_path: 'projects/after.jpg', created_at: '2026-12-17T00:01:00Z' },
+        { id: 'gallery-1', title: 'Deck Project', category: 'Decks & Porches', storage_path: 'projects/deck.jpg', created_at: '2026-12-17T00:02:00Z' }
+      ])
     }));
     const response = await page.goto(process.env.PUBLIC_URL, { waitUntil: 'domcontentloaded' });
     if (!response || !response.ok()) throw new Error('Public homepage did not return HTTP 200');
@@ -63,6 +68,9 @@ const { chromium } = require('playwright');
       phoneHref: document.querySelector('a[href^="tel:"]')?.getAttribute('href') || '',
       emailHref: document.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '',
       quoteHidden: document.getElementById('estimate-modal')?.hidden,
+      serviceCount: document.querySelectorAll('.services .service').length,
+      quoteButton: document.querySelector('.hero-actions .btn')?.textContent || '',
+      beforeAfterHidden: document.getElementById('before-after')?.hidden,
       accent: getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),
       social: [...document.querySelectorAll('footer .footer-links a')].some(a => a.textContent === 'Facebook' && a.href.startsWith('https://facebook.com/example'))
     }));
@@ -74,8 +82,17 @@ const { chromium } = require('playwright');
     if (state.phoneHref !== 'tel:3349990000' || state.emailHref !== 'mailto:site-test@example.com') throw new Error('Business contact links did not update');
     if (!state.quoteHidden) throw new Error('Disabled estimate form remains visible');
     if (state.accent !== '#123456' || !state.social) throw new Error('Brand color or safe social link did not update');
+    if (state.serviceCount !== 9) throw new Error('Homepage should show nine separate service sections');
+    if (!state.quoteButton.includes('REQUEST A QUOTE')) throw new Error('Prominent hero quote button is missing');
+    if (state.beforeAfterHidden) throw new Error('A valid before-and-after pair did not render');
+    if (await page.locator('#beforeAfterGallery .before-after-card').count() !== 1) throw new Error('Before-and-after pair count is incorrect');
+    if (await page.locator('#projectGallery .project-card').count() !== 3) throw new Error('Real project gallery records did not render');
+    await page.locator('.hero-actions .btn').click();
+    await page.waitForFunction(() => document.getElementById('estimate-modal')?.classList.contains('open'));
+    if (!(await page.locator('#estimateForm').isVisible())) throw new Error('Quote form did not open from the hero CTA');
+    await page.locator('[data-close-estimate]').first().click();
     if (errors.length) throw new Error('Public homepage JavaScript errors: ' + errors.join('; '));
-    console.log('Public homepage content rendering, contact links, service updates, form visibility, branding, social links, and HTML-injection resistance passed.');
+    console.log('Public homepage content, contact links, nine service cards, real gallery rendering, before-and-after pairing, quote CTA/form, branding, social links, and HTML-injection resistance passed.');
     await page.close();
   } finally {
     await browser.close();
