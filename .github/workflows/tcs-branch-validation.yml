@@ -48,7 +48,7 @@ jobs:
           assert "project_location" in owner_docs
           assert "estimateCustomerPhone" in owner_docs
           assert "estimateJobLocation" in owner_docs
-          assert "TCSOpenCustomerContact" in Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
+          assert "TCSOpenContactEditor" in Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           assert "TEXT ESTIMATE" in owner_docs and "TEXT ESTIMATE" in customer_docs
           assert "actions.append(save,preview,textEstimate,share)" in customer_docs
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
