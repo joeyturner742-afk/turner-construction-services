@@ -787,7 +787,7 @@ const ownerViewHistory=[];
 function showOwnerView(id,skipHistory=false){
  const viewIds=['ownerLanding','dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'];
  const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
- if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current);
+ if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current==='ownerLanding'?'dashboardHome':current);
  viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
  const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='dashboardHome');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
@@ -845,7 +845,7 @@ let currentMailFolder='inbox';function setMailFolder(folder){currentMailFolder=f
 document.querySelectorAll('[data-mail-folder]').forEach(b=>b.addEventListener('click',()=>setMailFolder(b.dataset.mailFolder)));
 let ownerAuthRequestPending=false;
 document.getElementById('passwordSignIn').addEventListener('click',async()=>{if(ownerAuthRequestPending)return;const button=document.getElementById('passwordSignIn'),password=document.getElementById('ownerPassword').value;if(!password){loginStatus.textContent='Enter your owner password.';return;}ownerAuthRequestPending=true;button.disabled=true;document.getElementById('sendLink').disabled=true;loginStatus.textContent='Checking owner credentials…';try{const {error}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password});loginStatus.textContent=error?'Password sign-in failed: '+error.message:'Owner credentials accepted. Loading your private dashboard…';}catch(error){loginStatus.textContent='Password sign-in failed. Please try again.';}finally{ownerAuthRequestPending=false;button.disabled=false;document.getElementById('sendLink').disabled=false;}});
-document.getElementById('sendLink').addEventListener('click',async()=>{if(ownerAuthRequestPending)return;const button=document.getElementById('sendLink');ownerAuthRequestPending=true;button.disabled=true;document.getElementById('passwordSignIn').disabled=true;loginStatus.textContent='Sending one secure sign-in email…';try{const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:false,emailRedirectTo:'https://joeyturner742-afk.github.io/turner-construction-services/owner.html'}});loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Only open it on your own device. Do not forward or share the link.';}catch(error){loginStatus.textContent='Could not send sign-in email. Please try again later.';}finally{ownerAuthRequestPending=false;button.disabled=false;document.getElementById('passwordSignIn').disabled=false;}});
+document.getElementById('sendLink').addEventListener('click',async()=>{if(ownerAuthRequestPending)return;const button=document.getElementById('sendLink');ownerAuthRequestPending=true;button.disabled=true;document.getElementById('passwordSignIn').disabled=true;loginStatus.textContent='Sending one secure sign-in email…';try{const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});loginStatus.textContent=error?'Could not send sign-in email: '+error.message:'Check '+OWNER_EMAIL+' for your secure sign-in link. Only open it on your own device. Do not forward or share the link.';}catch(error){loginStatus.textContent='Could not send sign-in email. Please try again later.';}finally{ownerAuthRequestPending=false;button.disabled=false;document.getElementById('passwordSignIn').disabled=false;}});
 document.getElementById('uploadPhotos').addEventListener('click',uploadSelected);
 document.getElementById('newJobPhotosTop').addEventListener('click',startNewJobPhotoFlow);
 document.getElementById('newJobPhotoFiles').addEventListener('change',handleNewJobPhotoSelection);
@@ -913,7 +913,7 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 
 <script src="./customer-documents.js"></script>
 <script src="./owner-documents.js?v=20261215-1"></script>
-<script src="./owner-navigation.js?v=20261213-11"></script>
+<script src="./owner-navigation.js?v=20261217-1"></script>
 
 </body>
 </html>
