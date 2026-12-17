@@ -11,6 +11,19 @@
     servicesIntro:"Whether you are improving your outdoor living space or tackling a repair inside the house, let's talk about what you need.",
     areaHeading:'Local projects. Personal service.',areaKicker:'Proud to serve the River Region',
     areaCalloutHeading:'Have a project in mind?',areaCalloutCopy:"Let's talk about what you need and where the work is located.",
+    serviceCities:'Prattville, Montgomery, Wetumpka, Autauga County, Elmore County, Surrounding areas',
+    galleryKicker:'Completed projects',galleryHeading:'Real Work. Personally Completed.',galleryIntro:'Every photo in this gallery shows a real project personally completed by the owner of Turner Construction Services, from start to finish—not stock or borrowed project photos.',
+    aboutKicker:'The Turner approach',aboutHeading:'Your home deserves attention to the details.',
+    aboutParagraph1:'Choosing someone to work on your home is a big decision. The goal at Turner Construction Services is simple: understand the job, communicate clearly, and take pride in the finished work.',
+    aboutParagraph2:'From the first conversation through the final details, your project should be treated with care and respect.',
+    featureHeading:'Good work starts with a clear plan.',featureCopy:'Every project is different. We take time to understand the work you have in mind before discussing the next steps.',
+    featurePointsText:'Talk through your project and priorities\\nReview measurements, photos and details\\nDiscuss the scope and estimate\\nKeep communication clear as work moves forward',
+    processKicker:'Simple process',processHeading:'Getting started is easy.',processIntro:'Tell us what you have in mind. We will take it from there and discuss the best next step.',
+    stepsText:'Tell us about the job | Call or send a request with a description, project location and any measurements or photos you have.\\nReview the details | We can discuss the work, clarify the scope and determine what information is needed to prepare an estimate.\\nDiscuss your estimate | Review the proposed work and pricing so expectations are clear before moving ahead.',
+    faqKicker:'A few helpful answers',faqHeading:'Frequently asked questions.',
+    faqsText:'What areas do you serve? | Prattville, Montgomery, Wetumpka and nearby communities in Autauga and Elmore counties. Contact us to confirm your location.\\nWhat kind of projects do you take on? | Decks and porches, screen rooms, patio covers, fencing, roofing and siding work, carpentry, repairs and remodeling.\\nWhat should I include in an estimate request? | Share your name, best phone number, project location and a description of the work. Measurements and photos are helpful too.\\nCan I call instead of using the form? | Absolutely. Call 334-322-6149 and tell us a little about your project.',
+    estimateTitle:'Request an Estimate',estimateIntro:'Tell us about your project and attach photos. Your request goes directly to Turner Construction Services.',
+    estimateFormIntro:'Fill in what you can. Required fields are marked with an asterisk.',footerTagline:'Quality Work. Honest Service.',
     quoteFormEnabled:true,accentColor:'#a8e600',accentDark:'#6f9e00',
     services:[
       {title:'Decks & Porches',description:'New decks, porch projects, repairs, upgrades and structural improvements.'},
@@ -35,6 +48,21 @@
       field('areaKicker','Service area small heading','text')+field('areaHeading','Service area heading','text')+
       field('serviceAreaDescription','Service area description','textarea')+field('areaCalloutHeading','Service area callout heading','text')+
       field('areaCalloutCopy','Service area callout text','textarea')+
+      field('serviceCities','Service-area locations (comma-separated)','textarea')+
+      '</div><h3>About the business</h3><div class="site-editor-grid">'+
+      field('aboutKicker','About section label','text')+field('aboutHeading','About heading','text')+
+      field('aboutParagraph1','About paragraph one','textarea')+field('aboutParagraph2','About paragraph two','textarea')+
+      field('featureHeading','Feature panel heading','text')+field('featureCopy','Feature panel introduction','textarea')+
+      field('featurePointsText','Feature panel bullet points (one per line)','textarea')+
+      '</div><h3>Project gallery introduction</h3><div class="site-editor-grid">'+
+      field('galleryKicker','Gallery label','text')+field('galleryHeading','Gallery heading','text')+field('galleryIntro','Gallery introduction','textarea')+
+      '</div><h3>How it works</h3><div class="site-editor-grid">'+
+      field('processKicker','Process label','text')+field('processHeading','Process heading','text')+field('processIntro','Process introduction','textarea')+
+      field('stepsText','Three steps (one per line: title | description)','textarea')+
+      '</div><h3>Frequently asked questions</h3><div class="site-editor-grid">'+
+      field('faqKicker','FAQ label','text')+field('faqHeading','FAQ heading','text')+field('faqsText','Questions and answers (one per line: question | answer)','textarea')+
+      '</div><h3>Estimate form and footer</h3><div class="site-editor-grid">'+
+      field('estimateTitle','Estimate form title','text')+field('estimateIntro','Estimate form introduction','textarea')+field('estimateFormIntro','Estimate form helper text','textarea')+field('footerTagline','Footer tagline','text')+
       '</div><h3>Services</h3><div id="siteServicesEditor" class="site-services-editor"></div>'+
       '<h3>Brand appearance</h3><div class="site-editor-grid">'+field('accentColor','Main brand accent (hex)','text')+field('accentDark','Dark accent (hex)','text')+'</div>'+
       '<h3>Social links</h3><div class="site-editor-grid">'+field('facebook','Facebook URL','url','social')+field('nextdoor','Nextdoor URL','url','social')+field('instagram','Instagram URL','url','social')+field('google','Google Business URL','url','social')+'</div>'+
