@@ -16,7 +16,7 @@
       .owner-main{width:min(1120px,100%);margin:0 auto;padding:16px 16px 40px}
       .owner-main>.owner-legacy-header{display:none!important}
       .owner-chrome{position:fixed;z-index:10005;top:0;left:0;right:0;min-height:64px;display:flex;align-items:center;gap:12px;padding:9px 14px;background:#101510;color:#fff;border-bottom:3px solid #b5e82a;box-shadow:0 3px 15px #0002}
-      .owner-chrome-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+      .owner-chrome #ownerBackButton{min-height:42px;margin:0;padding:9px 12px;border-radius:7px;font-size:12px;font-weight:900}\n      .owner-chrome-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
       .owner-chrome-brand img{width:38px;height:38px;object-fit:contain;border:1px solid #b5e82a;border-radius:6px;background:#050705}
       .owner-chrome-brand strong{display:block;color:#b5e82a;font-size:12px;letter-spacing:.05em;line-height:1.25}
       .owner-chrome-brand small{display:block;color:#d6dfd0;font-size:10px;margin-top:3px}
@@ -70,7 +70,7 @@
     const brand=document.createElement('div');brand.className='owner-chrome-brand';
     brand.innerHTML='<img src="./turner-construction-services-logo.svg" alt=""><div><strong>TURNER CONSTRUCTION SERVICES</strong><small>PRIVATE OWNER CONTROL CENTER</small></div>';
     if(toggle){toggle.hidden=false;toggle.textContent='☰ MENU';toggle.setAttribute('aria-controls','ownerGmailDrawer');toggle.setAttribute('aria-expanded','false');}
-    chrome.append(toggle||document.createElement('span'),brand);
+    chrome.append(toggle||document.createElement('span'),brand);\n    const backButton=document.getElementById('ownerBackButton');if(backButton)chrome.insertBefore(backButton,brand);
 
     const sidebar=document.createElement('aside');sidebar.className='owner-sidebar';sidebar.id='ownerGmailDrawer';sidebar.setAttribute('aria-label','Private owner menu');sidebar.setAttribute('aria-hidden','true');
     sidebar.innerHTML=
