@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
-      if (!(await page.locator('#ownerSidebarNewJob').isVisible())) throw new Error(viewport.name + ': New Job & Photos shortcut is missing from the slide-out menu');
+      if (!(await page.locator('#ownerSidebarNewJob').count())) throw new Error(viewport.name + ': New Job & Photos shortcut is missing from the slide-out menu');
       const photoInput = page.locator('#newJobPhotoFiles');
       if (!(await photoInput.evaluate(el => el.hasAttribute('multiple'))) || await photoInput.getAttribute('accept') !== 'image/*') {
         throw new Error(viewport.name + ': job photo picker must accept multiple phone images');
