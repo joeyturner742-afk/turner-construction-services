@@ -42,8 +42,8 @@ const { chromium } = require('playwright');
       }
       await page.evaluate(() => { currentUser = { id: '45063d8c-806b-48c1-af9e-239917056488', email: 'joeyturner742@gmail.com' }; });
       const categoryLabels = (await page.locator('.owner-nav-category').allTextContents()).map(x => x.replace(/\\s+/g, ' ').trim());
-      if (categoryLabels.length !== 5 || !['Overview','Customers','Orders / Bookings','Messages','Settings'].every(label => categoryLabels.some(value => value.includes(label)))) {
-        throw new Error(viewport.name + ': requested five-section owner menu is incomplete');
+      if (categoryLabels.length !== 6 || !['Overview','Customers & Requests','Estimates & Documents','Messages','Website Management','Settings & Security'].every(label => categoryLabels.some(value => value.includes(label)))) {
+        throw new Error(viewport.name + ': six-section owner control center is incomplete');
       }
       const menuLabels = (await page.locator('.owner-nav-link').allTextContents()).map(x => x.trim());
       for (const label of ['Dashboard Summary','Website Activity & Traffic','Customer Contacts','Estimate Requests','Project Photos','All Documents','Estimates','Receipts','Contracts','Invoices','Change Orders','Inbox','Sent','Drafts','Archived','All Settings','Appearance','Phone Notifications','Refresh & Account']) {
