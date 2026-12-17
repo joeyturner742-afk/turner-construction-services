@@ -26,12 +26,15 @@
     estimateFormIntro:'Fill in what you can. Required fields are marked with an asterisk.',footerTagline:'Quality Work. Honest Service.',
     quoteFormEnabled:true,accentColor:'#a8e600',accentDark:'#6f9e00',
     services:[
-      {title:'Decks & Porches',description:'New decks, porch projects, repairs, upgrades and structural improvements.'},
-      {title:'Screen Rooms',description:'Make your outdoor space more comfortable with a screened-in room.'},
-      {title:'Patio Covers',description:'Add shade and shelter with a patio cover designed around your space.'},
-      {title:'Fences',description:'Fence installation, replacement, repairs and practical improvements.'},
-      {title:'Roofing & Siding',description:'Exterior repairs and updates to help protect and improve your home.'},
-      {title:'Carpentry, Repairs & Remodeling',description:'General carpentry, home repairs, room updates and remodeling projects.'}
+      {title:'Deck Construction',description:'New decks, replacement boards, framing, stairs and deck upgrades.'},
+      {title:'Porches',description:'Porch construction, porch repairs, handrails and covered porch improvements.'},
+      {title:'Screen Rooms',description:'Screened-in outdoor spaces designed around your home and existing patio.'},
+      {title:'Patio Covers',description:'Patio cover construction, shade structures and covered outdoor areas.'},
+      {title:'Fences',description:'Fence installation, replacement, gate work and fence repairs.'},
+      {title:'Roofing',description:'Residential roofing repairs and exterior improvement projects.'},
+      {title:'Siding',description:'Siding repairs, replacement and exterior trim improvements.'},
+      {title:'Carpentry & Home Repairs',description:'Practical carpentry, repair work, trim, doors and household fixes.'},
+      {title:'Remodeling',description:'Room updates and residential remodeling projects, planned around the scope.'}
     ],socialLinks:{facebook:'',nextdoor:'',instagram:'',google:''}
   };
   function init(){
@@ -102,7 +105,7 @@
         const c={};
         settings.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;if(el.dataset.group==='social'){c.socialLinks??={};c.socialLinks[k]=el.value.trim();}else c[k]=el.value.trim();});
         c.quoteFormEnabled=document.getElementById('siteQuoteEnabled').checked;
-        c.services=Array.from({length:6},(_,i)=>({title:document.querySelector('[data-service-title="'+i+'"]').value.trim(),description:document.querySelector('[data-service-description="'+i+'"]').value.trim()}));
+        c.services=Array.from({length:9},(_,i)=>({title:document.querySelector('[data-service-title="'+i+'"]').value.trim(),description:document.querySelector('[data-service-description="'+i+'"]').value.trim()}));
         if(!/^#[0-9a-f]{6}$/i.test(c.accentColor)||!/^#[0-9a-f]{6}$/i.test(c.accentDark))throw new Error('Brand colors must use the six-digit hex format, such as #a8e600.');
         if(!/^\+?[0-9() .-]{7,24}$/.test(c.phone))throw new Error('Enter a valid business phone number.');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))throw new Error('Enter a valid public email address.');
