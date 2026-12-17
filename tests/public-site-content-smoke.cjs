@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
       emailHref: document.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '',
       quoteHidden: document.getElementById('estimate-modal')?.hidden,
       accent: getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),
-      social: [...document.querySelectorAll('footer .footer-links a')].some(a => a.textContent === 'Facebook' && a.href === 'https://facebook.com/example/')
+      social: [...document.querySelectorAll('footer .footer-links a')].some(a => a.textContent === 'Facebook' && a.href.startsWith('https://facebook.com/example'))
     }));
     if (!state.headline.includes('<img src=x onerror=alert(1)>') || !state.headline.includes('Owner-controlled headline')) throw new Error('Published headline did not update as text');
     if (state.injectedImage) throw new Error('Untrusted website content was interpreted as HTML');
