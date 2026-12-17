@@ -21,6 +21,7 @@ POLL_SECONDS = int(os.getenv("POLL_SECONDS", "20"))
 MAX_BYTES = int(os.getenv("MAX_FILE_BYTES", str(8 * 1024 * 1024)))
 BATCH_SIZE = int(os.getenv("BATCH_SIZE", "10"))
 PORT = int(os.getenv("PORT", "8080"))
+SCAN_ONCE = os.getenv("SCAN_ONCE", "false").lower() == "true"
 
 HEADERS = {
     "apikey": SERVICE_ROLE_KEY,
@@ -33,20 +34,37 @@ session.headers.update(HEADERS)
 
 def clamav_ready():
     Path("/var/lib/clamav").mkdir(parents=True, exist_ok=True)
-    db = Path("/var/lib/clamav/daily.cvd")
-    if not db.exists():
-        subprocess.run(["freshclam", "--stdout"], check=False, timeout=240)
-    # Refresh definitions in background; the service never releases files on scan errors.
-    threading.Thread(target=refresh_signatures, daemon=True).start()
+    result = subprocess.run(
+        ["freshclam", "--stdout"], capture_output=True, text=True, timeout=300
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"ClamAV signature update failed ({result.returncode}): {result.stderr[-1000:]}"
+        )
+    databases = list(Path("/var/lib/clamav").glob("*.cvd")) + list(
+        Path("/var/lib/clamav").glob("*.cld")
+    )
+    if not databases:
+        raise RuntimeError("ClamAV has no downloaded signature database; refusing to scan")
+    version = subprocess.run(
+        ["clamscan", "--version"], check=True, capture_output=True, text=True
+    )
+    log.info("ClamAV ready: %s; signature databases: %s", version.stdout.strip(), len(databases))
 
 
 def refresh_signatures():
     while True:
+        time.sleep(6 * 60 * 60)
         try:
-            subprocess.run(["freshclam", "--stdout"], check=False, timeout=240)
+            result = subprocess.run(
+                ["freshclam", "--stdout"], capture_output=True, text=True, timeout=300
+            )
+            if result.returncode != 0:
+                log.error("ClamAV signature refresh failed: %s", result.stderr[-1000:])
+            else:
+                log.info("ClamAV signatures refreshed")
         except Exception:
             log.exception("ClamAV signature refresh failed")
-        time.sleep(6 * 60 * 60)
 
 
 def scan_file(path: Path):
@@ -89,10 +107,13 @@ def update_request(request_id: str, status: str):
         url,
         params={"id": f"eq.{request_id}", "photo_scan_status": "eq.pending"},
         json={"photo_scan_status": status},
-        headers={"Prefer": "return=minimal"},
+        headers={"Prefer": "return=representation"},
         timeout=30,
     )
     response.raise_for_status()
+    updated = response.json()
+    if not updated:
+        raise RuntimeError(f"Request {request_id} was not updated; it may no longer be pending")
 
 
 def scan_request(row):
@@ -106,7 +127,6 @@ def scan_request(row):
             target = Path(temp) / "upload.bin"
             download_object(object_path, target)
             outcomes.append(scan_file(target))
-    # A request is released only if every attached file has a successful clean result.
     if all(item == "clean" for item in outcomes):
         update_request(request_id, "clean")
         log.info("Request %s: all %d photos scanned clean", request_id, len(paths))
@@ -134,7 +154,6 @@ def poll_once():
         try:
             scan_request(row)
         except Exception:
-            # Fail closed. No scan failure can release a photo.
             log.exception("Request %s could not be scanned; remains quarantined", row.get("id"))
 
 
@@ -155,9 +174,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    # Fail startup if ClamAV is missing. Missing signatures are refreshed before polling.
-    subprocess.run(["clamscan", "--version"], check=True, capture_output=True)
     clamav_ready()
+    if SCAN_ONCE:
+        poll_once()
+        return
+
+    threading.Thread(target=refresh_signatures, daemon=True).start()
 
     def worker():
         while True:
