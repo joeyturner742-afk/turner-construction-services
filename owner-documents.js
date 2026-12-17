@@ -89,6 +89,7 @@ function openContactEditor(contact=null){
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='CANCEL';cancel.style.cssText='padding:13px 17px;background:#e9eee4;color:#26351b;border:0;border-radius:7px;font-weight:800';cancel.onclick=()=>overlay.remove();
  actions.append(save,cancel);form.append(status,actions);panel.append(form);overlay.append(panel);
  overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+ document.body.append(overlay);
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value.trim()]));
