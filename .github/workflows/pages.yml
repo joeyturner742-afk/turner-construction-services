@@ -145,7 +145,7 @@ jobs:
           assert "owner-site-editor.js?v=20261217-1" in owner_html
           assert "site-content.js?v=20261217-1" in index_html
           assert "turner_site_content" in Path("supabase/migrations/20261217000000_turner_site_content.sql").read_text(encoding="utf-8")
-          smoke_test = Path("tests/owner-navigation-smoke.cjs", "tests/public-site-content-smoke.cjs").read_text(encoding="utf-8")
+          smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           public_smoke_test = Path("tests/public-site-content-smoke.cjs").read_text(encoding="utf-8")
           assert "onerror=alert(1)" in public_smoke_test
           assert "Untrusted website content was interpreted as HTML" in public_smoke_test
