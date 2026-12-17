@@ -280,3 +280,11 @@ Updated: 2026-12-13
 - Production Pages release for `ad20914` is published and the workflow is green.
 - Owner should refresh the dashboard on the phone and visually confirm the updated sidebar and Add Contact flow. A real authenticated phone session was not performed by CI.
 - Keep the existing separate security/push-notification limitations recorded in the December 15 handoff; this navigation fix does not resolve VAPID push delivery, owner TOTP enrollment, or Auth redirect allowlist confirmation.
+
+
+## Customer Contacts mobile layout and remove action — December 17, 2026
+- User reported the private Owner Control Center's Customer Contacts list is unusable on Android: contact names/details were collapsing into a narrow vertical column and Edit / Start Estimate buttons overlapped the details. Screenshot reviewed at 720 × 1604.
+- Updated `owner-documents.js` on branch `fix/mobile-customer-contacts-delete`: each contact now uses a full-width stacked layout, readable wrapping for names/details, and full-width responsive action buttons below the details.
+- Added **REMOVE CONTACT** with confirmation. This hides the contact from the Contacts list but explicitly preserves the underlying customer estimate requests, estimates, invoices, documents, and photos.
+- Added migration `20261217020000_add_hidden_customer_contacts.sql` to add owner-managed `is_hidden` flag; hidden contacts are suppressed from automatically aggregated request/document contacts. Re-adding or saving a contact unhides it.
+- Existing customer records and storage objects were not modified. Migration has not yet been applied to the live Supabase project; live deployment has not yet occurred. Verify migration and run mobile/desktop owner-dashboard tests before merging/publishing.
