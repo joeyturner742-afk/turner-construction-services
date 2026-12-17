@@ -32,6 +32,7 @@ jobs:
           test -s owner-site-editor.js
           test -s supabase/migrations/20261217000000_turner_site_content.sql
           test -s tests/owner-navigation-smoke.cjs
+          test -s tests/public-site-content-smoke.cjs
           test -s customer-documents.js
           test -s manifest.webmanifest
           test -s icon-192.png
@@ -144,7 +145,7 @@ jobs:
           assert "owner-site-editor.js?v=20261217-1" in owner_html
           assert "site-content.js?v=20261217-1" in index_html
           assert "turner_site_content" in Path("supabase/migrations/20261217000000_turner_site_content.sql").read_text(encoding="utf-8")
-          smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
+          smoke_test = Path("tests/owner-navigation-smoke.cjs", "tests/public-site-content-smoke.cjs").read_text(encoding="utf-8")
           assert "viewport.width - 8, 80" in smoke_test
           assert "expectedSections" in smoke_test
           assert "private-state gate" in smoke_test
@@ -180,6 +181,7 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do curl --silent --fail http://127.0.0.1:4173/owner.html -o /dev/null && break; sleep 1; done
           OWNER_URL="http://127.0.0.1:4173/owner.html" node tests/owner-navigation-smoke.cjs
+          PUBLIC_URL="http://127.0.0.1:4173/" node tests/public-site-content-smoke.cjs
       - name: Check inline JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -228,6 +230,27 @@ jobs:
           if checked == 0:
               raise SystemExit("No inline JavaScript was checked")
           print(f"JavaScript syntax passed for {checked} inline scripts.")
+          PY
+      - name: Static source security checks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          public_files = [Path("index.html"), Path("owner.html"), Path("site-content.js"), Path("owner-site-editor.js")]
+          source = "\\n".join(p.read_text(encoding="utf-8") for p in public_files)
+          forbidden = [
+              (r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", "private key"),
+              (r"SUPABASE_SERVICE_ROLE_KEY\\s*=", "service-role secret assignment"),
+              (r"VAPID_PRIVATE_KEY\\s*=", "VAPID private-key assignment"),
+              (r"emailjs\\.com|/api/v1\\.0/email/send", "EmailJS integration"),
+          ]
+          for pattern, label in forbidden:
+              if re.search(pattern, source, re.I):
+                  raise SystemExit("Public source contains forbidden " + label)
+          public_loader = Path("site-content.js").read_text(encoding="utf-8")
+          if "innerHTML" in public_loader or "textContent" not in public_loader:
+              raise SystemExit("Public content renderer must use safe text APIs")
+          print("Public-source secret, EmailJS, and unsafe content-rendering checks passed.")
           PY
       - name: Scan website files with ClamAV
         run: |
