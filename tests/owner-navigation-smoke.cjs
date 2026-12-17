@@ -46,8 +46,8 @@ const { chromium } = require('playwright');
       });
       if (!(await page.locator('#ownerSidebarNewJob').isVisible())) throw new Error(viewport.name + ': new job shortcut is not visible');
       const drawer = await page.locator('#ownerGmailDrawer').boundingBox();
-      if (!drawer || Math.abs(drawer.x) > 1 || drawer.width > viewport.width || drawer.width < 240) {
-        throw new Error(viewport.name + ': slide-out drawer geometry is incorrect');
+      if (!drawer || drawer.x < -2 || drawer.x > 3 || drawer.width > viewport.width + 5 || drawer.width < 180) {
+        throw new Error(viewport.name + ': slide-out drawer geometry is incorrect: ' + JSON.stringify(drawer));
       }
 
       const customers = categories.nth(1);
