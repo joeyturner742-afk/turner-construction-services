@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': old dashboard header is still visible');
       }
       if (!(await page.locator('#publicWebsiteEditor').count())) throw new Error(viewport.name + ': public website editor did not mount');
-      for (const id of ['site_heroTitle','site_heroEmphasis','site_heroCopy','site_phone','site_email','site_servicesHeading','site_serviceArea','siteQuoteEnabled']) {
+      for (const id of ['site_heroTitle','site_heroEmphasis','site_heroCopy','site_phone','site_email','site_servicesHeading','site_serviceArea','site_aboutHeading','site_galleryHeading','site_stepsText','site_faqsText','site_footerTagline','siteQuoteEnabled']) {
         if (!(await page.locator('#' + id).count())) throw new Error(viewport.name + ': missing public website setting ' + id);
       }
       const toggle = page.locator('#ownerMenuToggle');
