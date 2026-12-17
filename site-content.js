@@ -51,9 +51,9 @@
     }
     if(typeof c.featurePointsText==='string'){
       const list=document.querySelector('.section#about .feature-list');
-      if(list)list.replaceChildren(...c.featurePointsText.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const li=document.createElement('li');li.textContent=v;return li;}));
+      if(list)list.replaceChildren(...c.featurePointsText.split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const li=document.createElement('li');li.textContent=v;return li;}));
     }
-    const pairs=value=>String(value||'').split(/\\r?\\n/).map(line=>line.split('|',2).map(v=>v.trim())).filter(parts=>parts.length===2&&parts[0]&&parts[1]);
+    const pairs=value=>String(value||'').split(/\r?\n/).map(line=>line.split('|',2).map(v=>v.trim())).filter(parts=>parts.length===2&&parts[0]&&parts[1]);
     if(typeof c.stepsText==='string')document.querySelectorAll('.section#process .step').forEach((card,i)=>{const pair=pairs(c.stepsText)[i];if(pair){textInside(card,'h3',pair[0]);textInside(card,'p',pair[1]);}});
     if(typeof c.faqsText==='string')document.querySelectorAll('.section#faq .faq').forEach((card,i)=>{const pair=pairs(c.faqsText)[i];if(pair){textInside(card,'h3',pair[0]);textInside(card,'p',pair[1]);}});
     if(Array.isArray(c.services)){
@@ -74,7 +74,7 @@
     }
     if(c.quoteFormEnabled===false){
       document.querySelectorAll('a[href="#estimate-modal"]').forEach(a=>{a.hidden=true;});
-      const modal=document.getElementById('estimate-modal');if(modal)modal.hidden=true;
+      const modal=document.getElementById('estimate-modal');if(modal){modal.hidden=true;modal.style.display='none';}
     }
     const accent=safeColor(c.accentColor),dark=safeColor(c.accentDark);
     if(accent)document.documentElement.style.setProperty('--green',accent);
