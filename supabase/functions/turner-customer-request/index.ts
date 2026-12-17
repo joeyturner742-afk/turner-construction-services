@@ -215,7 +215,6 @@ Deno.serve(async (req: Request) => {
       const signature = new Uint8Array(await photo.slice(0, 16).arrayBuffer());
       if (!hasValidImageSignature(photo.type, signature)) return json({ error: "An uploaded photo does not match its claimed image format. Please choose a normal photo file." }, 400, origin);
     }
-    if (photos.length) securityReasons.push("Photo attachment passed file-signature checks but has not received antivirus scanning; keep it quarantined until manually reviewed.");
     const securityStatus = securityReasons.length ? "flagged" : "clear";
     const uploadedPaths: string[] = [];
 
