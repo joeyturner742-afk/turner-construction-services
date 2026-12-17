@@ -120,7 +120,7 @@ function openCustomerContact(contact){
  const close=document.createElement('button');close.type='button';close.textContent='CLOSE';close.style.cssText='padding:13px 17px;background:#e9eee4;color:#26351b;border:0;border-radius:6px;font-weight:800';close.onclick=()=>overlay.remove();actions.append(edit,start,close);panel.append(actions);overlay.append(panel);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});document.body.append(overlay);
 }
 window.TCSOpenCustomerContact=openCustomerContact;
-function loadContacts(){window.loadOwnerContacts=loadContactsList;const refresh=$('refreshCustomerContacts');if(refresh)refresh.addEventListener('click',loadContactsList);const add=$('addCustomerContact');if(add)add.addEventListener('click',()=>openContactEditor());}
+function loadContacts(){window.loadOwnerContacts=loadContactsList;window.TCSOpenContactEditor=openContactEditor;if(!window.__tcsContactActionsBound){window.__tcsContactActionsBound=true;document.addEventListener('click',event=>{const add=event.target&&event.target.closest?event.target.closest('#addCustomerContact'):null;if(add){event.preventDefault();openContactEditor();}const refresh=event.target&&event.target.closest?event.target.closest('#refreshCustomerContacts'):null;if(refresh){event.preventDefault();loadContactsList();}},true);}const refresh=$('refreshCustomerContacts');if(refresh)refresh.setAttribute('aria-label','Refresh saved customer contacts');}
 async function loadContactsList(){
  const list=$('ownerCustomerContactsList');if(!list)return;list.textContent='Loading contacts…';
  const [requests,docs,manual]=await Promise.all([
