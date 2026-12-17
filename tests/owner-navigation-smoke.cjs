@@ -22,7 +22,8 @@ const { chromium } = require('playwright');
 
       // Simulate the authenticated presentation only. No customer records are accessed or changed.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
-      await page.waitForFunction(() => document.getElementById('ownerLanding') && !document.getElementById('ownerLanding').classList.contains('hidden'));
+      await page.waitForFunction(() => document.getElementById('dashboardHome') && !document.getElementById('dashboardHome').classList.contains('hidden') && document.getElementById('ownerLanding')?.classList.contains('hidden'));
+      if (!(await page.locator('#dashboardHome').isVisible())) throw new Error(viewport.name + ': dashboard summary is not the default owner landing page');
       if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': old dashboard header is still visible');
@@ -33,12 +34,12 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': owner menu trigger is not visible');
-      const expectedSections = ['Overview','Customers & Requests','Estimates & Documents','Messages','Website Management','Settings & Security'];
+      const expectedSections = ['Overview','Customers & Contacts','Estimates & Documents','Messages','Website Management','Settings & Security'];
       const categories = page.locator('.owner-nav-category');
       if (await categories.count() !== 6) throw new Error(viewport.name + ': expected six owner menu sections');
       const labels = (await categories.allTextContents()).join(' ');
       for (const label of expectedSections) if (!labels.includes(label)) throw new Error(viewport.name + ': missing menu section ' + label);
-      for (const label of ['Dashboard Summary','Estimate Requests','All Documents','New Estimate','Inbox','Drafts','All Settings','Appearance','Phone Notifications']) {
+      for (const label of ['Dashboard Summary','Customer Contacts','All Documents','New Estimate','Inbox','Drafts','Edit Public Website','Appearance','Phone Notifications']) {
         if (!(await page.locator('.owner-nav-link').filter({ hasText: label }).count())) throw new Error(viewport.name + ': missing menu item ' + label);
       }
 
@@ -66,6 +67,15 @@ const { chromium } = require('playwright');
       if (await docs.getAttribute('aria-expanded') !== 'true' || await categories.nth(1).getAttribute('aria-expanded') !== 'false') {
         throw new Error(viewport.name + ': accordion did not keep one section open');
       }
+
+      await categories.nth(1).click();
+      await page.locator('[data-owner-target="customerContactsView"]').click();
+      await page.waitForFunction(() => !document.getElementById('customerContactsView')?.classList.contains('hidden'));
+      await page.locator('#addCustomerContact').click();
+      await page.waitForSelector('#tcsContactEditorOverlay input[name="name"]');
+      await page.locator('#tcsContactEditorOverlay button[type="button"]').last().click();
+      await page.locator('#ownerBackButton').click();
+      await page.waitForFunction(() => !document.getElementById('dashboardHome')?.classList.contains('hidden'));
 
       await categories.nth(0).click();
       await page.locator('[data-owner-target="analyticsPanel"]').first().click();
@@ -104,7 +114,7 @@ const { chromium } = require('playwright');
         throw new Error('mobile: horizontal overflow detected');
       }
       if (errors.length) throw new Error(viewport.name + ': JavaScript errors: ' + errors.join('; '));
-      console.log(viewport.name + ': private-state gate, six-section drawer, accordion, navigation, Back, outside tap, Escape, new-job shortcut, lock, and responsive layout passed');
+      console.log(viewport.name + ': private-state gate, dashboard landing, six-section drawer, contact editor, accordion, navigation, Back, outside tap, Escape, new-job shortcut, lock, and responsive layout passed');
       await page.close();
     }
   } finally {
