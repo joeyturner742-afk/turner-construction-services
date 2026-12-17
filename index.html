@@ -255,7 +255,7 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
   const pairs=new Map();
   for(const photo of data){
    const titleText=String(photo.title||'');
-   const match=titleText.match(/^(before|after)\\s*:\\s*(.+)$/i);
+   const match=titleText.match(/^(before|after)\s*:\s*(.+)$/i);
    if(match){
     const projectName=match[2].trim(),key=projectName.toLocaleLowerCase();
     const pair=pairs.get(key)||{name:projectName};
@@ -268,7 +268,7 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
    img.onerror=()=>{card.remove();};
    frame.append(img);
    const info=document.createElement('div');info.className='project-info';
-   const title=document.createElement('h3');title.textContent=titleText.replace(/^(before|after)\\s*:\\s*/i,'')||photo.category;
+   const title=document.createElement('h3');title.textContent=titleText.replace(/^(before|after)\s*:\s*/i,'')||photo.category;
    const caption=document.createElement('p');caption.textContent=photo.category;
    info.append(title,caption);card.append(frame,info);grid.append(card);
   }
