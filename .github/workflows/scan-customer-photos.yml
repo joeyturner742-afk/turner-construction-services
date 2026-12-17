@@ -1,6 +1,9 @@
 name: Scan customer photo uploads
 
 on:
+  push:
+    branches:
+      - feature/customer-photo-clamav-runtime
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
@@ -13,7 +16,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out scanner
+        uses: actions/checkout@v4
+      - name: Validate Python syntax
+        run: python -m py_compile security/photo-scanner/scanner.py
+      - name: Validate required scanner files
+        run: test -s security/photo-scanner/requirements.txt && test -s security/photo-scanner/scanner.py
+
   scan:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
