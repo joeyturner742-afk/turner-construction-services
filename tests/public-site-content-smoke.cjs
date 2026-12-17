@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
       galleryHeading: 'Updated gallery section',
       processHeading: 'Updated process section',
       faqHeading: 'Updated FAQ section',
-      featurePointsText: 'First safe point\\nSecond safe point',
+      featurePointsText: 'First safe point\nSecond safe point',
       stepsText: 'Step test | Description test',
       faqsText: 'Question test? | Answer test.',
       footerTagline: 'Updated footer tagline',
