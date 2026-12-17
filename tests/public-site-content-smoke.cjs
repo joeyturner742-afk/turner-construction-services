@@ -72,6 +72,7 @@ const { chromium } = require('playwright');
       quoteButton: document.querySelector('.hero-actions .btn')?.textContent || '',
       topContactDisplay: getComputedStyle(document.querySelector('.topbar .top-right')).display,
       photoUploadPresent: !!document.getElementById('photosTop'),
+      projectTypeOptions: document.querySelectorAll('#type option').length,
       beforeAfterHidden: document.getElementById('before-after')?.hidden,
       accent: getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),
       social: [...document.querySelectorAll('footer .footer-links a')].some(a => a.textContent === 'Facebook' && a.href.startsWith('https://facebook.com/example'))
@@ -88,6 +89,7 @@ const { chromium } = require('playwright');
     if (!state.quoteButton.includes('REQUEST A QUOTE')) throw new Error('Prominent hero quote button is missing');
     if (state.topContactDisplay === 'none') throw new Error('Top phone/email contact links are hidden');
     if (!state.photoUploadPresent) throw new Error('Customer project photo upload option is missing');
+    if (state.projectTypeOptions !== 11) throw new Error('Quote form project choices do not match the individual services');
     if (state.beforeAfterHidden) throw new Error('A valid before-and-after pair did not render');
     if (await page.locator('#beforeAfterGallery .before-after-card').count() !== 1) throw new Error('Before-and-after pair count is incorrect');
     if (await page.locator('#projectGallery .project-card').count() !== 3) throw new Error('Real project gallery records did not render');
