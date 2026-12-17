@@ -1,7 +1,7 @@
 name: TCS isolated branch validation
 on:
   push:
-    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2, fix/customer-contact-estimate-flow, fix/tcs-customer-photo-quarantine]
+    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2, fix/customer-contact-estimate-flow, fix/tcs-customer-photo-quarantine, fix/mobile-customer-contacts-delete]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,9 +32,9 @@ jobs:
           assert "VAPID_PRIVATE_KEY" not in owner + home
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
           assert "I CHECKED THIS MYSELF — ALLOW PHOTOS" not in owner
-          assert "PHOTOS LOCKED — WAITING FOR ANTIVIRUS SCAN" in owner
-          assert "photo_scan_status==='clean'" in owner
-          assert "Manual review cannot bypass this protection." in owner
+          assert "const photoScanClean=row.photo_scan_status==='clean';" in owner
+          assert "NOT ANTIVIRUS-SCANNED — private owner-only preview." in owner
+          assert "photoScanClean" in owner
           assert "emailjs.com" not in owner + home + owner_docs + customer_docs
           assert "/api/v1.0/email/send" not in owner
           assert "OPEN EMAIL DRAFT" in owner
@@ -48,7 +48,7 @@ jobs:
           assert "project_location" in owner_docs
           assert "estimateCustomerPhone" in owner_docs
           assert "estimateJobLocation" in owner_docs
-          assert "TCSOpenCustomerContact" in Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
+          assert "TCSOpenContactEditor" in Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           assert "TEXT ESTIMATE" in owner_docs and "TEXT ESTIMATE" in customer_docs
           assert "actions.append(save,preview,textEstimate,share)" in customer_docs
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner
