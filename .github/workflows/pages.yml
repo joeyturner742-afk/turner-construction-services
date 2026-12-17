@@ -137,6 +137,8 @@ jobs:
           for required in ("Overview","Customers &amp; Requests","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
               assert required in nav_script, f"Missing owner menu section: {required}"
           assert "addCard('Account security'" in nav_script
+          smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
+          assert "viewport.width - 8, 80" in smoke_test
           assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
           assert "owner-documents.js?v=20261215-1" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
