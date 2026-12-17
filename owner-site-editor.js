@@ -79,7 +79,7 @@
         if(!/^\+?[0-9() .-]{7,24}$/.test(c.phone))throw new Error('Enter a valid business phone number.');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))throw new Error('Enter a valid public email address.');
         for(const k of ['facebook','nextdoor','instagram','google'])if(c.socialLinks[k]&&!/^https:\/\//i.test(c.socialLinks[k]))throw new Error('Social links must start with https://.');
-        const {error}=await client.from('turner_site_content').upsert({id:'public',content:c,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'id'});
+        const {error}=await client.from('turner_site_content').upsert({id:'public',content:c,updated_at:new Date().toISOString()},{onConflict:'id'});
         if(error)throw error;
         say('Website content saved. The public website will display the changes when it reloads.');
       }catch(error){say(error?.message||'Website content could not be saved.');}
