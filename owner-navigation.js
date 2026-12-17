@@ -124,7 +124,14 @@
     function openMenu(){sidebar.classList.add('is-open');backdrop.hidden=false;requestAnimationFrame(()=>backdrop.classList.add('is-open'));sidebar.setAttribute('aria-hidden','false');backdrop.setAttribute('aria-hidden','false');if(toggle)toggle.setAttribute('aria-expanded','true');document.body.classList.add('owner-menu-open');document.getElementById('ownerMenuClose').focus();}
     function closeMenu(){sidebar.classList.remove('is-open');backdrop.classList.remove('is-open');sidebar.setAttribute('aria-hidden','true');backdrop.setAttribute('aria-hidden','true');if(toggle)toggle.setAttribute('aria-expanded','false');document.body.classList.remove('owner-menu-open');window.setTimeout(()=>{if(!sidebar.classList.contains('is-open'))backdrop.hidden=true;},260);if(toggle&&!workspace.classList.contains('hidden'))toggle.focus();}
     if(toggle)toggle.addEventListener('click',()=>sidebar.classList.contains('is-open')?closeMenu():openMenu());
-    document.getElementById('ownerMenuClose').addEventListener('click',closeMenu);backdrop.addEventListener('click',closeMenu);
+    document.getElementById('ownerMenuClose').addEventListener('click',closeMenu);
+    backdrop.addEventListener('click',closeMenu);
+    // Close on outside interaction even when another fixed page layer intercepts the backdrop.
+    document.addEventListener('pointerdown',event=>{
+      if(!sidebar.classList.contains('is-open'))return;
+      if(sidebar.contains(event.target)||toggle?.contains(event.target))return;
+      closeMenu();
+    },true);
     document.getElementById('ownerSidebarNewJob').addEventListener('click',()=>{closeMenu();document.getElementById('newJobPhotosTop')?.click();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('is-open'))closeMenu();});
     sidebar.querySelectorAll('.owner-nav-category').forEach(button=>button.addEventListener('click',()=>{const group=button.closest('.owner-nav-group'),expanded=button.getAttribute('aria-expanded')==='true';sidebar.querySelectorAll('.owner-nav-group').forEach(other=>{if(other===group)return;other.classList.remove('open');other.querySelector('.owner-nav-category')?.setAttribute('aria-expanded','false');});group.classList.toggle('open',!expanded);button.setAttribute('aria-expanded',String(!expanded));}));
