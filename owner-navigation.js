@@ -101,7 +101,7 @@
         const p=document.createElement('p');p.textContent=description;card.append(h,p);
         actions.forEach(([label,target])=>{
           const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;
-          b.addEventListener('click',()=>{if(target==='refreshAll'){document.getElementById('refreshAll')?.click();return;}if(target==='themeLight'){document.querySelector('[data-theme="light"]')?.click();return;}if(typeof window.showOwnerView==='function')window.showOwnerView(target);});
+          b.addEventListener('click',()=>{if(target==='refreshAll'){document.getElementById('refreshAll')?.click();return;}if(target==='lockDashboardQuick'||target==='fullSignOutTop'){document.getElementById(target)?.click();return;}if(target==='themeLight'){document.querySelector('[data-theme="light"]')?.click();return;}if(typeof window.showOwnerView==='function')window.showOwnerView(target);});
           card.append(b);
         });
         grid.append(card);
@@ -111,7 +111,7 @@
       addCard('Customers & estimate requests','Review incoming customer requests and saved customer contact details.',[['Open estimate requests','customerRequestsPanel']]);
       addCard('Estimates & documents','Create and manage estimates, receipts, contracts, invoices, and change orders.',[['Open documents','ownerDocuments']]);
       addCard('Website activity','Review page views, visitor sessions, and traffic sources.',[['View website activity','analyticsPanel']]);
-      addCard('Account security','Lock your private workspace or fully sign out of this device.',[['Lock owner access','lockDashboardQuick']]);
+      addCard('Account security','Lock your private workspace or fully sign out of this device.',[['Lock owner access','lockDashboardQuick'],['Full sign out','fullSignOutTop']]);
       settings.append(grid);
     }
     if(legacyHeader)legacyHeader.classList.add('owner-legacy-header');
