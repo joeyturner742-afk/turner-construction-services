@@ -1,7 +1,7 @@
 name: TCS isolated branch validation
 on:
   push:
-    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2, fix/customer-contact-estimate-flow, fix/tcs-customer-photo-quarantine, fix/mobile-customer-contacts-delete]
+    branches: [fix/tcs-notifications-owner-security, release/tcs-safe-email-text-estimates-v2, fix/customer-contact-estimate-flow, fix/tcs-customer-photo-quarantine, fix/mobile-customer-contacts-delete, feature/local-lead-generation-homepage]
   workflow_dispatch:
 permissions:
   contents: read
@@ -93,3 +93,4 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do curl --silent --fail http://127.0.0.1:4173/owner.html -o /dev/null && break; sleep 1; done
           OWNER_URL="http://127.0.0.1:4173/owner.html" node tests/owner-navigation-smoke.cjs
+          PUBLIC_URL="http://127.0.0.1:4173/" node tests/public-site-content-smoke.cjs
