@@ -22,6 +22,12 @@ MAX_BYTES = int(os.getenv("MAX_FILE_BYTES", str(8 * 1024 * 1024)))
 BATCH_SIZE = int(os.getenv("BATCH_SIZE", "10"))
 PORT = int(os.getenv("PORT", "8080"))
 SCAN_ONCE = os.getenv("SCAN_ONCE", "false").lower() == "true"
+FRESHCLAM_USE_SUDO = os.getenv("FRESHCLAM_USE_SUDO", "false").lower() == "true"
+
+
+def freshclam_command():
+    command = ["freshclam", "--stdout"]
+    return ["sudo", *command] if FRESHCLAM_USE_SUDO else command
 
 HEADERS = {
     "apikey": SERVICE_ROLE_KEY,
@@ -35,7 +41,7 @@ session.headers.update(HEADERS)
 def clamav_ready():
     Path("/var/lib/clamav").mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
-        ["freshclam", "--stdout"], capture_output=True, text=True, timeout=300
+        freshclam_command(), capture_output=True, text=True, timeout=300
     )
     if result.returncode != 0:
         raise RuntimeError(
