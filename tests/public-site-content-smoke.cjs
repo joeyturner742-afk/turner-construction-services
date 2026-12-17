@@ -49,6 +49,10 @@ const { chromium } = require('playwright');
         { id: 'gallery-1', title: 'Deck Project', category: 'Decks & Porches', storage_path: 'projects/deck.jpg', created_at: '2026-12-17T00:02:00Z' }
       ])
     }));
+    await page.route('**/storage/v1/object/public/turner-project-gallery/**', route => route.fulfill({
+      status: 200, headers: { 'content-type': 'image/svg+xml', 'access-control-allow-origin': '*' },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#a8e600"/></svg>'
+    }));
     const response = await page.goto(process.env.PUBLIC_URL, { waitUntil: 'domcontentloaded' });
     if (!response || !response.ok()) throw new Error('Public homepage did not return HTTP 200');
     await page.waitForFunction(() => document.documentElement.dataset.siteContentLoaded === 'true', { timeout: 15000 });
