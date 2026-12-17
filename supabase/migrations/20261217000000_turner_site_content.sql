@@ -2,13 +2,14 @@
 create table if not exists public.turner_site_content (
   id text primary key default 'public' check (id = 'public'),
   content jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now(),
-  updated_by uuid references auth.users(id)
+  updated_at timestamptz not null default now()
 );
 alter table public.turner_site_content enable row level security;
 revoke all on table public.turner_site_content from public;
 grant select on table public.turner_site_content to anon, authenticated;
 grant insert, update on table public.turner_site_content to authenticated;
+revoke insert, update, delete, truncate, references, trigger on table public.turner_site_content from anon;
+revoke delete, truncate, references, trigger on table public.turner_site_content from authenticated;
 drop policy if exists "Public can read published site content" on public.turner_site_content;
 create policy "Public can read published site content"
   on public.turner_site_content for select to anon, authenticated
