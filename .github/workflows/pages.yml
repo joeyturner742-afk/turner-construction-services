@@ -126,7 +126,7 @@ jobs:
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
-          assert '<script src="./owner-navigation.js?v=20261217-3"></script>' in owner_html
+          assert '<script src="./owner-navigation.js?v=20261217-4"></script>' in owner_html
           assert '<nav id="ownerMenu"' not in owner_html
           assert 'turner-construction-services-logo.svg' in owner_html
           assert 'turner-construction-services-logo.svg' in index_html
@@ -135,10 +135,10 @@ jobs:
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
           nav_script = Path("owner-navigation.js").read_text(encoding="utf-8")
-          assert "owner-navigation.js?v=20261217-3" in owner_html
+          assert "owner-navigation.js?v=20261217-4" in owner_html
           assert 'const viewIds=[\'ownerLanding\'' in owner_html
           assert 'id="ownerSidebarNewJob"' in nav_script
-          for required in ("Overview","Customers &amp; Requests","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
+          for required in ("Overview","Customers &amp; Contacts","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
               assert required in nav_script, f"Missing owner menu section: {required}"
           assert "addCard('Account security'" in nav_script
           assert "Edit Public Website" in nav_script
@@ -154,7 +154,7 @@ jobs:
           assert "private-state gate" in smoke_test
           assert "drawer.width < 180" in smoke_test
           assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
-          assert "owner-documents.js?v=20261215-1" in owner_html
+          assert "owner-documents.js?v=20261217-2" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "TCSPrepareCustomerDocumentEmail" in customer_docs
