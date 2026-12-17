@@ -80,6 +80,8 @@ const { chromium } = require('playwright');
       await page.waitForFunction(() => !document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
 
       await page.evaluate(() => {
+        // Model a valid owner session without connecting to Supabase or touching customer data.
+        currentUser = { id: 'navigation-smoke-test-owner' };
         const input = document.getElementById('newJobPhotoFiles');
         input.click = () => { input.dataset.testPickerOpened = 'yes'; };
       });
