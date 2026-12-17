@@ -154,7 +154,7 @@ jobs:
           assert "private-state gate" in smoke_test
           assert "drawer.width < 180" in smoke_test
           assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
-          assert "owner-documents.js?v=20261217-3" in owner_html
+          assert "owner-documents.js?v=20261217-4" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "TCSPrepareCustomerDocumentEmail" in customer_docs
