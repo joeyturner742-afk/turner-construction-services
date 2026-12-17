@@ -785,7 +785,7 @@ async function loadTrashRequests(){
 // Owner menu toggle is handled by owner-navigation.js (Gmail-style drawer).
 const ownerViewHistory=[];
 function showOwnerView(id,skipHistory=false){
- const viewIds=['dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'];
+ const viewIds=['ownerLanding','dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings'];
  const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
  if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current);
  viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
