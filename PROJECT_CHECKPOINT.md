@@ -262,3 +262,21 @@ Updated: 2026-12-13
 - On resume, first verify final status of workflow run `49730357336` and confirm the live Pages files contain the latest changes. Then ask user to check the Owner Dashboard Inbox and open the existing test request/photo. Do not mark the full customer estimate/photo workflow complete until an actual external customer submission is tested end-to-end.
 - Do not proceed to the next checklist item until user accepts this item.
 - No BuildScope files, database, or deployment were changed in this work.
+
+
+## Owner dashboard navigation and production verification — December 17, 2026
+
+- Fixed the browser smoke test so it reopens the owner navigation drawer after returning from Customer Contacts; the drawer intentionally closes after navigation. This was a test-flow correction, not a change to the drawer's close behavior.
+- Earlier in this change set, corrected the Add Contact editor so its dialog overlay is appended to the document body; updated its script cache version to `owner-documents.js?v=20261217-5`.
+- Updated owner navigation cache version to `owner-navigation.js?v=20261217-6`.
+- Production commit: `ad209144f3e1065a29791b0593054e656e9145fd` (message: Reopen owner drawer before subsequent navigation smoke checks).
+- GitHub Actions run #449 (`50025304791`) completed successfully. Build and deploy jobs both passed. Automated Chromium tests passed on mobile and desktop for the private-state gate, dashboard landing, six-section drawer, contact editor, accordion, navigation, Back, outside tap, Escape, new-job shortcut, lock, and responsive layout. Public homepage rendering, contact links, service updates, form visibility, branding, social links, and HTML-injection resistance also passed.
+- GitHub Pages deployment reported success for the exact production commit. The live smoke test fetched the homepage, owner sign-in page, and document viewer with HTTP 200 and passed content checks.
+- The Node.js 20 deprecation notice is a warning from the GitHub action runtime; it did not fail the workflow. No need to change application code for that warning.
+- Scope: no Supabase schema, RLS, customer records, storage, credentials, or EmailJS/Gmail connections were changed in this fix.
+- Verification boundary: CI confirms the tested public/live routes and simulated owner-dashboard interactions. It does not constitute a manual authenticated session on the owner's phone or prove every private customer-data workflow.
+
+### Current state / next verification
+- Production Pages release for `ad20914` is published and the workflow is green.
+- Owner should refresh the dashboard on the phone and visually confirm the updated sidebar and Add Contact flow. A real authenticated phone session was not performed by CI.
+- Keep the existing separate security/push-notification limitations recorded in the December 15 handoff; this navigation fix does not resolve VAPID push delivery, owner TOTP enrollment, or Auth redirect allowlist confirmation.
