@@ -22,7 +22,7 @@
     stepsText:'Tell us about the job | Call or send a request with a description, project location and any measurements or photos you have.\nReview the details | We can discuss the work, clarify the scope and determine what information is needed to prepare an estimate.\nDiscuss your estimate | Review the proposed work and pricing so expectations are clear before moving ahead.',
     faqKicker:'A few helpful answers',faqHeading:'Frequently asked questions.',
     faqsText:'What areas do you serve? | Prattville, Montgomery, Wetumpka and nearby communities in Autauga and Elmore counties. Contact us to confirm your location.\nWhat kind of projects do you take on? | Decks and porches, screen rooms, patio covers, fencing, roofing and siding work, carpentry, repairs and remodeling.\nWhat should I include in an estimate request? | Share your name, best phone number, project location and a description of the work. Measurements and photos are helpful too.\nCan I call instead of using the form? | Absolutely. Call 334-322-6149 and tell us a little about your project.',
-    estimateTitle:'Request an Estimate',estimateIntro:'Tell us about your project and attach photos. Your request goes directly to Turner Construction Services.',
+    estimateTitle:'Request a Quote',estimateIntro:'Tell us about your project and attach photos. Your request goes directly to Turner Construction Services.',
     estimateFormIntro:'Fill in what you can. Required fields are marked with an asterisk.',footerTagline:'Quality Work. Honest Service.',
     quoteFormEnabled:true,accentColor:'#a8e600',accentDark:'#6f9e00',
     services:[
