@@ -16,14 +16,14 @@ Turner Construction Services only. Do not touch BuildScope, EmailJS, customer re
 - Railway account was connected but no Railway project exists; no Railway service was deployed and no Railway usage incurred.
 - Chosen path: GitHub Actions hourly workflow, avoiding an always-on paid container host.
 - Branch: feature/customer-photo-clamav-runtime
-- Latest source changes: scanner one-shot mode and workflow at .github/workflows/scan-customer-photos.yml.
+- Latest source changes (branch head before this checkpoint update: 47f91714ead79215862de8ad88ba0e62ac1ce80a): scanner one-shot mode, fail-closed ClamAV signature readiness, guarded status updates, and workflow at .github/workflows/scan-customer-photos.yml.
 - Workflow refreshes ClamAV definitions and refuses to scan if refresh fails or no signature database is present.
 - Scans at most 10 pending requests per hourly run; manual workflow dispatch is available.
 - Every attached photo must scan clean before request status can become clean. Detections become infected. Download/scanner/signature failures remain pending.
 - Secrets required: TCS_SUPABASE_URL and TCS_SUPABASE_SERVICE_ROLE_KEY in GitHub repository Actions secrets. The available GitHub connector has no Actions-secret write capability, so these must be added by the repository owner. Never paste the service-role key into chat or commit it.
 
 ## Not yet verified
-- GitHub Actions workflow has not run against customer uploads.
+- GitHub Actions has not yet produced a verified run for this branch; no scan has run against customer uploads.
 - Clean/EICAR/failure end-to-end tests are outstanding.
 - Owner/non-owner/anonymous Storage access tests are outstanding.
 - Scanner is not active. Do not claim it is deployed or protecting uploads.
