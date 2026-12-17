@@ -37,4 +37,5 @@ jobs:
           BATCH_SIZE: "10"
           MAX_FILE_BYTES: "8388608"
           SCAN_ONCE: "true"
+          FRESHCLAM_USE_SUDO: "true"
         run: python security/photo-scanner/scanner.py
