@@ -139,6 +139,8 @@ jobs:
           assert "addCard('Account security'" in nav_script
           smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           assert "viewport.width - 8, 80" in smoke_test
+          assert "expectedSections" in smoke_test
+          assert "private-state gate" in smoke_test
           assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
           assert "owner-documents.js?v=20261215-1" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
