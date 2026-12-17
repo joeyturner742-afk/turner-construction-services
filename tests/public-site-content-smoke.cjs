@@ -80,7 +80,7 @@ const { chromium } = require('playwright');
     if (state.aboutHeading !== fixture.aboutHeading || state.galleryHeading !== fixture.galleryHeading || state.processHeading !== fixture.processHeading || state.faqHeading !== fixture.faqHeading || state.footerTagline !== fixture.footerTagline) throw new Error('A public content section did not update');
     if (state.featurePoints[0] !== 'First safe point' || state.stepTitle !== 'Step test' || state.faqQuestion !== 'Question test?') throw new Error('Public feature, process, or FAQ content did not update');
     if (state.phoneHref !== 'tel:3349990000' || state.emailHref !== 'mailto:site-test@example.com') throw new Error('Business contact links did not update');
-    if (!state.quoteHidden) throw new Error('Disabled estimate form remains visible');
+    if (state.quoteHidden) throw new Error('Enabled quote form is hidden');
     if (state.accent !== '#123456' || !state.social) throw new Error('Brand color or safe social link did not update');
     if (state.serviceCount !== 9) throw new Error('Homepage should show nine separate service sections');
     if (!state.quoteButton.includes('REQUEST A QUOTE')) throw new Error('Prominent hero quote button is missing');
