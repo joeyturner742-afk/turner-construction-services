@@ -27,6 +27,10 @@ const { chromium } = require('playwright');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': old dashboard header is still visible');
       }
+      if (!(await page.locator('#publicWebsiteEditor').count())) throw new Error(viewport.name + ': public website editor did not mount');
+      for (const id of ['site_heroTitle','site_heroEmphasis','site_heroCopy','site_phone','site_email','site_servicesHeading','site_serviceArea','siteQuoteEnabled']) {
+        if (!(await page.locator('#' + id).count())) throw new Error(viewport.name + ': missing public website setting ' + id);
+      }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': owner menu trigger is not visible');
       const expectedSections = ['Overview','Customers & Requests','Estimates & Documents','Messages','Website Management','Settings & Security'];
