@@ -1,0 +1,40 @@
+name: Scan customer photo uploads
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tcs-customer-photo-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out scanner
+        uses: actions/checkout@v4
+
+      - name: Install ClamAV
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          clamscan --version
+
+      - name: Install pinned Python dependency
+        run: python -m pip install --disable-pip-version-check --no-cache-dir -r security/photo-scanner/requirements.txt
+
+      - name: Scan pending customer photos
+        env:
+          SUPABASE_URL: ${{ secrets.TCS_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.TCS_SUPABASE_SERVICE_ROLE_KEY }}
+          UPLOAD_BUCKET: turner-customer-uploads
+          BATCH_SIZE: "10"
+          MAX_FILE_BYTES: "8388608"
+          SCAN_ONCE: "true"
+        run: python security/photo-scanner/scanner.py
