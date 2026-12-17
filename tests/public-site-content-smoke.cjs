@@ -100,7 +100,7 @@ const { chromium } = require('playwright');
     await page.locator('.hero-actions .btn').click();
     await page.waitForFunction(() => document.getElementById('estimate-modal')?.classList.contains('open'));
     if (!(await page.locator('#estimateForm').isVisible())) throw new Error('Quote form did not open from the hero CTA');
-    await page.locator('[data-close-estimate]').first().click();
+    await page.locator('.estimate-close').click();
     if (errors.length) throw new Error('Public homepage JavaScript errors: ' + errors.join('; '));
     console.log('Public homepage content, contact links, nine service cards, real gallery rendering, before-and-after pairing, quote CTA/form, branding, social links, and HTML-injection resistance passed.');
     await page.close();
