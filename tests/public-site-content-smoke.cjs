@@ -70,6 +70,8 @@ const { chromium } = require('playwright');
       quoteHidden: document.getElementById('estimate-modal')?.hidden,
       serviceCount: document.querySelectorAll('.services .service').length,
       quoteButton: document.querySelector('.hero-actions .btn')?.textContent || '',
+      topContactDisplay: getComputedStyle(document.querySelector('.topbar .top-right')).display,
+      photoUploadPresent: !!document.getElementById('photosTop'),
       beforeAfterHidden: document.getElementById('before-after')?.hidden,
       accent: getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),
       social: [...document.querySelectorAll('footer .footer-links a')].some(a => a.textContent === 'Facebook' && a.href.startsWith('https://facebook.com/example'))
@@ -84,6 +86,8 @@ const { chromium } = require('playwright');
     if (state.accent !== '#123456' || !state.social) throw new Error('Brand color or safe social link did not update');
     if (state.serviceCount !== 9) throw new Error('Homepage should show nine separate service sections');
     if (!state.quoteButton.includes('REQUEST A QUOTE')) throw new Error('Prominent hero quote button is missing');
+    if (state.topContactDisplay === 'none') throw new Error('Top phone/email contact links are hidden');
+    if (!state.photoUploadPresent) throw new Error('Customer project photo upload option is missing');
     if (state.beforeAfterHidden) throw new Error('A valid before-and-after pair did not render');
     if (await page.locator('#beforeAfterGallery .before-after-card').count() !== 1) throw new Error('Before-and-after pair count is incorrect');
     if (await page.locator('#projectGallery .project-card').count() !== 3) throw new Error('Real project gallery records did not render');
