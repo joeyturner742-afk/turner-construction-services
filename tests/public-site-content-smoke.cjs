@@ -56,6 +56,7 @@ const { chromium } = require('playwright');
     const response = await page.goto(process.env.PUBLIC_URL, { waitUntil: 'domcontentloaded' });
     if (!response || !response.ok()) throw new Error('Public homepage did not return HTTP 200');
     await page.waitForFunction(() => document.documentElement.dataset.siteContentLoaded === 'true', { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelectorAll('#projectGallery .project-card').length === 3 && document.querySelectorAll('#beforeAfterGallery .before-after-card').length === 1, { timeout: 15000 });
     const state = await page.evaluate(() => ({
       headline: document.querySelector('.hero h1')?.textContent || '',
       injectedImage: !!document.querySelector('.hero h1 img'),
