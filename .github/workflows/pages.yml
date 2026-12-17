@@ -130,7 +130,14 @@ jobs:
           assert 'class="brandmark"><img src="./turner-construction-services-logo.svg"' in index_html
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
+          nav_script = Path("owner-navigation.js").read_text(encoding="utf-8")
           assert "owner-navigation.js?v=20261217-1" in owner_html
+          assert 'const viewIds=[\'ownerLanding\'' in owner_html
+          assert 'id="ownerSidebarNewJob"' in nav_script
+          for required in ("Overview","Customers &amp; Requests","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
+              assert required in nav_script, f"Missing owner menu section: {required}"
+          assert "addCard('Account security'" in nav_script
+          assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
           assert "owner-documents.js?v=20261215-1" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
