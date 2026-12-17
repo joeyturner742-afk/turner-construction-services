@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
       }
       const toggle = page.locator('#ownerMenuToggle');
       if (!(await toggle.isVisible())) throw new Error(viewport.name + ': Gmail menu button is not visible');
-      if (!(await page.locator('#newJobPhotosTop').isVisible())) throw new Error(viewport.name + ': New Job & Photos button is missing from the dashboard header');
+      if (!(await page.locator('#ownerSidebarNewJob').isVisible())) throw new Error(viewport.name + ': New Job & Photos shortcut is missing from the slide-out menu');
       const photoInput = page.locator('#newJobPhotoFiles');
       if (!(await photoInput.evaluate(el => el.hasAttribute('multiple'))) || await photoInput.getAttribute('accept') !== 'image/*') {
         throw new Error(viewport.name + ': job photo picker must accept multiple phone images');
@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': requested five-section owner menu is incomplete');
       }
       const menuLabels = (await page.locator('.owner-nav-link').allTextContents()).map(x => x.trim());
-      for (const label of ['Dashboard Home','Website Activity','Customer Contacts','Estimate Requests','Project Photos','Estimates','Documents','New Estimates','Invoices','Receipts','Inbox','Sent','Drafts','Archived','Account','Appearance','Refresh']) {
+      for (const label of ['Dashboard Summary','Website Activity & Traffic','Customer Contacts','Estimate Requests','Project Photos','All Documents','Estimates','Receipts','Contracts','Invoices','Change Orders','Inbox','Sent','Drafts','Archived','All Settings','Appearance','Phone Notifications','Refresh & Account']) {
         if (!menuLabels.includes(label)) throw new Error(viewport.name + ': missing menu item ' + label);
       }
       if (await page.locator('#ownerGmailDrawer').getAttribute('aria-hidden') !== 'true') {
