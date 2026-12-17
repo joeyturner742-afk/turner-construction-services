@@ -14,7 +14,7 @@
       #workspace.owner-shell{display:block!important;position:relative;min-height:100vh;max-width:none!important;padding-top:74px}
       #workspace.owner-shell.hidden{display:none!important}
       .owner-main{width:min(1120px,100%);margin:0 auto;padding:16px 16px 40px}
-      .owner-main>.panel:first-child.owner-legacy-header{display:none!important}
+      .owner-main>.owner-legacy-header{display:none!important}
       .owner-chrome{position:fixed;z-index:10005;top:0;left:0;right:0;min-height:64px;display:flex;align-items:center;gap:12px;padding:9px 14px;background:#101510;color:#fff;border-bottom:3px solid #b5e82a;box-shadow:0 3px 15px #0002}
       .owner-chrome-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
       .owner-chrome-brand img{width:38px;height:38px;object-fit:contain;border:1px solid #b5e82a;border-radius:6px;background:#050705}
