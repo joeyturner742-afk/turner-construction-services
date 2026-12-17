@@ -45,6 +45,10 @@ const { chromium } = require('playwright');
         return backdrop && backdrop.classList.contains('is-open') && getComputedStyle(backdrop).visibility === 'visible';
       });
       if (!(await page.locator('#ownerSidebarNewJob').isVisible())) throw new Error(viewport.name + ': new job shortcut is not visible');
+      await page.waitForFunction(() => {
+        const box = document.getElementById('ownerGmailDrawer')?.getBoundingClientRect();
+        return box && box.x >= -2 && box.x <= 3;
+      }, { timeout: 1500 });
       const drawer = await page.locator('#ownerGmailDrawer').boundingBox();
       if (!drawer || drawer.x < -2 || drawer.x > 3 || drawer.width > viewport.width + 5 || drawer.width < 180) {
         throw new Error(viewport.name + ': slide-out drawer geometry is incorrect: ' + JSON.stringify(drawer));
