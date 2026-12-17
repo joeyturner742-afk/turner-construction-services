@@ -70,7 +70,8 @@
     const brand=document.createElement('div');brand.className='owner-chrome-brand';
     brand.innerHTML='<img src="./turner-construction-services-logo.svg" alt=""><div><strong>TURNER CONSTRUCTION SERVICES</strong><small>PRIVATE OWNER CONTROL CENTER</small></div>';
     if(toggle){toggle.hidden=false;toggle.textContent='☰ MENU';toggle.setAttribute('aria-controls','ownerGmailDrawer');toggle.setAttribute('aria-expanded','false');}
-    chrome.append(toggle||document.createElement('span'),brand);\n    const backButton=document.getElementById('ownerBackButton');if(backButton)chrome.insertBefore(backButton,brand);
+    chrome.append(toggle||document.createElement('span'),brand);
+    const backButton=document.getElementById('ownerBackButton');if(backButton)chrome.insertBefore(backButton,brand);
 
     const sidebar=document.createElement('aside');sidebar.className='owner-sidebar';sidebar.id='ownerGmailDrawer';sidebar.setAttribute('aria-label','Private owner menu');sidebar.setAttribute('aria-hidden','true');
     sidebar.innerHTML=
