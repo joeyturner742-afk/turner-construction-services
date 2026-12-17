@@ -178,4 +178,4 @@ window.loadOwnerMailFolder=async function(folder){
   row.append(info,actions);target.prepend(row);
  });
 };
-loadList();loadContacts();})();
+loadContacts();loadList();})();
