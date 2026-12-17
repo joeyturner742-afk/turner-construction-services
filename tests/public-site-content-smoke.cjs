@@ -13,6 +13,14 @@ const { chromium } = require('playwright');
       email: 'site-test@example.com',
       serviceArea: 'Prattville and nearby towns',
       servicesHeading: 'Updated services',
+      aboutHeading: 'Updated about section',
+      galleryHeading: 'Updated gallery section',
+      processHeading: 'Updated process section',
+      faqHeading: 'Updated FAQ section',
+      featurePointsText: 'First safe point\\nSecond safe point',
+      stepsText: 'Step test | Description test',
+      faqsText: 'Question test? | Answer test.',
+      footerTagline: 'Updated footer tagline',
       servicesIntro: 'Updated services introduction.',
       services: [{ title: 'Test Deck Service', description: 'Test description from the public content record.' }],
       quoteFormEnabled: false,
@@ -44,6 +52,14 @@ const { chromium } = require('playwright');
       injectedImage: !!document.querySelector('.hero h1 img'),
       heroCopy: document.querySelector('.hero-copy')?.textContent || '',
       firstService: document.querySelector('.services .service h3')?.textContent || '',
+      aboutHeading: document.querySelector('.section#about h2')?.textContent || '',
+      galleryHeading: document.querySelector('.section#work h2')?.textContent || '',
+      processHeading: document.querySelector('.section#process h2')?.textContent || '',
+      faqHeading: document.querySelector('.section#faq h2')?.textContent || '',
+      featurePoints: [...document.querySelectorAll('.section#about .feature-list li')].map(x=>x.textContent),
+      stepTitle: document.querySelector('.section#process .step h3')?.textContent || '',
+      faqQuestion: document.querySelector('.section#faq .faq h3')?.textContent || '',
+      footerTagline: document.querySelector('footer .footer-brand div')?.textContent || '',
       phoneHref: document.querySelector('a[href^="tel:"]')?.getAttribute('href') || '',
       emailHref: document.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '',
       quoteHidden: document.getElementById('estimate-modal')?.hidden,
@@ -53,6 +69,8 @@ const { chromium } = require('playwright');
     if (!state.headline.includes('<img src=x onerror=alert(1)>') || !state.headline.includes('Owner-controlled headline')) throw new Error('Published headline did not update as text');
     if (state.injectedImage) throw new Error('Untrusted website content was interpreted as HTML');
     if (state.heroCopy !== fixture.heroCopy || state.firstService !== 'Test Deck Service') throw new Error('Homepage text or service content did not update');
+    if (state.aboutHeading !== fixture.aboutHeading || state.galleryHeading !== fixture.galleryHeading || state.processHeading !== fixture.processHeading || state.faqHeading !== fixture.faqHeading || state.footerTagline !== fixture.footerTagline) throw new Error('A public content section did not update');
+    if (state.featurePoints[0] !== 'First safe point' || state.stepTitle !== 'Step test' || state.faqQuestion !== 'Question test?') throw new Error('Public feature, process, or FAQ content did not update');
     if (state.phoneHref !== 'tel:3349990000' || state.emailHref !== 'mailto:site-test@example.com') throw new Error('Business contact links did not update');
     if (!state.quoteHidden) throw new Error('Disabled estimate form remains visible');
     if (state.accent !== '#123456' || !state.social) throw new Error('Brand color or safe social link did not update');
