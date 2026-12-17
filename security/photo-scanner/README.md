@@ -15,7 +15,7 @@ Deploy this directory as a Docker service with persistent outbound HTTPS access 
 - The service-role key exists only in the scanner host's secret store.
 - Customer uploads remain in a private bucket. This worker never creates public or signed URLs.
 - A request is marked `clean` only after every attached object downloads successfully and ClamAV returns exit code 0 for each.
-- ClamAV detection (exit code 1) marks the request `infected`; the existing clean-only storage read policy therefore continues to deny owner preview of those files.
+- ClamAV detection (exit code 1) marks the request `infected`; the bucket remains private to public and non-owner accounts. The current production owner-preview policy permits the authenticated Turner owner to inspect attached photos even while unscanned. Before production scanning is enabled, tighten this policy to clean-only and verify owner, non-owner, and anonymous access tests.
 - Download errors, size violations, scanner errors, timeouts, missing signatures, and service outages leave the row `pending` (fail closed).
 - Do not add a client-side status update path or weaken Storage RLS.
 
