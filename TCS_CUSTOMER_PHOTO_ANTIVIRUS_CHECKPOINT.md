@@ -31,7 +31,7 @@ Finish a real automatic antivirus scanner for customer photo uploads. Scope is T
 2. Deploy `security/photo-scanner` as a Docker service with the required private environment variables described in its README.
 3. Verify ClamAV definitions are present and current.
 4. Run a clean-image test, an EICAR test, and a forced-failure test. Confirm clean -> clean, EICAR -> infected, errors -> pending.
-5. Confirm a non-owner and anonymous session cannot read pending/infected objects; owner read remains restricted by existing clean-only policy.
+5. Confirm a non-owner and anonymous session cannot read pending/infected objects; the current owner-only preview policy currently permits the Turner owner to read attached photos regardless of scan status; public and non-owner access remain denied. Tighten to clean-only before activating automatic release.
 6. Only after all tests pass, let the worker process the existing pending photos.
 7. Update this checkpoint with actual host/deployment IDs, test outcomes, and exact deployed revision. Do not claim completion based only on source code or a healthy endpoint.
 
