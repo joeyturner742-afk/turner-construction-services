@@ -148,7 +148,8 @@
     document.getElementById('analyticsPanel')?.classList.add('hidden');
     if(settings)settings.classList.add('hidden');
     landing.classList.add('hidden');
-    sidebar.querySelector('[data-owner-target="dashboardHome"]')?.classList.add('active');\n    if(typeof window.showOwnerView==='function')window.showOwnerView('dashboardHome');
+    sidebar.querySelector('[data-owner-target="dashboardHome"]')?.classList.add('active');
+    if(typeof window.showOwnerView==='function')window.showOwnerView('dashboardHome');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountOwnerNavigation,{once:true});else mountOwnerNavigation();
 })();
