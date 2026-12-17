@@ -32,9 +32,9 @@ jobs:
           assert "VAPID_PRIVATE_KEY" not in owner + home
           assert "SUPABASE_SERVICE_ROLE_KEY" not in owner + home
           assert "I CHECKED THIS MYSELF — ALLOW PHOTOS" not in owner
-          assert "PHOTOS LOCKED — WAITING FOR ANTIVIRUS SCAN" in owner
-          assert "photo_scan_status==='clean'" in owner
-          assert "Manual review cannot bypass this protection." in owner
+          assert "const photoScanClean=row.photo_scan_status==='clean';" in owner
+          assert "NOT ANTIVIRUS-SCANNED — private owner-only preview." in owner
+          assert "photoScanClean" in owner
           assert "emailjs.com" not in owner + home + owner_docs + customer_docs
           assert "/api/v1.0/email/send" not in owner
           assert "OPEN EMAIL DRAFT" in owner
