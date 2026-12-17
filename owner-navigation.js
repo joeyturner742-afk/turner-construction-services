@@ -93,6 +93,27 @@
     const legacyHeader=main.querySelector(':scope > section.panel:first-child');
     const settings=document.getElementById('ownerSettings');
     if(settings)main.insertBefore(settings,main.firstChild);
+    if(settings&&!settings.querySelector('.settings-grid')){
+      const grid=document.createElement('div');grid.className='settings-grid';
+      const addCard=(title,description,actions)=>{
+        const card=document.createElement('section');card.className='settings-card';
+        const h=document.createElement('h3');h.textContent=title;
+        const p=document.createElement('p');p.textContent=description;card.append(h,p);
+        actions.forEach(([label,target])=>{
+          const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;
+          b.addEventListener('click',()=>{if(target==='refreshAll'){document.getElementById('refreshAll')?.click();return;}if(target==='themeLight'){document.querySelector('[data-theme="light"]')?.click();return;}if(typeof window.showOwnerView==='function')window.showOwnerView(target);});
+          card.append(b);
+        });
+        grid.append(card);
+      };
+      addCard('Website appearance','Change the private owner workspace between light, dark, and compact layouts.',[['Light appearance','themeLight']]);
+      addCard('Project gallery','Manage the photos shown in the public project gallery.',[['Manage project photos','gallery']]);
+      addCard('Customers & estimate requests','Review incoming customer requests and saved customer contact details.',[['Open estimate requests','customerRequestsPanel']]);
+      addCard('Estimates & documents','Create and manage estimates, receipts, contracts, invoices, and change orders.',[['Open documents','ownerDocuments']]);
+      addCard('Website activity','Review page views, visitor sessions, and traffic sources.',[['View website activity','analyticsPanel']]);
+      addCard('Account security','Lock your private workspace or fully sign out of this device.',[['Lock owner access','lockDashboardQuick']]);
+      settings.append(grid);
+    }
     if(legacyHeader)legacyHeader.classList.add('owner-legacy-header');
 
     const landing=document.createElement('section');landing.id='ownerLanding';
