@@ -71,6 +71,7 @@ const { chromium } = require('playwright');
       await categories.nth(1).click();
       await page.locator('[data-owner-target="customerContactsView"]').click();
       await page.waitForFunction(() => !document.getElementById('customerContactsView')?.classList.contains('hidden'));
+      if (!(await page.evaluate(() => typeof window.TCSOpenContactEditor === 'function'))) throw new Error(viewport.name + ': customer contact editor did not load');
       await page.locator('#addCustomerContact').click();
       await page.waitForSelector('#tcsContactEditorOverlay input[name="name"]');
       await page.locator('#tcsContactEditorOverlay button[type="button"]').last().click();
