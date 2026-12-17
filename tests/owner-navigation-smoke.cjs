@@ -78,6 +78,9 @@ const { chromium } = require('playwright');
       await page.locator('#ownerBackButton').click();
       await page.waitForFunction(() => !document.getElementById('dashboardHome')?.classList.contains('hidden'));
 
+      // Navigation closes the drawer; reopen it before testing another menu section.
+      await toggle.click();
+      await page.waitForFunction(() => document.getElementById('ownerGmailDrawer')?.classList.contains('is-open'));
       await categories.nth(0).click();
       await page.locator('[data-owner-target="analyticsPanel"]').first().click();
       await page.waitForFunction(() => !document.getElementById('analyticsPanel')?.classList.contains('hidden'));
