@@ -170,6 +170,7 @@ window.loadOwnerMailFolder=async function(folder){
  const map={sent:'sent',drafts:'drafts',archived:'archived',trash:'trash'};
  const {data,error}=await client.from('turner_owner_mail_messages').select('*').eq('folder',map[folder]||'sent').order('updated_at',{ascending:false}).limit(200);
  if(error){const note=document.createElement('p');note.textContent='Turner messages could not load: '+error.message;target.prepend(note);return;}
+ if(!data?.length){target.textContent=folder==='drafts'?'No saved email drafts yet.':folder==='sent'?'No sent customer messages yet.':folder==='trash'?'No deleted customer messages.':'No archived customer messages.';return;}
  (data||[]).forEach(msg=>{
   const row=document.createElement('article');row.className='inbox-row is-read';row.dataset.mailMessageId=msg.id;
   const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
