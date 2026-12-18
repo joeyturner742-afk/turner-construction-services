@@ -30,8 +30,10 @@ async function prepareCustomerDocumentEmail(doc,customerOverride){
  const shareDoc={...doc,content:{...(doc.content||{}),customer}};
  const shared=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
  const link=shared.shareUrl||shared.url;
- const subject='Your '+(doc.doc_type||'document')+' from Turner Construction Services';
- const body='Hi '+(customer.name||'there')+',\n\nYour '+(doc.doc_type||'document').toLowerCase()+' is ready. Open the secure document here:\n'+link+'\n\nTurner Construction Services\nJoey Turner · 334-322-6149';
+ const kind=(doc.doc_type||'document').toLowerCase();
+ const subject='Your '+kind+' is ready | Turner Construction Services';
+ const firstName=String(customer.name||'').trim().split(/\\s+/)[0]||'there';
+ const body='Hello '+firstName+',\n\nYour '+kind+' from Turner Construction Services is ready for review.\n\nVIEW YOUR '+kind.toUpperCase()+':\n'+link+'\n\nIf you have any questions, call Joey at 334-322-6149.\n\nThank you,\nJoey Turner\nTurner Construction Services';
  window.location.href='mailto:'+encodeURIComponent(customer.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  return {link,prepared:true};
 }
