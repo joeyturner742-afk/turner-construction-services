@@ -112,7 +112,7 @@ const { chromium } = require('playwright');
           subject: 'Turner Construction Services — Deck request',
           body: ''
         });
-        const dialog = [...document.querySelectorAll('section')].find(el => el.querySelector('textarea'));
+        const dialog = [...document.querySelectorAll('section')].find(el => el.querySelector('h2')?.textContent === 'Reply to customer' && el.querySelector('textarea'));
         if (!dialog) return { available: true, dialog: false };
         const fields = [...dialog.querySelectorAll('input,textarea')];
         return {
