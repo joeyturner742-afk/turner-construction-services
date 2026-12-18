@@ -1,2 +1,3 @@
-// The public website currently uses a mailto-based estimate request form.
-// No Supabase credentials or private API keys are required by index.html.
+// The public estimate form submits project details and optional photos to the
+// Turner customer-request Supabase Edge Function. Only the publishable client
+// key is used in browser code; server secrets remain in Supabase.
