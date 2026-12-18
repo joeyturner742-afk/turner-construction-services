@@ -103,6 +103,40 @@ const { chromium } = require('playwright');
         const input = document.getElementById('newJobPhotoFiles');
         input.click = () => { input.dataset.testPickerOpened = 'yes'; };
       });
+      // Exercise the new customer-reply composer without sending mail or touching Supabase.
+      const composer = await page.evaluate(() => {
+        if (typeof window.openTurnerMailComposer !== 'function') return { available: false };
+        window.openTurnerMailComposer({
+          to_name: 'Smoke Test Customer',
+          to_email: 'smoke-test@example.invalid',
+          subject: 'Turner Construction Services — Deck request',
+          body: ''
+        });
+        const dialog = [...document.querySelectorAll('section')].find(el => el.querySelector('h2')?.textContent === 'Reply to customer' && el.querySelector('textarea'));
+        if (!dialog) return { available: true, dialog: false };
+        const fields = [...dialog.querySelectorAll('input,textarea')];
+        return {
+          available: true,
+          dialog: true,
+          title: dialog.querySelector('h2')?.textContent,
+          labels: [...dialog.querySelectorAll('label')].map(el => el.textContent.trim()),
+          values: fields.map(el => el.value),
+          textareaCount: dialog.querySelectorAll('textarea').length,
+          accent: getComputedStyle(dialog).borderColor,
+          sendControls: [...dialog.querySelectorAll('button')].map(el => el.textContent.trim())
+        };
+      });
+      if (!composer.available || !composer.dialog) throw new Error(viewport.name + ': customer reply composer did not open');
+      if (composer.title !== 'Reply to customer' || composer.textareaCount !== 1) throw new Error(viewport.name + ': reply composer title/message field incorrect');
+      if (composer.values[0] !== 'smoke-test@example.invalid' || composer.values[1] !== 'Smoke Test Customer' || composer.values[3] !== '') {
+        throw new Error(viewport.name + ': reply composer recipient or blank message body incorrect: ' + JSON.stringify(composer.values));
+      }
+      if (!composer.sendControls.includes('SAVE DRAFT') || !composer.sendControls.includes('OPEN EMAIL DRAFT')) {
+        throw new Error(viewport.name + ': branded reply composer draft/email actions missing');
+      }
+      await page.evaluate(() => [...document.querySelectorAll('section')].find(el => el.querySelector('h2')?.textContent === 'Reply to customer' && el.querySelector('textarea'))?.parentElement?.remove());
+      const docScript = await page.locator('script[src*="owner-documents.js"]').count();
+      if (!docScript) throw new Error(viewport.name + ': owner document workflow script missing');
       await toggle.click();
       await page.locator('#ownerSidebarNewJob').click();
       await page.waitForFunction(() => document.getElementById('newJobPhotoFiles')?.dataset.testPickerOpened === 'yes');
