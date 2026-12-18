@@ -41,7 +41,7 @@ jobs:
           assert "✉ REPLY TO CUSTOMER" in owner
           assert "body:''" in owner_docs
           assert "--- Previous message ---" not in owner_docs
-          assert "Keep estimate drafts out of the email Drafts folder" in owner_docs
+          assert "if(folder==='drafts'){target.replaceChildren();}" in owner_docs
           assert "content.total??content.grand_total" in owner_docs
           assert "EDIT DRAFT" in owner_docs
           assert "TCSPrepareCustomerDocumentEmail" in owner_docs
