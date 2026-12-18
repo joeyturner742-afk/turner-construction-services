@@ -115,11 +115,15 @@ jobs:
           assert "/api/v1.0/email/send" not in owner_docs+customer_docs+owner_html+index_html
           share_function = owner_docs.split("async function createCustomerShareLink", 1)[1].split("async function prepareCustomerDocumentEmail", 1)[0]
           assert "tcs-shared-documents" in share_function
-          assert "createSignedUrl(path,7*24*60*60)" in share_function
+          assert "functions/v1/tcs-document-share" in share_function
+          assert "action:'create'" in share_function
+          assert "tcs-document-share" in Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
+          assert "tcs_document_shares" in Path("supabase/migrations/202612180001_create_tcs_document_shares.sql").read_text(encoding="utf-8")
           assert "cacheControl:'0'" in share_function
           assert "window.TCSPrepareCustomerDocumentEmail=prepareCustomerDocumentEmail" in owner_docs
           assert "window.TCSOpenTextEstimate=openTextEstimate" in owner_docs
-          assert "document-viewer.html#file=" in owner_docs
+          assert "document-viewer.html?share=" in owner_docs
+          assert "action:'resolve'" in Path("document-viewer.html").read_text(encoding="utf-8")
           assert "mailto:" in owner_docs and "sms:" in owner_docs
           assert "window.TCSSendCustomerDocumentEmail" not in owner_docs+customer_docs
           assert "new DOMParser().parseFromString(String(value||''),'text/html')" in customer_docs
