@@ -134,7 +134,7 @@ const { chromium } = require('playwright');
       if (!composer.sendControls.includes('SAVE DRAFT') || !composer.sendControls.includes('OPEN EMAIL DRAFT')) {
         throw new Error(viewport.name + ': branded reply composer draft/email actions missing');
       }
-      await page.evaluate(() => [...document.querySelectorAll('section')].find(el => el.querySelector('textarea'))?.parentElement?.remove());
+      await page.evaluate(() => [...document.querySelectorAll('section')].find(el => el.querySelector('h2')?.textContent === 'Reply to customer' && el.querySelector('textarea'))?.parentElement?.remove());
       const docScript = await page.locator('script[src*="owner-documents.js"]').count();
       if (!docScript) throw new Error(viewport.name + ': owner document workflow script missing');
       await toggle.click();
