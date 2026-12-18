@@ -11,9 +11,17 @@ async function createCustomerShareLink(doc){
  const storage=client.storage.from('tcs-shared-documents');
  const {error:uploadError}=await storage.upload(path,new Blob([html],{type:'text/html;charset=utf-8'}),{contentType:'text/html',cacheControl:'0',upsert:false});
  if(uploadError)throw new Error('Could not securely prepare the customer document: '+uploadError.message);
- const {data:signed,error:signedError}=await storage.createSignedUrl(path,7*24*60*60);
- if(signedError||!signed?.signedUrl){await storage.remove([path]);throw new Error('Could not create a secure customer document link. Please try again.');}
- return {url:signed.signedUrl,path};
+ const {data:sessionData,error:sessionError}=await client.auth.getSession();
+ const accessToken=sessionData?.session?.access_token;
+ if(sessionError||!accessToken){await storage.remove([path]);throw new Error('Please sign in again before creating a customer document link.');}
+ let shareResponse,shareResult;
+ try{
+  shareResponse=await fetch('https://mbmacrujelwvwricreys.supabase.co/functions/v1/tcs-document-share',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'apikey':'sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur'},body:JSON.stringify({action:'create',path})});
+  shareResult=await shareResponse.json();
+ }catch(error){await storage.remove([path]);throw new Error('The secure link service could not be reached. Please try again.');}
+ if(!shareResponse.ok||!shareResult?.shareId){await storage.remove([path]);throw new Error(shareResult?.error||'Could not create a secure customer document link.');}
+ const shareUrl='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html?share='+encodeURIComponent(shareResult.shareId);
+ return {url:shareUrl,shareUrl,path,expiresAt:shareResult.expiresAt};
 }
 
 async function prepareCustomerDocumentEmail(doc,customerOverride){
@@ -21,7 +29,7 @@ async function prepareCustomerDocumentEmail(doc,customerOverride){
  if(!customer.email)throw new Error('Enter the customer email first.');
  const shareDoc={...doc,content:{...(doc.content||{}),customer}};
  const shared=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
- const link='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html#file='+encodeURIComponent(shared.url);
+ const link=shared.shareUrl||shared.url;
  const subject='Your '+(doc.doc_type||'document')+' from Turner Construction Services';
  const body='Hi '+(customer.name||'there')+',\n\nYour '+(doc.doc_type||'document').toLowerCase()+' is ready. Open the secure document here:\n'+link+'\n\nTurner Construction Services\nJoey Turner · 334-322-6149';
  window.location.href='mailto:'+encodeURIComponent(customer.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
@@ -39,7 +47,7 @@ async function openTextEstimate(doc,customerOverride){
  if(!doc?.id)throw new Error('Save this estimate before preparing its text link.');
  const shareDoc={...doc,content:{...(doc.content||{}),customer:{...customer,name,phone}}};
  const shared=await createCustomerShareLink({...shareDoc,created_at:shareDoc.created_at||new Date().toISOString()});
- const link='https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html#file='+encodeURIComponent(shared.url);
+ const link=shared.shareUrl||shared.url;
  const message='Hi '+name.split(/\s+/)[0]+', your estimate from Turner Construction Services is ready: '+link;
  window.location.href='sms:'+digits+'?body='+encodeURIComponent(message);
  return {link,phone:digits};
