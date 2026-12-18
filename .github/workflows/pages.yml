@@ -110,6 +110,11 @@ jobs:
           assert "tcsPushSubscriptionMatchesKey" in owner_html
           assert "A test alert has been sent" not in owner_html
           owner_docs = Path("owner-documents.js").read_text(encoding="utf-8")
+          assert "const preview=document.createElement('div')" in owner_docs
+          assert "slice(0,220)" in owner_docs
+          assert "'For '+customerName" in owner_docs
+          assert "reply.textContent='✉ REPLY';" in owner_html
+          assert "max-width:max-content!important" in owner_html
           customer_docs = Path("customer-documents.js").read_text(encoding="utf-8")
           assert "emailjs.com" not in owner_docs+customer_docs+owner_html+index_html
           assert "/api/v1.0/email/send" not in owner_docs+customer_docs+owner_html+index_html
