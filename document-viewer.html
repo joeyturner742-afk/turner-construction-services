@@ -47,11 +47,17 @@
    if(fileUrl.protocol!=='https:'||!['atkcqeeafsxrenuuwbbb.supabase.co','mbmacrujelwvwricreys.supabase.co'].includes(fileUrl.hostname)||!fileUrl.pathname.startsWith('/storage/v1/object/sign/tcs-shared-documents/customer-documents/'))throw new Error('This document link is not a valid Turner document link.');
    const response=await fetch(fileUrl.href,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
    if(!response.ok)throw new Error(response.status===404||response.status===400?'This document link has expired. Please contact Turner Construction Services for a new link.':'The secure document could not be loaded. Please try again.');
-   const contentType=response.headers.get('content-type')||'';
+   const contentType=(response.headers.get('content-type')||'').toLowerCase().split(';')[0].trim();
    const declaredSize=Number(response.headers.get('content-length')||0);
-   if(!contentType.toLowerCase().includes('text/html')||declaredSize>2*1024*1024)throw new Error('The document could not be verified.');
+   if(declaredSize>2*1024*1024)throw new Error('The document is too large to open.');
    documentMarkup=await response.text();
-   if(documentMarkup.length>2*1024*1024||!documentMarkup.toLowerCase().includes('<html'))throw new Error('The document file is invalid or too large.');
+   if(documentMarkup.length>2*1024*1024)throw new Error('The document is too large to open.');
+   // Signed storage responses can use application/octet-stream despite HTML object metadata.
+   // Verify the downloaded markup itself instead of rejecting it solely by MIME type.
+   const verifiedMarkup=documentMarkup.replace(/^\uFEFF/,'').trimStart().toLowerCase();
+   const isHtml=verifiedMarkup.startsWith('<!doctype html')||verifiedMarkup.startsWith('<html')||/^<!--[\s\S]*?<html\b/.test(verifiedMarkup);
+   const allowedType=!contentType||contentType==='text/html'||contentType==='application/octet-stream'||contentType==='text/plain';
+   if(!allowedType||!isHtml)throw new Error('The document could not be verified.');
   }
   manual.href='#';
   manual.textContent=downloadAllowed?'DOWNLOAD WORD DOCUMENT':'OLDER LINK — VIEW ONLY';
