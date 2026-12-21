@@ -90,7 +90,8 @@ jobs:
           assert "credentials:'omit'" in viewer
           assert "customer-documents/')" in viewer
           assert "redirect:'error'" in viewer
-          assert "contentType.toLowerCase().includes('text/html')" in viewer
+          assert "const isHtml=verifiedMarkup.startsWith('<!doctype html')" in viewer
+          assert "application/octet-stream" in viewer
           assert "document.getElementById('documentFrame').srcdoc=documentMarkup" in viewer
           assert "DOWNLOAD WORD DOCUMENT" in viewer
           assert 'sandbox=""' in viewer
