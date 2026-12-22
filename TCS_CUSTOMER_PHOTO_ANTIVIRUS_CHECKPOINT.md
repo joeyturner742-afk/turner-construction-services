@@ -10,7 +10,8 @@ Turner Construction Services only. BuildScope, customer estimate/email handling,
 - Supabase project: mbmacrujelwvwricreys
 - Private customer upload bucket: turner-customer-uploads
 - GitHub Actions workflow: `.github/workflows/scan-customer-photos.yml`
-- Workflow is now merged into the repository's default branch, `main`, so its hourly schedule is eligible to run.
+- Merged into the default branch `main` by PR #23 (merge commit `bd7c26e3aedb0e0f142ce97f9cd3232653274c3c`).
+- GitHub reports the workflow state as `active`; its hourly schedule is now configured on the default branch.
 - Repository Actions secrets configured: `TCS_SUPABASE_URL` and `TCS_SUPABASE_SERVICE_ROLE_KEY`. Secret values are never stored in source or printed.
 - Live Storage SELECT policy allows the Turner owner to read a customer attachment only when its request has `photo_scan_status='clean'`. Pending/infected attachments remain blocked. The owner-job-photo policy and public gallery policy were left unchanged.
 
@@ -29,10 +30,13 @@ Turner Construction Services only. BuildScope, customer estimate/email handling,
 - ClamAV 1.5.5 installed and loaded three signature databases; signature refresh succeeded.
 - EICAR self-test passed.
 - Eight actual customer photos across four existing requests were scanned clean.
-- A live database query confirmed all four requests now have `photo_scan_status='clean'` (1, 1, 5, and 1 photos respectively).
+- A live database query confirmed all four requests have `photo_scan_status='clean'` (1, 1, 5, and 1 photos respectively).
 - Live Storage policy definition was re-read after applying it.
-- Anonymous and non-owner access checks were previously denied. Owner positive-access verification and a new-upload-through-the-hourly-workflow test remain to be confirmed.
-- The first push-triggered workflow run on `main` must be checked after this checkpoint update. Hourly schedule activation must not be described as fully verified until a scheduled run is observed.
+- Authenticated owner access test returned all 8 clean customer objects.
+- Authenticated non-owner access test returned 0 customer objects.
+- Anonymous access test returned 0 customer objects.
+- The first scheduled run on the default branch has not yet been observed in this verification session. Do not claim the hourly cycle itself has been observed until its scheduled run succeeds.
+- A new customer upload has not yet been submitted as a controlled end-to-end test; the scanner is configured to process new pending uploads on its hourly run.
 
 ## Preservation
 - No existing customer photo objects were deleted, moved, or rewritten.
