@@ -121,6 +121,10 @@ const { chromium } = require('playwright');
       if (!(await page.locator('#saveSiteContentTop').count())) {
         throw new Error(viewport.name + ': visible top-of-editor Save Website Changes control is missing');
       }
+      const documentSource = require('fs').readFileSync(require('path').join(process.cwd(), 'owner-documents.js'), 'utf8');
+      for (const required of ["b('COPY ESTIMATE',()=>editor(doc,null,null,true)", "existing?.id&&!copyMode", "status:copyMode?'Draft'", "job_id:copyMode?null"]) {
+        if (!documentSource.includes(required)) throw new Error(viewport.name + ': safe copy-as-new-draft estimate workflow is incomplete: ' + required);
+      }
 
       await reopenOwnerMenu();
       await categories.nth(0).click();
