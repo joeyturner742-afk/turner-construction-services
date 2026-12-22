@@ -158,6 +158,10 @@ const { chromium } = require('playwright');
           await page.locator('#ownerSettings #ownerPasswordForm').count()) {
         throw new Error(viewport.name + ': password form is not isolated in the Security view');
       }
+      if (!(await page.locator('#ownerSecurity #ownerPasskeyCard').count()) ||
+          await page.locator('#ownerSettings #ownerPasskeyCard').count()) {
+        throw new Error(viewport.name + ': passkey enrollment is not isolated in the Security view');
+      }
       await reopenOwnerMenu();
       await page.getByRole('button', { name: 'Appearance', exact: true }).click();
       await page.waitForFunction(() => !document.getElementById('ownerSettings')?.classList.contains('hidden'));
