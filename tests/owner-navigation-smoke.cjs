@@ -100,7 +100,7 @@ const { chromium } = require('playwright');
       // Password controls must live only in Security, not Appearance.
       await reopenOwnerMenu();
       await categories.nth(5).click();
-      await page.locator('[data-owner-target="ownerSecurity"]').click();
+      await page.locator('[data-owner-target="ownerSecurity"]').first().click();
       await page.waitForFunction(() => !document.getElementById('ownerSecurity')?.classList.contains('hidden'));
       if (!(await page.locator('#ownerSecurity #ownerPasswordForm').count()) ||
           await page.locator('#ownerSettings #ownerPasswordForm').count()) {
