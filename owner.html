@@ -790,11 +790,12 @@ function showOwnerView(id,skipHistory=false){
  const viewIds=['ownerLanding','dashboardHome','ownerCalendar','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings','ownerSecurity'];
  const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
  if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current==='ownerLanding'?'ownerCalendar':current);
+ if(id==='ownerCalendar'&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
  viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
  const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='ownerCalendar');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
- if(id==='ownerCalendar'&&currentUser&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
+
  if(id==='customerRequestsPanel')setMailFolder('inbox');
  if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
  if(id==='gallery')loadGallery();
