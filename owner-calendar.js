@@ -65,7 +65,8 @@ function setupInk(){
  canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(textMode){const p=point(e),value=window.prompt('Type the text to place on your calendar drawing:');if(value&&value.trim()){strokes.push({type:'text',text:value.trim().slice(0,500),x:p[0],y:p[1]});redraw();}return;}drawing=true;canvas.setPointerCapture(e.pointerId);current={erase,points:[point(e)]};strokes.push(current);redraw();});
  canvas.addEventListener('pointermove',e=>{if(!drawing||!current)return;e.preventDefault();current.points.push(point(e));redraw();});
  const stop=()=>{drawing=false;current=null;};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
- $('tcsCalText').onclick=()=>{textMode=true;erase=false;$('tcsCalText').classList.remove('secondary');$('tcsCalPen').classList.add('secondary');$('tcsCalEraser').classList.add('secondary');};\n $('tcsCalPen').onclick=()=>{textMode=false;erase=false;$('tcsCalText').classList.add('secondary');$('tcsCalPen').classList.remove('secondary');$('tcsCalEraser').classList.add('secondary');};
+ $('tcsCalText').onclick=()=>{textMode=true;erase=false;$('tcsCalText').classList.remove('secondary');$('tcsCalPen').classList.add('secondary');$('tcsCalEraser').classList.add('secondary');};
+ $('tcsCalPen').onclick=()=>{textMode=false;erase=false;$('tcsCalText').classList.add('secondary');$('tcsCalPen').classList.remove('secondary');$('tcsCalEraser').classList.add('secondary');};
  $('tcsCalEraser').onclick=()=>{textMode=false;erase=true;$('tcsCalText').classList.add('secondary');$('tcsCalEraser').classList.remove('secondary');$('tcsCalPen').classList.add('secondary');};
  $('tcsCalClearInk').onclick=()=>{strokes=[];redraw();};
  $('tcsCalUndo').onclick=()=>{strokes.pop();redraw();};
