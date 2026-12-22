@@ -82,7 +82,9 @@ jobs:
           assert "localStorage.getItem('tcs_owner_locked')==='1'" in owner_html
           assert "window.addEventListener('storage'" in owner_html
           assert "shouldCreateUser:false" in owner_html
-          assert "emailRedirectTo:window.location.origin+window.location.pathname" in owner_html
+          assert "emailRedirectTo:'https://joeyturner742-afk.github.io/turner-construction-services/owner.html'" in owner_html
+          assert manifest.get("start_url") == "https://joeyturner742-afk.github.io/turner-construction-services/"
+          assert manifest.get("scope") == "https://joeyturner742-afk.github.io/turner-construction-services/"
           assert "Only open it on your own device." in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
           assert "get('file')" in viewer
