@@ -68,6 +68,56 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': accordion did not keep one section open');
       }
 
+      // Verify each document type opens a focused view and only its matching create action.
+      for (const [type, heading, visibleButton, hiddenButton] of [
+        ['Estimate', 'My Estimates', '#newEstimate', '#newReceipt'],
+        ['Receipt', 'My Receipts', '#newReceipt', '#newEstimate'],
+        ['Contract', 'My Contracts', '#newContract', '#newInvoice'],
+        ['Invoice', 'My Invoices', '#newInvoice', '#newContract'],
+        ['Change Order', 'My Change Orders', '#newChangeOrder', '#newInvoice']
+      ]) {
+        await page.locator('[data-owner-target="ownerDocuments"][data-doc-type="' + type + '"]').click();
+        await page.waitForFunction(expected => {
+          const panel = document.getElementById('ownerDocuments');
+          return panel && !panel.classList.contains('hidden') && panel.querySelector('.top-actions h2')?.textContent === expected;
+        }, heading);
+        if (!(await page.locator(visibleButton).isVisible()) || await page.locator(hiddenButton).isVisible()) {
+          throw new Error(viewport.name + ': document controls did not filter correctly for ' + type);
+        }
+      }
+      await page.locator('[data-owner-target="ownerDocuments"][data-doc-type="all"]').click();
+      if (!(await page.locator('#newEstimate').isVisible()) || !(await page.locator('#newReceipt').isVisible())) {
+        throw new Error(viewport.name + ': All Documents did not restore all creation controls');
+      }
+
+      // Password controls must live only in Security, not Appearance.
+      await categories.nth(5).click();
+      await page.locator('[data-owner-target="ownerSecurity"]').click();
+      await page.waitForFunction(() => !document.getElementById('ownerSecurity')?.classList.contains('hidden'));
+      if (!(await page.locator('#ownerSecurity #ownerPasswordForm').count()) ||
+          await page.locator('#ownerSettings #ownerPasswordForm').count()) {
+        throw new Error(viewport.name + ': password form is not isolated in the Security view');
+      }
+      await page.locator('[data-owner-target="ownerSettings"]').click();
+      await page.waitForFunction(() => !document.getElementById('ownerSettings')?.classList.contains('hidden'));
+      if (!(await page.locator('#ownerSettings [data-theme="light"]').count()) ||
+          await page.locator('#ownerSettings #ownerPasswordForm').count()) {
+        throw new Error(viewport.name + ': Appearance view is missing theme controls or still contains password controls');
+      }
+      const categorySource = require('fs').readFileSync(require('path').join(process.cwd(), 'owner.html'), 'utf8');
+      const allowedCategories = "['Decks','Porches','Decks & Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects']";
+      if ((categorySource.match(new RegExp(allowedCategories.replace(/[.*+?^${}()|[\]\\]/g, '\\      const docs = categories.nth(2);
+      await docs.click();
+      if (await docs.getAttribute('aria-expanded') !== 'true' || await categories.nth(1).getAttribute('aria-expanded') !== 'false') {
+        throw new Error(viewport.name + ': accordion did not keep one section open');
+      }
+'), 'g')) || []).length < 2) {
+        throw new Error(viewport.name + ': photo category editor options and validation do not both preserve legacy categories');
+      }
+      if (!(await page.locator('#saveSiteContentTop').count())) {
+        throw new Error(viewport.name + ': visible top-of-editor Save Website Changes control is missing');
+      }
+
       await categories.nth(1).click();
       await page.locator('[data-owner-target="customerContactsView"]').click();
       await page.waitForFunction(() => !document.getElementById('customerContactsView')?.classList.contains('hidden'));
