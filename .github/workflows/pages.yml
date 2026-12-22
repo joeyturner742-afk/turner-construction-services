@@ -107,7 +107,7 @@ jobs:
           assert "owner-status" in Path("owner-documents.js").read_text(encoding="utf-8")
           calendar_source = Path("owner-calendar.js").read_text(encoding="utf-8")
           assert "turner_owner_calendar_events" in calendar_source
-          assert "tcsCalCanvas" in calendar_source and "CLEAR WRITING" in calendar_source and "ERASER" in calendar_source
+          assert "tcsCalCanvas" in calendar_source and "CLEAR WRITING" in calendar_source and "ERASER" in calendar_source and "TYPED TEXT" in calendar_source
           assert "turner_owner_calendar_events" in Path("supabase/migrations/20261222000300_create_turner_owner_calendar_events.sql").read_text(encoding="utf-8")
           assert "private.is_turner_owner_account()" in Path("supabase/migrations/20261222000300_create_turner_owner_calendar_events.sql").read_text(encoding="utf-8")
           assert "ownerCalendar" in owner_html and "owner-calendar.js" in owner_html
@@ -359,6 +359,7 @@ jobs:
           grep -Fq 'turner_owner_calendar_events' /tmp/tcs-owner-calendar.js
           grep -Fq 'SAVE TO CALENDAR' /tmp/tcs-owner-calendar.js
           grep -Fq 'CLEAR WRITING' /tmp/tcs-owner-calendar.js
+          grep -Fq 'TYPED TEXT' /tmp/tcs-owner-calendar.js
           grep -Fq 'selectedType' /tmp/tcs-owner-documents.js
           grep -Fq 'COPY ESTIMATE' /tmp/tcs-owner-documents.js
           grep -Fq 'copyMode' /tmp/tcs-owner-documents.js
