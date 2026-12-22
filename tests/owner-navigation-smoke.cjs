@@ -22,8 +22,8 @@ const { chromium } = require('playwright');
 
       // Simulate the authenticated presentation only. No customer records are accessed or changed.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
-      await page.waitForFunction(() => document.getElementById('dashboardHome') && !document.getElementById('dashboardHome').classList.contains('hidden') && document.getElementById('ownerLanding')?.classList.contains('hidden'));
-      if (!(await page.locator('#dashboardHome').isVisible())) throw new Error(viewport.name + ': dashboard summary is not the default owner landing page');
+      await page.waitForFunction(() => document.getElementById('ownerCalendar') && !document.getElementById('ownerCalendar').classList.contains('hidden') && document.getElementById('dashboardHome')?.classList.contains('hidden') && document.getElementById('ownerLanding')?.classList.contains('hidden'));
+      if (!(await page.locator('#ownerCalendar').isVisible())) throw new Error(viewport.name + ': Work Calendar is not the default owner landing page');
       if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': old dashboard header is still visible');
@@ -269,7 +269,7 @@ const { chromium } = require('playwright');
         throw new Error('mobile: horizontal overflow detected');
       }
       if (errors.length) throw new Error(viewport.name + ': JavaScript errors: ' + errors.join('; '));
-      console.log(viewport.name + ': private-state gate, dashboard landing, six-section drawer, contact editor, accordion, navigation, Back, outside tap, Escape, new-job shortcut, lock, and responsive layout passed');
+      console.log(viewport.name + ': private-state gate, calendar landing, six-section drawer, contact editor, accordion, navigation, Back, outside tap, Escape, new-job shortcut, lock, and responsive layout passed');
       await page.close();
     }
   } finally {
