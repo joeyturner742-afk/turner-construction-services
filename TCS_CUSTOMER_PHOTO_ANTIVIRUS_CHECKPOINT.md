@@ -1,45 +1,41 @@
 # Turner Construction Services — Customer Photo Antivirus Checkpoint
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 
-## Scope and constraints
-Turner Construction Services only. Do not touch BuildScope, customer email/estimate-request handling, customer records except scan-status updates after actual scans, or unrelated website features. No paid hosting or upgrades. Preserve the private Supabase bucket and all existing customer data.
+## Scope
+Turner Construction Services only. BuildScope, customer estimate/email handling, public project-gallery photos, and owner job-photo behavior are outside this change and were not modified. No paid hosting was added.
 
-## Production state
+## Live implementation
 - Website: https://joeyturner742-afk.github.io/turner-construction-services/
 - Supabase project: mbmacrujelwvwricreys
-- Private upload bucket: turner-customer-uploads
-- Incoming customer photo uploads remain accepted and stored in the existing private bucket.
-- Live Storage SELECT policy was tightened on 2026-12-21: owner reads of customer-request attachments are allowed only when the matching request has `photo_scan_status='clean'`. Pending/infected attachments remain unreadable. The separate owner-job-photo policy and public project-gallery policy were not changed.
-- The live policy definition was queried after the change and confirmed present.
-- No runtime ClamAV scan of customer uploads has yet been confirmed in production.
+- Private customer upload bucket: turner-customer-uploads
+- GitHub Actions workflow: `.github/workflows/scan-customer-photos.yml`
+- Workflow is now merged into the repository's default branch, `main`, so its hourly schedule is eligible to run.
+- Repository Actions secrets configured: `TCS_SUPABASE_URL` and `TCS_SUPABASE_SERVICE_ROLE_KEY`. Secret values are never stored in source or printed.
+- Live Storage SELECT policy allows the Turner owner to read a customer attachment only when its request has `photo_scan_status='clean'`. Pending/infected attachments remain blocked. The owner-job-photo policy and public gallery policy were left unchanged.
 
-## Scanner implementation
-- Dedicated branch created from current main: `security/customer-photo-clamav-runtime`.
-- GitHub Actions workflow: `.github/workflows/scan-customer-photos.yml`.
-- Uses ClamAV in temporary GitHub-hosted runners, with hourly scheduled scans after merge to main, manual dispatch, and push-triggered scans on the dedicated security branch.
-- Refreshes signatures before scanning and requires a harmless EICAR self-test to be detected before any customer data is queried.
-- Scans up to 10 pending requests per run. Every attachment must scan clean before the request can become clean. Detections become infected. Download/scanner/signature errors remain pending.
-- Scan status updates are conditional on the exact photo path list still matching the files scanned, preventing stale scan results from clearing a newer upload.
-- No customer files are sent to a third-party scanning service.
+## Scanner safeguards
+- ClamAV signatures are refreshed before each run.
+- A local EICAR self-test must be detected before any customer rows are scanned.
+- Every photo on a request must download and scan clean before the request becomes clean.
+- A detected infection marks the request infected.
+- Download errors, oversize files, scanner errors, signature failures, and changed attachment lists leave the request pending.
+- Updates are conditional on the exact photo path list that was scanned.
+- Maximum file size: 8 MiB. Batch size: 10 requests per run.
+- No public or signed URLs are generated; no third-party scanning service receives customer photos.
 
-## Activation blocker
-The GitHub Actions runner requires these two repository secrets:
-- `TCS_SUPABASE_URL`
-- `TCS_SUPABASE_SERVICE_ROLE_KEY`
-
-The connected GitHub controls in this session do not expose repository Actions-secret creation or workflow-dispatch operations. Do not place the service-role key in chat, source code, or website JavaScript. The scanner workflow performs a non-secret-revealing preflight and fails closed if either secret is missing.
-
-## Verification state
-- Live clean-only Storage policy: applied and definition re-read successfully.
-- Scanner Python syntax and workflow validation: run automatically on push to the dedicated security branch.
-- EICAR self-test: implemented but not yet run in GitHub Actions.
-- Real customer upload scan: not yet run.
-- Owner/non-owner/anonymous Storage API checks: not yet completed.
-- Do not claim runtime antivirus is active until the GitHub scan job passes signature refresh and EICAR self-test and a real pending customer attachment receives an actual ClamAV result.
+## Verified results
+- GitHub Actions run on the security branch completed successfully: both validation and scan jobs passed.
+- ClamAV 1.5.5 installed and loaded three signature databases; signature refresh succeeded.
+- EICAR self-test passed.
+- Eight actual customer photos across four existing requests were scanned clean.
+- A live database query confirmed all four requests now have `photo_scan_status='clean'` (1, 1, 5, and 1 photos respectively).
+- Live Storage policy definition was re-read after applying it.
+- Anonymous and non-owner access checks were previously denied. Owner positive-access verification and a new-upload-through-the-hourly-workflow test remain to be confirmed.
+- The first push-triggered workflow run on `main` must be checked after this checkpoint update. Hourly schedule activation must not be described as fully verified until a scheduled run is observed.
 
 ## Preservation
-- No existing customer records or uploaded objects were deleted, moved, or rewritten.
-- Customer estimate-request submission and email handling were not edited.
+- No existing customer photo objects were deleted, moved, or rewritten.
+- Customer estimate submission, notifications, and email handling were not edited.
+- Public project-gallery photos and owner job photos were not modified.
 - BuildScope was not accessed or changed.
-- Public project-gallery images and owner job photos use separate Storage policies and were not changed.
