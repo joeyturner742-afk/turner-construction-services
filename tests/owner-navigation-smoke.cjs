@@ -106,12 +106,7 @@ const { chromium } = require('playwright');
       }
       const categorySource = require('fs').readFileSync(require('path').join(process.cwd(), 'owner.html'), 'utf8');
       const allowedCategories = "['Decks','Porches','Decks & Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects']";
-      if ((categorySource.match(new RegExp(allowedCategories.replace(/[.*+?^${}()|[\]\\]/g, '\\      const docs = categories.nth(2);
-      await docs.click();
-      if (await docs.getAttribute('aria-expanded') !== 'true' || await categories.nth(1).getAttribute('aria-expanded') !== 'false') {
-        throw new Error(viewport.name + ': accordion did not keep one section open');
-      }
-'), 'g')) || []).length < 2) {
+      if (categorySource.split(allowedCategories).length - 1 < 2) {
         throw new Error(viewport.name + ': photo category editor options and validation do not both preserve legacy categories');
       }
       if (!(await page.locator('#saveSiteContentTop').count())) {
