@@ -97,6 +97,23 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': All Documents did not restore all creation controls');
       }
 
+      // Verify the private calendar navigation and touch-writing editor without saving test data.
+      await reopenOwnerMenu();
+      await page.locator('[data-owner-target="ownerCalendar"]').click();
+      await page.waitForFunction(() => {
+        const panel = document.getElementById('ownerCalendar');
+        return panel && !panel.classList.contains('hidden') && document.getElementById('tcsCalGrid');
+      });
+      if (!(await page.locator('#ownerCalendar .cal-day').count()) || !(await page.locator('#ownerCalendar').isVisible())) {
+        throw new Error(viewport.name + ': full-screen owner calendar did not render');
+      }
+      await page.locator('#tcsCalAdd').click();
+      if (!(await page.locator('#tcsCalEditor').isVisible()) || !(await page.locator('#tcsCalCanvas').count()) ||
+          !(await page.locator('#tcsCalContact option').count())) {
+        throw new Error(viewport.name + ': calendar editor, handwriting area, or saved-contact selector is missing');
+      }
+      await page.locator('#tcsCalClose').click();
+
       // Password controls must live only in Security, not Appearance.
       await reopenOwnerMenu();
       await categories.nth(5).click();
