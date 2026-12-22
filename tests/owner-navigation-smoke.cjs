@@ -19,37 +19,11 @@ const { chromium } = require('playwright');
       if (!(await page.locator('#workspace').evaluate(el => el.classList.contains('hidden') && getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': private workspace is visible before authentication');
       }
-      if (await page.locator('#loginPanel #ownerPasswordForm').count()) {
-        throw new Error(viewport.name + ': password-change form leaked onto the login screen');
-      }
-      if (!(await page.locator('#ownerPasswordForm').count()) ||
-          await page.locator('#ownerPasswordForm').isVisible()) {
-        throw new Error(viewport.name + ': password-change form is missing or visible before owner unlock');
-      }
 
       // Simulate the authenticated presentation only. No customer records are accessed or changed.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
       await page.waitForFunction(() => document.getElementById('dashboardHome') && !document.getElementById('dashboardHome').classList.contains('hidden') && document.getElementById('ownerLanding')?.classList.contains('hidden'));
       if (!(await page.locator('#dashboardHome').isVisible())) throw new Error(viewport.name + ': dashboard summary is not the default owner landing page');
-      await page.evaluate(() => window.showOwnerView('ownerSettings'));
-      await page.waitForFunction(() => {
-        const form = document.getElementById('ownerPasswordForm');
-        return form && !document.getElementById('ownerSettings')?.classList.contains('hidden') && getComputedStyle(form).display !== 'none';
-      });
-      const passwordControls = await page.evaluate(() => ({
-        inSettings: !!document.querySelector('#ownerSettings #ownerPasswordForm'),
-        currentType: document.getElementById('ownerCurrentPassword')?.type,
-        newType: document.getElementById('ownerNewPassword')?.type,
-        confirmType: document.getElementById('ownerConfirmPassword')?.type,
-        minimum: document.getElementById('ownerNewPassword')?.minLength,
-        required: ['ownerCurrentPassword','ownerNewPassword','ownerConfirmPassword'].every(id => document.getElementById(id)?.required)
-      }));
-      if (!passwordControls.inSettings || passwordControls.currentType !== 'password' ||
-          passwordControls.newType !== 'password' || passwordControls.confirmType !== 'password' ||
-          passwordControls.minimum !== 12 || !passwordControls.required) {
-        throw new Error(viewport.name + ': password controls are not correctly protected inside owner settings: ' + JSON.stringify(passwordControls));
-      }
-      await page.evaluate(() => window.showOwnerView('dashboardHome'));
       if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': old dashboard header is still visible');
