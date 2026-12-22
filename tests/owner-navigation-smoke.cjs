@@ -123,6 +123,10 @@ const { chromium } = require('playwright');
       }
 
       await reopenOwnerMenu();
+      await categories.nth(0).click();
+      await page.locator('[data-owner-target="dashboardHome"]').click();
+      await page.waitForFunction(() => !document.getElementById('dashboardHome')?.classList.contains('hidden'));
+      await reopenOwnerMenu();
       await categories.nth(1).click();
       await page.locator('[data-owner-target="customerContactsView"]').click();
       await page.waitForFunction(() => !document.getElementById('customerContactsView')?.classList.contains('hidden'));
