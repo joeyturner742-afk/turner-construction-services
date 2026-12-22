@@ -133,7 +133,7 @@ body.owner-menu-open{overflow:hidden}
 <div id="workspace" class="hidden">
 <section class="panel">
  <div class="top-actions"><div><h1>Owner Dashboard</h1><p id="signedInAs" class="meta"></p></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="secondary hidden" id="ownerBackButton" type="button">← Back</button><button type="button" class="job-photo-button" id="newJobPhotosTop">＋ New Job &amp; Photos</button><button class="danger" id="lockDashboardQuick" type="button">🔒 LOCK</button><button class="secondary" id="ownerMenuToggle" type="button">☰ MENU</button></div></div>
- <section id="ownerSettings" class="owner-settings hidden"><h2>Account &amp; Settings</h2><p class="meta">Choose how your private dashboard looks. These preferences are saved on this device.</p><h3>SCREEN APPEARANCE</h3><div class="theme-controls"><button type="button" class="secondary" data-theme="light">☀ Light</button><button type="button" class="secondary" data-theme="dark">🌙 Dark</button><button type="button" class="secondary" data-theme="compact">▤ Compact</button></div><p class="meta" id="themeStatus">Light appearance selected.</p><p class="meta">Locking the dashboard does not erase saved customer requests, contacts, photos or documents.</p><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
+ <section id="ownerSettings" class="owner-settings hidden"><h2>Account &amp; Settings</h2><p class="meta">These controls are available only after you unlock the private owner dashboard.</p><section class="settings-card" id="ownerPasswordCard" aria-labelledby="ownerPasswordHeading"><h3 id="ownerPasswordHeading">CHANGE OWNER PASSWORD</h3><p>Change the password for your existing Turner owner account. This does not create customer accounts or change anyone else’s access. Your current password is required.</p><form id="ownerPasswordForm" autocomplete="off"><label for="ownerCurrentPassword">CURRENT PASSWORD</label><input id="ownerCurrentPassword" type="password" autocomplete="current-password" required><label for="ownerNewPassword">NEW PASSWORD</label><input id="ownerNewPassword" type="password" autocomplete="new-password" minlength="12" required><label for="ownerConfirmPassword">CONFIRM NEW PASSWORD</label><input id="ownerConfirmPassword" type="password" autocomplete="new-password" minlength="12" required><button class="secondary" id="ownerChangePasswordButton" type="submit">CHANGE MY PASSWORD</button><p class="meta" id="ownerPasswordStatus" role="status" aria-live="polite"></p></form></section><h3>SCREEN APPEARANCE</h3><div class="theme-controls"><button type="button" class="secondary" data-theme="light">☀ Light</button><button type="button" class="secondary" data-theme="dark">🌙 Dark</button><button type="button" class="secondary" data-theme="compact">▤ Compact</button></div><p class="meta" id="themeStatus">Light appearance selected.</p><p class="meta">Locking the dashboard does not erase saved customer requests, contacts, photos or documents.</p><button class="secondary" id="refreshAll">REFRESH DASHBOARD</button><button class="secondary" id="signOut">LOCK DASHBOARD</button><button class="danger" id="fullSignOutTop">FULL SIGN OUT</button></section>
 </section>
 <input id="newJobPhotoFiles" type="file" accept="image/*" multiple hidden>
 
@@ -881,6 +881,56 @@ window.addEventListener('pagehide',()=>{if(currentUser)lockOwnerAccess();});
 // Re-apply the lock if the browser restores this page from its back/forward cache.
 window.addEventListener('pageshow',()=>{if(localStorage.getItem('tcs_owner_locked')==='1')showLocked();});
 window.addEventListener('storage',event=>{if(event.key==='tcs_owner_locked'&&event.newValue==='1'&&currentUser){showLocked();if(ownerRequestChannel){const channel=ownerRequestChannel;ownerRequestChannel=null;client.removeChannel(channel);}}});
+async function changeTurnerOwnerPassword(event){
+ event.preventDefault();
+ const form=document.getElementById('ownerPasswordForm');
+ const button=document.getElementById('ownerChangePasswordButton');
+ const status=document.getElementById('ownerPasswordStatus');
+ const current=document.getElementById('ownerCurrentPassword').value;
+ const next=document.getElementById('ownerNewPassword').value;
+ const confirm=document.getElementById('ownerConfirmPassword').value;
+ if(!form||!button||!status)return;
+ if(button.disabled)return;
+ if(!current||!next||!confirm){status.textContent='Enter all three password fields.';return;}
+ if(next.length<12){status.textContent='Use at least 12 characters for your new password.';return;}
+ if(next!==confirm){status.textContent='The new passwords do not match.';return;}
+ if(next===current){status.textContent='Choose a new password different from your current one.';return;}
+ button.disabled=true;status.textContent='Verifying your owner account…';
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  const sessionUser=sessionData?.session?.user;
+  if(sessionError||!sessionUser||(sessionUser.email||'').toLowerCase()!==OWNER_EMAIL||(currentUser?.email||'').toLowerCase()!==OWNER_EMAIL){
+   throw new Error('Your private owner session is not verified. Lock the dashboard and sign in again.');
+  }
+  const {data:userData,error:userError}=await client.auth.getUser();
+  if(userError||!userData?.user||(userData.user.email||'').toLowerCase()!==OWNER_EMAIL){
+   throw new Error('Owner verification failed. Please sign in again.');
+  }
+  status.textContent='Confirming your current password…';
+  const {data:reauthData,error:reauthError}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password:current});
+  if(reauthError||!reauthData?.user||(reauthData.user.email||'').toLowerCase()!==OWNER_EMAIL){
+   throw new Error('Your current password was not accepted. Your password has not been changed.');
+  }
+  status.textContent='Saving your new password…';
+  const {data:updateData,error:updateError}=await client.auth.updateUser({password:next});
+  if(updateError)throw updateError;
+  if(!updateData?.user||(updateData.user.email||'').toLowerCase()!==OWNER_EMAIL){
+   throw new Error('The password update could not be confirmed. Please sign in and check before trying again.');
+  }
+  currentUser=updateData.user;
+  form.reset();
+  status.textContent='Your owner password was changed successfully. Your current dashboard session remains signed in.';
+ }catch(error){
+  status.textContent=error?.message||'The password could not be changed. Please try again.';
+  document.getElementById('ownerCurrentPassword').value='';
+  document.getElementById('ownerNewPassword').value='';
+  document.getElementById('ownerConfirmPassword').value='';
+ }finally{
+  button.disabled=false;
+ }
+}
+document.getElementById('ownerPasswordForm')?.addEventListener('submit',changeTurnerOwnerPassword);
+
 async function fullOwnerSignOut(){if(ownerRequestChannel){await client.removeChannel(ownerRequestChannel);ownerRequestChannel=null;}localStorage.removeItem('tcs_owner_locked');await client.auth.signOut();showSignedOut('You have fully signed out. Your next sign-in will require the secure email link.');}
 document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
 document.getElementById('lockDashboardQuick').addEventListener('click',lockOwnerAccess);
