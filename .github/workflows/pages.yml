@@ -85,6 +85,13 @@ jobs:
           assert "private owner-only preview" in owner_html
           assert "VAPID_PRIVATE_KEY" not in owner_html+index_html
           assert "const OWNER_EMAIL='joeyturner742@gmail.com';" in owner_html
+          assert "@supabase/supabase-js@2.105.0" in owner_html
+          assert "experimental:{passkey:true}" in owner_html
+          assert "client.auth.signInWithPasskey()" in owner_html
+          assert "client.auth.registerPasskey()" in owner_html
+          assert "client.auth.passkey.list()" in owner_html
+          assert "This passkey is not registered to the authorized Turner owner account." in owner_html
+          assert "No passkey was added." in owner_html
           assert "localStorage.setItem('tcs_owner_locked','1')" in owner_html
           assert "localStorage.getItem('tcs_owner_locked')==='1'" in owner_html
           assert "window.addEventListener('storage'" in owner_html
