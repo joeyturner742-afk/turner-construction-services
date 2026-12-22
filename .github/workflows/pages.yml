@@ -338,6 +338,8 @@ jobs:
           grep -Fq 'sandbox=""' /tmp/tcs-document-viewer.html
           grep -Fq 'ownerSecurity' /tmp/tcs-owner-navigation.js
           grep -Fq 'selectedType' /tmp/tcs-owner-documents.js
+          grep -Fq 'COPY ESTIMATE' /tmp/tcs-owner-documents.js
+          grep -Fq 'copyMode' /tmp/tcs-owner-documents.js
           grep -Fq 'saveSiteContentTop' /tmp/tcs-owner-site-editor.js
           grep -Fq 'Piers & Docks' /tmp/tcs-owner.html
           grep -Fq 'Boathouses' /tmp/tcs-owner.html
