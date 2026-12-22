@@ -14,6 +14,10 @@ function reply(data: unknown, status = 200) {
     "Vary": "Origin", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"
   }});
 }
+async function contentHash(content: unknown) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(content || {})));
+  return Array.from(new Uint8Array(bytes)).map((value) => value.toString(16).padStart(2, "0")).join("");
+}
 function validSignature(value: unknown) {
   return typeof value === "string" && value.length <= 180000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(value);
 }
@@ -50,7 +54,7 @@ Deno.serve(async (req: Request) => {
       if (!Number.isFinite(total) || total < 0 || Math.round(total * 100) !== Math.round(Number(body.expectedTotal) * 100)) return reply({ error: "The estimate total changed. Reopen the estimate and create a new customer link." }, 409);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await admin.from("tcs_document_shares").insert({
-        storage_path: path, expires_at: expiresAt, document_id: documentId, expected_total: total, document_updated_at: doc.updated_at,
+        storage_path: path, expires_at: expiresAt, document_id: documentId, expected_total: total, document_updated_at: doc.updated_at, document_content_hash: await contentHash(doc.content),
         customer_name: String(doc.content?.customer?.name || "").slice(0,160)
       }).select("id").single();
       if (error || !data?.id) return reply({ error: "A secure signing link could not be created." }, 500);
@@ -71,7 +75,7 @@ Deno.serve(async (req: Request) => {
       const { data: doc } = await admin.from("turner_customer_documents").select("id,doc_type,content,title,updated_at").eq("id", share.document_id).maybeSingle();
       if (!doc || doc.doc_type !== "Estimate") return reply({ error: "The estimate associated with this link is unavailable." }, 404);
       if (action === "customer-sign") {
-        if (doc.updated_at !== share.document_updated_at) return reply({ error: "This estimate was changed after the link was created. Ask Turner Construction Services for an updated estimate link." }, 409);
+        if (await contentHash(doc.content) !== share.document_content_hash) return reply({ error: "This estimate was changed after the link was created. Ask Turner Construction Services for an updated estimate link." }, 409);
         if (share.customer_signature) return reply({ error: "This estimate has already been signed by the customer." }, 409);
         const name = String(body.name || "").trim().slice(0,160);
         const agreedTotal = Number(body.agreedTotal);
@@ -98,8 +102,8 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(documentId)) return reply({ error: "The estimate reference is invalid." }, 400);
       const { data: share } = await admin.from("tcs_document_shares").select("id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,expires_at,document_updated_at").eq("document_id", documentId).not("customer_signature", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (!share) return reply({ error: "No customer-signed estimate is waiting for your signature." }, 404);
-      const { data: currentDoc } = await admin.from("turner_customer_documents").select("updated_at").eq("id", documentId).maybeSingle();
-      if (!share.owner_signature && currentDoc?.updated_at !== share.document_updated_at) return reply({ error: "This estimate was changed after the customer signed it. Do not countersign it; send the customer a new estimate link for approval." }, 409);
+      const { data: currentDoc } = await admin.from("turner_customer_documents").select("content").eq("id", documentId).maybeSingle();
+      if (!share.owner_signature && (!currentDoc || await contentHash(currentDoc.content) !== share.document_content_hash)) return reply({ error: "This estimate was changed after the customer signed it. Do not countersign it; send the customer a new estimate link for approval." }, 409);
       if (action === "owner-sign") {
         if (share.owner_signature) return reply({ error: "You have already countersigned this estimate." }, 409);
         if (!validSignature(body.signature)) return reply({ error: "Draw your signature before saving." }, 400);
