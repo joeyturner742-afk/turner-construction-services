@@ -119,7 +119,7 @@ async function deleteEvent(){
  const result=await client.from('turner_owner_calendar_events').delete().eq('id',editing).eq('owner_id',currentUser.id);
  if(result.error){$('tcsCalStatus').textContent='Could not delete: '+result.error.message;return;}closeEditor();await load();
 }
-window.TCSCalendarLoad=()=>{mount();return loadContacts().then(load);};
-window.TCSCalendarInit=()=>{mount();loadContacts().then(load);};
+window.TCSCalendarLoad=()=>{mount();return currentUser?loadContacts().then(load):load();};
+window.TCSCalendarInit=()=>{mount();if(currentUser)loadContacts().then(load);else if($('tcsCalGrid'))$('tcsCalGrid').textContent='Unlock your private owner dashboard to use the calendar.';};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>window.TCSCalendarInit(),{once:true});else window.TCSCalendarInit();
 })();
