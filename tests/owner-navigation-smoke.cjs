@@ -69,6 +69,8 @@ const { chromium } = require('playwright');
       }
 
       // Verify each document type opens a focused view and only its matching create action.
+      const reopenOwnerMenu = async () => { await toggle.click(); await page.waitForFunction(() => document.getElementById('ownerGmailDrawer')?.classList.contains('is-open')); };
+      let documentTypeIndex = 0;
       for (const [type, heading, visibleButton, hiddenButton] of [
         ['Estimate', 'My Estimates', '#newEstimate', '#newReceipt'],
         ['Receipt', 'My Receipts', '#newReceipt', '#newEstimate'],
@@ -76,6 +78,7 @@ const { chromium } = require('playwright');
         ['Invoice', 'My Invoices', '#newInvoice', '#newContract'],
         ['Change Order', 'My Change Orders', '#newChangeOrder', '#newInvoice']
       ]) {
+        if (documentTypeIndex++ > 0) await reopenOwnerMenu();
         await page.locator('[data-owner-target="ownerDocuments"][data-doc-type="' + type + '"]').click();
         await page.waitForFunction(expected => {
           const panel = document.getElementById('ownerDocuments');
@@ -85,12 +88,14 @@ const { chromium } = require('playwright');
           throw new Error(viewport.name + ': document controls did not filter correctly for ' + type);
         }
       }
+      await reopenOwnerMenu();
       await page.locator('[data-owner-target="ownerDocuments"][data-doc-type="all"]').click();
       if (!(await page.locator('#newEstimate').isVisible()) || !(await page.locator('#newReceipt').isVisible())) {
         throw new Error(viewport.name + ': All Documents did not restore all creation controls');
       }
 
       // Password controls must live only in Security, not Appearance.
+      await reopenOwnerMenu();
       await categories.nth(5).click();
       await page.locator('[data-owner-target="ownerSecurity"]').click();
       await page.waitForFunction(() => !document.getElementById('ownerSecurity')?.classList.contains('hidden'));
@@ -98,6 +103,7 @@ const { chromium } = require('playwright');
           await page.locator('#ownerSettings #ownerPasswordForm').count()) {
         throw new Error(viewport.name + ': password form is not isolated in the Security view');
       }
+      await reopenOwnerMenu();
       await page.locator('[data-owner-target="ownerSettings"]').click();
       await page.waitForFunction(() => !document.getElementById('ownerSettings')?.classList.contains('hidden'));
       if (!(await page.locator('#ownerSettings [data-theme="light"]').count()) ||
@@ -113,6 +119,7 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': visible top-of-editor Save Website Changes control is missing');
       }
 
+      await reopenOwnerMenu();
       await categories.nth(1).click();
       await page.locator('[data-owner-target="customerContactsView"]').click();
       await page.waitForFunction(() => !document.getElementById('customerContactsView')?.classList.contains('hidden'));
