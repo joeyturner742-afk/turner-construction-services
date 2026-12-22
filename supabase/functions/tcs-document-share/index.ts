@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     if (action === "resolve" || action === "customer-sign") {
       const shareId = String(body.shareId || "");
       if (!/^[0-9a-f-]{36}$/i.test(shareId)) return reply({ error: "This document link is invalid." }, 400);
-      const { data: share, error } = await admin.from("tcs_document_shares").select("id,storage_path,expires_at,document_id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at").eq("id", shareId).gt("expires_at", new Date().toISOString()).maybeSingle();
+      const { data: share, error } = await admin.from("tcs_document_shares").select("id,storage_path,expires_at,document_id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,document_content_hash").eq("id", shareId).gt("expires_at", new Date().toISOString()).maybeSingle();
       if (error || !share) return reply({ error: "This secure document link has expired or is invalid." }, 404);
       if (!share.document_id) {
         if (action === "customer-sign") return reply({ error: "This document is view-only. Only estimate links support electronic signatures." }, 409);
@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       if (authError || userData.user?.email?.toLowerCase() !== ownerEmail) return reply({ error: "Only the Turner owner can countersign estimates." }, 403);
       const documentId = String(body.documentId || "");
       if (!/^[0-9a-f-]{36}$/i.test(documentId)) return reply({ error: "The estimate reference is invalid." }, 400);
-      const { data: share } = await admin.from("tcs_document_shares").select("id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,expires_at,document_updated_at").eq("document_id", documentId).not("customer_signature", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const { data: share } = await admin.from("tcs_document_shares").select("id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,expires_at,document_updated_at,document_content_hash").eq("document_id", documentId).not("customer_signature", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (!share) return reply({ error: "No customer-signed estimate is waiting for your signature." }, 404);
       const { data: currentDoc } = await admin.from("turner_customer_documents").select("content").eq("id", documentId).maybeSingle();
       if (!share.owner_signature && (!currentDoc || await contentHash(currentDoc.content) !== share.document_content_hash)) return reply({ error: "This estimate was changed after the customer signed it. Do not countersign it; send the customer a new estimate link for approval." }, 409);
