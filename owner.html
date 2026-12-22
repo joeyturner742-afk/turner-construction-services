@@ -792,7 +792,7 @@ function showOwnerView(id,skipHistory=false){
  const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='dashboardHome');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
- if(id==='ownerCalendar'&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
+ if(id==='ownerCalendar'&&currentUser&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
  if(id==='customerRequestsPanel')setMailFolder('inbox');
  if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
  if(id==='gallery')loadGallery();
