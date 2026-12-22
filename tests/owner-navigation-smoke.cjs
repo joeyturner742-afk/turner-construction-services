@@ -104,7 +104,7 @@ const { chromium } = require('playwright');
         const panel = document.getElementById('ownerCalendar');
         return panel && !panel.classList.contains('hidden') && document.getElementById('tcsCalGrid');
       });
-      if (!(await page.locator('#ownerCalendar .cal-day').count()) || !(await page.locator('#ownerCalendar').isVisible())) {
+      if (!(await page.locator('#ownerCalendar').isVisible()) || !(await page.locator('#tcsCalGrid').count())) {
         throw new Error(viewport.name + ': full-screen owner calendar did not render');
       }
       await page.locator('#tcsCalAdd').click();
