@@ -172,7 +172,7 @@ jobs:
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
-          assert '<script src="./owner-navigation.js?v=20261221-1"></script>' in owner_html
+          assert '<script src="./owner-navigation.js?v=20261222-1"></script>' in owner_html
           assert '<nav id="ownerMenu"' not in owner_html
           assert 'turner-construction-services-logo.svg' in owner_html
           assert 'turner-construction-services-logo.svg' in index_html
@@ -181,12 +181,13 @@ jobs:
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
           nav_script = Path("owner-navigation.js").read_text(encoding="utf-8")
-          assert "owner-navigation.js?v=20261221-1" in owner_html
+          assert "owner-navigation.js?v=20261222-1" in owner_html
           assert 'const viewIds=[\'ownerLanding\'' in owner_html
           assert 'id="ownerSidebarNewJob"' in nav_script
           for required in ("Overview","Customers &amp; Contacts","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
               assert required in nav_script, f"Missing owner menu section: {required}"
           assert "addCard('Account security'" in nav_script
+          assert "const passkeyCard=document.getElementById('ownerPasskeyCard');if(passkeyCard)security.append(passkeyCard);" in nav_script
           assert "Edit Public Website" in nav_script
           assert "owner-site-editor.js?v=20261217-1" in owner_html
           assert "site-content.js?v=20261217-1" in index_html
