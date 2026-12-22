@@ -146,7 +146,8 @@
     document.getElementById('sidebarSignOutButton').addEventListener('click',()=>document.getElementById('fullSignOutTop')?.click());
     if(legacyHeader){const toggleParent=legacyHeader.querySelector('#ownerMenuToggle');if(toggleParent)chrome.append(toggleParent);}
     const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.remove();
-    document.getElementById('dashboardHome')?.classList.remove('hidden');
+    document.getElementById('dashboardHome')?.classList.add('hidden');
+    document.getElementById('ownerCalendar')?.classList.remove('hidden');
     document.getElementById('customerRequestsPanel')?.classList.add('hidden');
     document.getElementById('ownerDocuments')?.classList.add('hidden');
     document.getElementById('ownerSecurity')?.classList.add('hidden');
@@ -155,8 +156,9 @@
     document.getElementById('analyticsPanel')?.classList.add('hidden');
     if(settings)settings.classList.add('hidden');security.classList.add('hidden');
     landing.classList.add('hidden');
-    sidebar.querySelector('[data-owner-target="dashboardHome"]')?.classList.add('active');
-    if(typeof window.showOwnerView==='function')window.showOwnerView('dashboardHome');
+    sidebar.querySelector('[data-owner-target="dashboardHome"]')?.classList.remove('active');
+    sidebar.querySelector('[data-owner-target="ownerCalendar"]')?.classList.add('active');
+    if(typeof window.showOwnerView==='function')window.showOwnerView('ownerCalendar');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountOwnerNavigation,{once:true});else mountOwnerNavigation();
 })();
