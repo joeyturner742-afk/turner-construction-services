@@ -17,23 +17,24 @@
 <a class="link" id="manual" hidden rel="noopener">OPEN DOCUMENT</a>
 <iframe id="documentFrame" title="Your Turner Construction Services document" sandbox="" referrerpolicy="no-referrer"></iframe>
 </main>
+<script src="./estimate-signing.js"></script>
 <script>
 (async()=>{
  const status=document.getElementById('status');
  const manual=document.getElementById('manual');
  let documentMarkup='';
- let downloadAllowed=true;
+ let downloadAllowed=true;\n let shareInfo=null;\n let currentShareId='';
  manual.addEventListener('click',event=>{event.preventDefault();if(!downloadAllowed){status.textContent='This older document link is view-only. Contact Turner Construction Services for a new secure copy.';return;}if(!documentMarkup){status.textContent='Your document is still loading. Please try again in a moment.';return;}const blob=new Blob([String.fromCharCode(0xFEFF),documentMarkup.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="ProgId" content="Word.Document">')],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Turner-Construction-Estimate.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});
  try{
   const params=new URLSearchParams(location.hash.slice(1));
   const query=new URLSearchParams(location.search);
   const legacyMarkup=query.get('html');
-  const shareId=query.get('share');
+  const shareId=query.get('share');\n  currentShareId=shareId||'';
   let signedUrl=params.get('file');
   if(shareId){
    if(!/^[0-9a-f-]{36}$/i.test(shareId))throw new Error('This document link is invalid.');
    const shareResponse=await fetch('https://mbmacrujelwvwricreys.supabase.co/functions/v1/tcs-document-share',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur'},body:JSON.stringify({action:'resolve',shareId}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
-   const shareData=await shareResponse.json();
+   const shareData=await shareResponse.json();\n   shareInfo=shareData;
    if(!shareResponse.ok||!shareData?.url)throw new Error(shareData?.error||'This secure document link could not be opened.');
    signedUrl=shareData.url;
   }
@@ -62,7 +63,7 @@
   manual.href='#';
   manual.textContent=downloadAllowed?'DOWNLOAD WORD DOCUMENT':'OLDER LINK — VIEW ONLY';
   manual.hidden=false;
-  document.getElementById('documentFrame').srcdoc=documentMarkup;
+  window.TCSDocumentMarkup=documentMarkup;\n  document.getElementById('documentFrame').srcdoc=documentMarkup;\n  if(window.TCSInitSigning)window.TCSInitSigning(shareInfo,currentShareId);
   status.textContent='Your document is ready.';
   document.body.classList.add('show-document');
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
