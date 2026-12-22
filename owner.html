@@ -541,7 +541,7 @@ function renderGallery(){
    titleLabel.append(titleField);
    const categoryLabel=document.createElement('label');categoryLabel.textContent='PHOTO CATEGORY';categoryLabel.style.cssText='display:block;font-size:12px;font-weight:900;margin:14px 0 6px';
    const categoryField=document.createElement('select');categoryField.style.cssText='width:100%;max-width:none;padding:12px;border:1px solid #cbd5c5;border-radius:7px;background:#fff;font:inherit';
-   ['Decks','Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Repairs & Remodeling','Other Projects'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;categoryField.append(option);});
+   ['Decks','Porches','Decks & Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;categoryField.append(option);});
    categoryField.value=row.category;
    const note=document.createElement('p');note.textContent='Choose a category from the list so the website can save it correctly.';note.style.cssText='font-size:12px;color:#65705f;margin:8px 0 14px';
    const status=document.createElement('p');status.style.cssText='min-height:20px;font-size:13px;color:#8a2118;margin:8px 0';
