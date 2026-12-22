@@ -98,6 +98,8 @@ jobs:
           assert "owner-sign" in Path("owner-documents.js").read_text(encoding="utf-8")
           signature_migration = Path("supabase/migrations/20261222000100_add_estimate_electronic_signatures.sql").read_text(encoding="utf-8")
           assert "customer_signature jsonb" in signature_migration and "owner_signature jsonb" in signature_migration
+          assert "document_updated_at timestamptz" in signature_migration
+          assert "document_updated_at: doc.updated_at" in Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
           assert "get('file')" in viewer
           assert "tcs-shared-documents" in viewer
           assert "credentials:'omit'" in viewer
