@@ -554,7 +554,7 @@ function renderGallery(){
     const titleValue=titleField.value.trim(),categoryValue=categoryField.value;
     if(!titleValue){status.textContent='Enter a photo title.';titleField.focus();return;}
     if(titleValue.length>120){status.textContent='Keep the title to 120 characters or fewer.';return;}
-    if(!['Decks','Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Repairs & Remodeling','Other Projects'].includes(categoryValue)){status.textContent='Choose one of the listed categories.';return;}
+    if(!['Decks','Porches','Decks & Porches','Piers & Docks','Boathouses','Screen Rooms','Patio Covers','Screen Rooms & Patio Covers','Repairs & Remodeling','Other Projects'].includes(categoryValue)){status.textContent='Choose one of the listed categories.';return;}
     save.disabled=true;cancel.disabled=true;status.style.color='#40532f';status.textContent='Saving…';
     try{
      const {data:savedPhoto,error}=await client.from('turner_project_photos').update({title:titleValue,category:categoryValue}).eq('id',row.id).select('id').maybeSingle();
