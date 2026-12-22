@@ -100,6 +100,7 @@ jobs:
           assert "customer_signature jsonb" in signature_migration and "owner_signature jsonb" in signature_migration
           assert "document_updated_at timestamptz" in signature_migration and "document_content_hash text" in signature_migration
           assert "contentHash(doc.content)" in Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
+          assert "document_content_hash" in Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
           assert "document_updated_at: doc.updated_at" in Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
           assert "get('file')" in viewer
           assert "tcs-shared-documents" in viewer
