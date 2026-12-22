@@ -1,32 +1,34 @@
-# Turner customer-photo scanner
+# Turner customer-photo antivirus scanner
 
-This is a private, server-side ClamAV worker for the dedicated Turner Construction Services Supabase project. It polls only `turner_customer_requests` rows whose `photo_scan_status` is `pending`, downloads each attached object from the private `turner-customer-uploads` bucket using a server-only service-role credential, scans every object, and changes the row to `clean` only when every attached file receives a clean ClamAV result.
+This is a server-side ClamAV scanner for customer photo attachments in the existing Turner Construction Services Supabase project. It uses GitHub Actions' temporary runner, not an always-on paid server. It scans pending requests once per hour after the workflow is merged to the default branch; a push to the dedicated security branch also runs a scan so activation can be verified before merge.
 
-## Required runtime environment
+## Required GitHub Actions secrets
 
-- `SUPABASE_URL`: URL of the dedicated Turner Supabase project.
-- `SUPABASE_SERVICE_ROLE_KEY`: service-role key stored only in the hosting provider's encrypted secret manager. Never place it in GitHub, website JavaScript, logs, or chat.
-- Optional: `UPLOAD_BUCKET` (defaults to `turner-customer-uploads`), `POLL_SECONDS` (20), `BATCH_SIZE` (10), `MAX_FILE_BYTES` (8388608), `PORT` (8080).
+Add these two repository Actions secrets under **Settings → Secrets and variables → Actions**:
 
-Deploy this directory as a Docker service with persistent outbound HTTPS access to Supabase. Set minimum instances to one (or use a worker-capable always-on service); do not use a scale-to-zero configuration because pending uploads must be scanned without waiting for an unrelated HTTP request. The HTTP endpoint is only a health check; it does not accept upload bytes or expose a scan endpoint.
+- `TCS_SUPABASE_URL`: the URL for the existing Turner Supabase project.
+- `TCS_SUPABASE_SERVICE_ROLE_KEY`: the service-role key for that same project.
 
-## Security behavior
+These secrets are read only by the hosted workflow. They must never be committed, placed in website JavaScript, printed in logs, or pasted into chat. The connected GitHub controls in this session cannot create repository Actions secrets.
 
-- The service-role key exists only in the scanner host's secret store.
-- Customer uploads remain in a private bucket. This worker never creates public or signed URLs.
-- A request is marked `clean` only after every attached object downloads successfully and ClamAV returns exit code 0 for each.
-- ClamAV detection (exit code 1) marks the request `infected`; the bucket remains private to public and non-owner accounts. The current production owner-preview policy permits the authenticated Turner owner to inspect attached photos even while unscanned. Before production scanning is enabled, tighten this policy to clean-only and verify owner, non-owner, and anonymous access tests.
-- Download errors, size violations, scanner errors, timeouts, missing signatures, and service outages leave the row `pending` (fail closed).
-- Do not add a client-side status update path or weaken Storage RLS.
+## Behavior and safeguards
 
-## Before production use
+- Workflow: `.github/workflows/scan-customer-photos.yml`; hourly schedule after merge to the default branch, manual run, and a scan on pushes to the security branch.
+- Uses the private `turner-customer-uploads` bucket and service-role credentials only inside the runner.
+- Refreshes ClamAV signatures before every one-shot run.
+- Runs a harmless EICAR self-test before querying customer uploads. If ClamAV does not detect the EICAR test file, the job stops without processing customer photos.
+- A request becomes `clean` only after every attached object downloads and receives a clean ClamAV result.
+- ClamAV detections mark the request `infected`.
+- Download errors, file-size violations, scanner errors, timeouts, missing/outdated signatures, and changed attachment lists leave the request `pending` (fail closed).
+- The update is conditional on the exact attachment list still matching the list scanned, preventing a newly replaced photo from being marked clean by an older scan.
+- Maximum file size is 8 MiB; batch size is 10 requests per run.
+- The worker does not create public or signed URLs and does not change customer email or estimate handling.
+- GitHub Actions runs are temporary; no always-on server or Railway project is required. Hourly scans use the repository's GitHub Actions allowance. They are not instant.
 
-1. Configure the secrets in the host. Never commit them.
-2. Build and start the container; confirm `GET /health` returns HTTP 200.
-3. Confirm ClamAV definitions have downloaded successfully from the container logs.
-4. Test with a harmless JPEG/PNG and confirm the row becomes `clean`.
-5. Test the EICAR antivirus test string uploaded as an attachment and confirm the row becomes `infected` and remains unreadable from Storage.
-6. Test a forced scanner/download failure and confirm the row remains `pending`.
-7. Only then scan the existing pending photo requests.
+## Storage protection already applied
 
-This service source alone is not a live scanner. It becomes operational only after deployment with the correct project URL and secret key and the end-to-end tests above.
+The live Turner Supabase Storage SELECT policy for `turner-customer-uploads` now allows the Turner owner to read a customer attachment only when the matching request has `photo_scan_status = 'clean'`. Pending and infected customer attachments remain unreadable. The separate owner-job-photo path policy and public project-gallery policy were not changed. Anonymous and non-owner access to private customer uploads remains denied.
+
+## Activation and verification
+
+The workflow cannot connect to Supabase until the two Actions secrets above exist. After adding them, push to this branch or run **Scan customer photo uploads** manually. Confirm that the workflow reports a successful ClamAV signature update and EICAR self-test, then verify actual pending uploads become clean or infected as appropriate. A scanner/download/signature failure must leave the request pending. Verify Storage access for the owner, a non-owner, and an anonymous session before merging to main. Until a successful workflow run is confirmed, do not claim customer uploads are antivirus-scanned.
