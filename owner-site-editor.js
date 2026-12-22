@@ -39,7 +39,7 @@
     if(!settings||settings.dataset.siteEditorReady==='1')return;
     settings.dataset.siteEditorReady='1';
     const panel=document.createElement('section');panel.className='site-editor-panel';panel.id='publicWebsiteEditor';
-    panel.innerHTML='<h2>Edit Public Website</h2><p class="meta">Changes here update the live public website after you save. Customer requests, private jobs and documents are not part of this editor.</p><form id="siteContentForm" novalidate>'+
+    panel.innerHTML='<h2>Edit Public Website</h2><p class="meta">Changes here update the live public website after you save. Customer requests, private jobs and documents are not part of this editor.</p><div class="site-editor-actions site-editor-top-actions"><button type="button" id="saveSiteContentTop">SAVE WEBSITE CHANGES</button></div><form id="siteContentForm" novalidate>'+
       '<div class="site-editor-grid">'+
       field('heroTitle','Main headline','text')+field('heroEmphasis','Highlighted headline','text')+
       field('heroCopy','Homepage introduction','textarea')+field('serviceArea','Service area line','text')+
@@ -93,6 +93,7 @@
       if(error){say('Could not load website settings. Check the owner account permissions.');return;}
       fill(data?.content||defaults);say('Saved website content loaded.');
     }
+    document.getElementById('saveSiteContentTop').addEventListener('click',()=>document.getElementById('siteContentForm').requestSubmit());
     document.getElementById('reloadSiteContent').addEventListener('click',load);
     document.getElementById('siteContentForm').addEventListener('submit',async event=>{
       event.preventDefault();
