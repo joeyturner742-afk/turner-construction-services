@@ -107,7 +107,7 @@ const { chromium } = require('playwright');
         throw new Error(viewport.name + ': password form is not isolated in the Security view');
       }
       await reopenOwnerMenu();
-      await page.locator('[data-owner-target="ownerSettings"]').click();
+      await page.getByRole('button', { name: 'Appearance', exact: true }).click();
       await page.waitForFunction(() => !document.getElementById('ownerSettings')?.classList.contains('hidden'));
       if (!(await page.locator('#ownerSettings [data-theme="light"]').count()) ||
           await page.locator('#ownerSettings #ownerPasswordForm').count()) {
