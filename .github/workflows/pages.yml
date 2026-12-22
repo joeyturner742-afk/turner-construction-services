@@ -42,6 +42,8 @@ jobs:
           test -s tcs-app-icon.svg
           test -s robots.txt
           test -s sitemap.xml
+          node --check owner-documents.js
+          node --check estimate-signing.js
           grep -Fq 'turner_project_photos' index.html
           grep -Fq 'UPLOAD SELECTED PHOTOS' owner.html
           grep -Fq 'turner-customer-uploads' owner.html
