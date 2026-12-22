@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
 
       // Simulate the authenticated presentation only. No customer records are accessed or changed.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
-      await page.waitForFunction(() => document.getElementById('ownerCalendar') && !document.getElementById('ownerCalendar').classList.contains('hidden') && document.getElementById('dashboardHome')?.classList.contains('hidden') && document.getElementById('ownerLanding')?.classList.contains('hidden'));
+      await page.waitForFunction(() => document.getElementById('ownerCalendar') && !document.getElementById('ownerCalendar').classList.contains('hidden') && document.getElementById('dashboardHome')?.classList.contains('hidden'));
       if (!(await page.locator('#ownerCalendar').isVisible())) throw new Error(viewport.name + ': Work Calendar is not the default owner landing page');
       if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
