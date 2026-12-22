@@ -922,6 +922,7 @@ async function changeTurnerOwnerPassword(event){
   status.textContent='Your owner password was changed successfully. Your current dashboard session remains signed in.';
  }catch(error){
   status.textContent=error?.message||'The password could not be changed. Please try again.';
+  document.getElementById('ownerCurrentPassword').value='';
   document.getElementById('ownerNewPassword').value='';
   document.getElementById('ownerConfirmPassword').value='';
  }finally{
