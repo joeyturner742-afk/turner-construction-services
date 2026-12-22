@@ -789,9 +789,9 @@ const ownerViewHistory=[];
 function showOwnerView(id,skipHistory=false){
  const viewIds=['ownerLanding','dashboardHome','ownerCalendar','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings','ownerSecurity'];
  const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
- if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current==='ownerLanding'?'dashboardHome':current);
+ if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current==='ownerLanding'?'ownerCalendar':current);
  viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
- const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='dashboardHome');
+ const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='ownerCalendar');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
  if(id==='ownerCalendar'&&currentUser&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
@@ -801,7 +801,7 @@ function showOwnerView(id,skipHistory=false){
  if(id==='analyticsPanel')loadAnalytics();
 }
 document.getElementById('ownerBackButton').addEventListener('click',()=>{
- const previous=ownerViewHistory.pop()||'dashboardHome';
+ const previous=ownerViewHistory.pop()||'ownerCalendar';
  showOwnerView(previous,true);
 });
 document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.ownerView;showOwnerView(id);if(id==='customerRequestsPanel')loadRequests(false);}));
