@@ -260,6 +260,17 @@ jobs:
               raise SystemExit("No inline JavaScript was checked")
           print(f"JavaScript syntax passed for {checked} inline scripts.")
           PY
+      - name: Verify secure estimate-signing endpoint authorization
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error --output /tmp/tcs-signing-response.json --write-out "%{http_code}" \
+            --request POST "https://mbmacrujelwvwricreys.supabase.co/functions/v1/tcs-document-share" \
+            --header "Origin: https://joeyturner742-afk.github.io" \
+            --header "apikey: sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur" \
+            --header "Content-Type: application/json" \
+            --data '{"action":"owner-status","documentId":"00000000-0000-4000-8000-000000000000"}')
+          test "$status" = "401"
+          grep -q "Owner sign-in is required" /tmp/tcs-signing-response.json
       - name: Static source security checks
         run: |
           python3 - <<'PY'
