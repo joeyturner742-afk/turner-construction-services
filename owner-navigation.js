@@ -55,10 +55,10 @@
       #ownerSettings{margin:0 0 18px!important;padding:22px!important;border:1px solid #dce3d7!important;border-radius:10px!important;background:#fff!important}
       #ownerSettings>h2{font-size:24px}
       #ownerSettings .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
-      #ownerSettings .settings-card{padding:15px;border:1px solid #dce3d7;border-radius:9px;background:#f8faf5}
-      #ownerSettings .settings-card h3{margin:0 0 7px;font-size:14px;color:#26351b}
-      #ownerSettings .settings-card p{margin:0 0 10px;font-size:12px}
-      #ownerSettings .settings-card button{width:100%;margin:5px 0 0}
+      #ownerSettings .settings-card,#ownerSecurity .settings-card{padding:15px;border:1px solid #dce3d7;border-radius:9px;background:#f8faf5}
+      #ownerSettings .settings-card h3,#ownerSecurity .settings-card h3{margin:0 0 7px;font-size:14px;color:#26351b}
+      #ownerSettings .settings-card p,#ownerSecurity .settings-card p{margin:0 0 10px;font-size:12px}
+      #ownerSettings .settings-card button,#ownerSecurity .settings-card button{width:100%;margin:5px 0 0}
       @media(max-width:560px){.owner-main{padding:12px 10px 30px}#ownerLanding{margin:18px 0;padding:20px}.owner-chrome{padding:8px 10px}}
       @media(prefers-reduced-motion:reduce){.owner-sidebar,.owner-menu-backdrop,.owner-nav-submenu{transition:none!important}}
     `;
@@ -95,7 +95,7 @@
     const settings=document.getElementById('ownerSettings');
     if(settings)main.insertBefore(settings,main.firstChild);
     const security=document.createElement('section');security.id='ownerSecurity';security.className='panel hidden';security.innerHTML='<h2>Security</h2><p class="meta">Owner-only account security. Customer accounts cannot access these controls.</p>';
-    const passwordCard=document.getElementById('ownerPasswordCard');if(passwordCard)security.append(passwordCard);
+    const passwordCard=document.getElementById('ownerPasswordCard');if(passwordCard)security.append(passwordCard);const passkeyCard=document.getElementById('ownerPasskeyCard');if(passkeyCard)security.append(passkeyCard);
     const securityActions=document.createElement('div');securityActions.className='settings-card';securityActions.innerHTML='<h3>SESSION CONTROLS</h3><p class="meta">Locking protects this dashboard. Full sign out ends this device session.</p>';
     [['LOCK DASHBOARD','lockDashboardQuick'],['FULL SIGN OUT','fullSignOutTop']].forEach(([label,id])=>{const button=document.createElement('button');button.type='button';button.className=id==='fullSignOutTop'?'danger':'secondary';button.textContent=label;button.addEventListener('click',()=>document.getElementById(id)?.click());securityActions.append(button);});security.append(securityActions);main.insertBefore(security,main.firstChild);
     if(settings&&!settings.querySelector('.settings-grid')){
