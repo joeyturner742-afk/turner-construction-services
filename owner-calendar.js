@@ -18,7 +18,7 @@ function mount(){
  '#ownerCalendar .cal-month{font-size:clamp(18px,3vw,25px);font-weight:900;min-width:180px;text-align:center;color:#172116}'+
  '#ownerCalendar .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}'+
  '#ownerCalendar .cal-weekday{padding:9px 3px;text-align:center;background:#202c1c;color:#d9f5a0;font-size:12px;font-weight:900;border-radius:6px}'+
- '#ownerCalendar .cal-day{min-width:0;min-height:clamp(105px,15vh,170px);padding:6px;border:1px solid #d6dfce;border-radius:7px;background:#fff;display:flex;flex-direction:column;gap:5px;text-align:left;color:#172116}'+
+ '#ownerCalendar .cal-day{width:100%;margin:0;min-width:0;min-height:clamp(105px,15vh,170px);padding:6px;border:1px solid #d6dfce;border-radius:7px;background:#fff;display:flex;flex-direction:column;gap:5px;text-align:left;color:#172116}'+
  '#ownerCalendar .cal-day.outside{background:#edf1e9;color:#87917f}'+
  '#ownerCalendar .cal-day.today{border:2px solid #8dbd16;background:#fbfff3}'+
  '#ownerCalendar .cal-day-number{font-weight:950;font-size:14px;display:flex;justify-content:space-between;align-items:center}'+
