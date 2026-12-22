@@ -63,7 +63,7 @@
   manual.href='#';
   manual.textContent=downloadAllowed?'DOWNLOAD WORD DOCUMENT':'OLDER LINK — VIEW ONLY';
   manual.hidden=false;
-  window.TCSDocumentMarkup=documentMarkup;\n  document.getElementById('documentFrame').srcdoc=documentMarkup;\n  if(window.TCSInitSigning)window.TCSInitSigning(shareInfo,currentShareId);
+  window.TCSDocumentMarkup=documentMarkup;\n  document.getElementById('documentFrame').srcdoc=documentMarkup;\n  if(window.TCSInitSigning){window.TCSInitSigning(shareInfo,currentShareId);documentMarkup=window.TCSDocumentMarkup||documentMarkup;}
   status.textContent='Your document is ready.';
   document.body.classList.add('show-document');
  }catch(error){status.textContent=error.message||'Unable to open this document. Please contact Turner Construction Services.';}
