@@ -107,12 +107,47 @@ const { chromium } = require('playwright');
       if (!(await page.locator('#ownerCalendar').isVisible()) || !(await page.locator('#tcsCalGrid').count())) {
         throw new Error(viewport.name + ': full-screen owner calendar did not render');
       }
+      // Stub only the calendar/contact tables so the save test cannot write production data.
+      await page.evaluate(async () => {
+        currentUser = { id: 'calendar-smoke-test-owner' };
+        window.__tcsCalendarOriginalFrom = client.from.bind(client);
+        client.from = function(table) {
+          if (table === 'turner_customer_contacts') {
+            const q = { select(){return this;}, eq(){return this;}, order(){return this;},
+              limit(){return Promise.resolve({data:[{id:'calendar-smoke-contact',name:'Calendar Smoke Customer',phone:'555-0100',email:'smoke@example.invalid',project:'Decks',location:''}],error:null});} };
+            return q;
+          }
+          if (table === 'turner_owner_calendar_events') {
+            const q = { select(){return this;}, gte(){return this;}, lte(){return this;}, order(){return this;},
+              then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject);},
+              insert(payload){window.__tcsCalendarSaved=payload;return Promise.resolve({error:null});} };
+            return q;
+          }
+          return window.__tcsCalendarOriginalFrom(table);
+        };
+        await window.TCSCalendarLoad();
+      });
       await page.locator('#tcsCalAdd').click();
       if (!(await page.locator('#tcsCalEditor').isVisible()) || !(await page.locator('#tcsCalCanvas').count()) ||
           !(await page.locator('#tcsCalContact option').count())) {
         throw new Error(viewport.name + ': calendar editor, handwriting area, or saved-contact selector is missing');
       }
-      await page.locator('#tcsCalClose').click();
+      await page.locator('#tcsCalContact').selectOption('calendar-smoke-contact');
+      await page.locator('#tcsCalNotes').fill('Calendar save smoke test');
+      await page.locator('#tcsCalCanvas').evaluate(() => window.TCSCalendarInk.set([{erase:false,points:[[20,20],[80,45],[140,25]]}]));
+      await page.locator('#tcsCalSave').click();
+      await page.waitForFunction(() => !!window.__tcsCalendarSaved);
+      const savedCalendarEntry = await page.evaluate(() => window.__tcsCalendarSaved);
+      if (savedCalendarEntry.owner_id !== 'calendar-smoke-test-owner' ||
+          savedCalendarEntry.contact_id !== 'calendar-smoke-contact' ||
+          savedCalendarEntry.contact_name !== 'Calendar Smoke Customer' ||
+          savedCalendarEntry.title !== 'Calendar Smoke Customer — Decks' ||
+          savedCalendarEntry.notes !== 'Calendar save smoke test' ||
+          !Array.isArray(savedCalendarEntry.ink_strokes) || savedCalendarEntry.ink_strokes.length !== 1) {
+        throw new Error(viewport.name + ': calendar save did not preserve date, contact, notes, and handwriting');
+      }
+      await page.evaluate(() => { client.from = window.__tcsCalendarOriginalFrom; });
+      
 
       // Password controls must live only in Security, not Appearance.
       await reopenOwnerMenu();
