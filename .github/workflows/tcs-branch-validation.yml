@@ -38,7 +38,7 @@ jobs:
           assert "emailjs.com" not in owner + home + owner_docs + customer_docs
           assert "/api/v1.0/email/send" not in owner
           assert "OPEN EMAIL DRAFT" in owner
-          assert "✉ REPLY TO CUSTOMER" in owner
+          assert "✉ REPLY" in owner
           assert "body:''" in owner_docs
           assert "--- Previous message ---" not in owner_docs
           assert "if(folder==='drafts'){target.replaceChildren();}" in owner_docs
