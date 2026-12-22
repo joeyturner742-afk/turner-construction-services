@@ -135,6 +135,9 @@ const { chromium } = require('playwright');
       await page.locator('#tcsCalContact').selectOption('calendar-smoke-contact');
       await page.locator('#tcsCalNotes').fill('Calendar save smoke test');
       await page.locator('#tcsCalCanvas').evaluate(() => window.TCSCalendarInk.set([{erase:false,points:[[20,20],[80,45],[140,25]]}]));
+      await page.locator('#tcsCalText').click();
+      page.once('dialog', dialog => dialog.accept('Smoke test typed calendar note'));
+      await page.locator('#tcsCalCanvas').click({ position: { x: 180, y: 90 } });
       await page.locator('#tcsCalSave').click();
       await page.waitForFunction(() => !!window.__tcsCalendarSaved);
       const savedCalendarEntry = await page.evaluate(() => window.__tcsCalendarSaved);
@@ -143,7 +146,7 @@ const { chromium } = require('playwright');
           savedCalendarEntry.contact_name !== 'Calendar Smoke Customer' ||
           savedCalendarEntry.title !== 'Calendar Smoke Customer — Decks' ||
           savedCalendarEntry.notes !== 'Calendar save smoke test' ||
-          !Array.isArray(savedCalendarEntry.ink_strokes) || savedCalendarEntry.ink_strokes.length !== 1) {
+          !Array.isArray(savedCalendarEntry.ink_strokes) || savedCalendarEntry.ink_strokes.length !== 2 || savedCalendarEntry.ink_strokes[1]?.type !== 'text' || savedCalendarEntry.ink_strokes[1]?.text !== 'Smoke test typed calendar note') {
         throw new Error(viewport.name + ': calendar save did not preserve date, contact, notes, and handwriting');
       }
       await page.evaluate(() => { client.from = window.__tcsCalendarOriginalFrom; });
