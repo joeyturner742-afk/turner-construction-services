@@ -90,6 +90,9 @@ const { chromium } = require('playwright');
       }
       await reopenOwnerMenu();
       await page.locator('[data-owner-target="ownerDocuments"][data-doc-type="all"]').click();
+      await page.waitForFunction(() => document.getElementById('ownerDocuments')?.querySelector('.top-actions h2')?.textContent === 'My Documents');
+      await page.waitForFunction(() => document.getElementById('newEstimate') && !document.getElementById('newEstimate').classList.contains('hidden') &&
+        document.getElementById('newReceipt') && !document.getElementById('newReceipt').classList.contains('hidden'));
       if (!(await page.locator('#newEstimate').isVisible()) || !(await page.locator('#newReceipt').isVisible())) {
         throw new Error(viewport.name + ': All Documents did not restore all creation controls');
       }
