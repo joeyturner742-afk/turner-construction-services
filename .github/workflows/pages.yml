@@ -26,11 +26,13 @@ jobs:
           test -s index.html
           test -s owner.html
           test -s document-viewer.html
+          test -s estimate-signing.js
           test -s owner-documents.js
           test -s owner-navigation.js
           test -s site-content.js
           test -s owner-site-editor.js
           test -s supabase/migrations/20261217000000_turner_site_content.sql
+          test -s supabase/migrations/20261222000100_add_estimate_electronic_signatures.sql
           test -s tests/owner-navigation-smoke.cjs
           test -s tests/public-site-content-smoke.cjs
           test -s customer-documents.js
@@ -87,6 +89,13 @@ jobs:
           assert manifest.get("scope") == "https://joeyturner742-afk.github.io/turner-construction-services/"
           assert "Only open it on your own device." in owner_html
           viewer = Path("document-viewer.html").read_text(encoding="utf-8")
+          signing = Path("estimate-signing.js").read_text(encoding="utf-8")
+          assert "TCSInitSigning" in viewer and "estimate-signing.js" in viewer
+          assert "customer-sign" in signing and "SIGN & SUBMIT APPROVAL" in signing
+          assert "owner-status" in Path("owner-documents.js").read_text(encoding="utf-8")
+          assert "owner-sign" in Path("owner-documents.js").read_text(encoding="utf-8")
+          signature_migration = Path("supabase/migrations/20261222000100_add_estimate_electronic_signatures.sql").read_text(encoding="utf-8")
+          assert "customer_signature jsonb" in signature_migration and "owner_signature jsonb" in signature_migration
           assert "get('file')" in viewer
           assert "tcs-shared-documents" in viewer
           assert "credentials:'omit'" in viewer
