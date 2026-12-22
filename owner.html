@@ -785,13 +785,14 @@ async function loadTrashRequests(){
 // Owner menu toggle is handled by owner-navigation.js (Gmail-style drawer).
 const ownerViewHistory=[];
 function showOwnerView(id,skipHistory=false){
- const viewIds=['ownerLanding','dashboardHome','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings','ownerSecurity'];
+ const viewIds=['ownerLanding','dashboardHome','ownerCalendar','customerRequestsPanel','ownerDocuments','customerContactsView','gallery','analyticsPanel','ownerSettings','ownerSecurity'];
  const current=viewIds.find(key=>{const el=document.getElementById(key);return el&&!el.classList.contains('hidden');});
  if(!skipHistory&&current&&current!==id)ownerViewHistory.push(current==='ownerLanding'?'dashboardHome':current);
  viewIds.forEach(key=>{const el=document.getElementById(key);if(el)el.classList.toggle('hidden',key!==id);});
  const back=document.getElementById('ownerBackButton');if(back)back.classList.toggle('hidden',id==='dashboardHome');
  const legacyMenu=document.getElementById('ownerMenu');if(legacyMenu)legacyMenu.classList.add('hidden');
  if(id==='dashboardHome'){loadHomeSummary();loadAnalytics();}
+ if(id==='ownerCalendar'&&typeof window.TCSCalendarLoad==='function')window.TCSCalendarLoad();
  if(id==='customerRequestsPanel')setMailFolder('inbox');
  if(id==='customerContactsView'&&window.loadOwnerContacts)window.loadOwnerContacts();
  if(id==='gallery')loadGallery();
@@ -986,6 +987,7 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 <script src="./customer-documents.js"></script>
 <script src="./owner-documents.js?v=20261221-1"></script>
 <script src="./owner-navigation.js?v=20261221-1"></script>
+<script src="./owner-calendar.js?v=20261222-1"></script>
 <script src="./owner-site-editor.js?v=20261217-1"></script>
 
 </body>
