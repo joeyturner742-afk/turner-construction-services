@@ -218,13 +218,17 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <script>
-(async()=>{const box=document.getElementById('projectGallery'),wrap=document.getElementById('more');
-try{const c=window.supabase.createClient('https://mbmacrujelwvwricreys.supabase.co','sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur',{auth:{persistSession:false,autoRefreshToken:false}});
-const {data,error}=await c.from('turner_project_photos').select('id,title,category,storage_path').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(60);
-if(error||!data||!data.length)return;
+(async()=>{const box=document.getElementById('projectGallery'),wrap=document.getElementById('more'),all=document.getElementById('moreAll');
 const view=document.createElement('dialog'),big=document.createElement('img'),x=document.createElement('button');x.className='go';x.type='button';x.textContent='Close';x.onclick=()=>view.close();view.onclick=e=>{if(e.target===view)view.close()};view.append(big,x);document.body.append(view);
-for(const p of data){const b=document.createElement('button'),i=document.createElement('img'),name=p.title||p.category||'Finished work';b.type='button';i.loading='lazy';i.alt=name;i.src=c.storage.from('turner-project-gallery').getPublicUrl(p.storage_path).data.publicUrl;i.onerror=()=>{b.remove();if(!box.children.length)wrap.hidden=true};b.append(i,document.createTextNode(name));b.onclick=()=>{big.src=i.src;big.alt=name;view.showModal()};box.append(b)}
-wrap.hidden=false;const all=document.getElementById('moreAll');all.hidden=data.length<7;all.onclick=()=>{box.classList.add('all');all.hidden=true};
+const add=(src,name)=>{const b=document.createElement('button'),i=document.createElement('img');b.type='button';i.loading='lazy';i.alt=name;i.src=src;i.onerror=()=>b.remove();b.append(i,document.createTextNode(name));b.onclick=()=>{big.src=i.src;big.alt=name;view.showModal()};box.append(b)};
+for(const [f,name] of [['hero','Lake deck'],['red','Covered porch'],['boat','Boathouse'],['after','Raised deck']])add('./images/work/'+f+'.jpg',name);
+wrap.hidden=false;all.hidden=true;
+/* Only photos the owner adds after the new site went up. Older ones stay saved in his dashboard but are not shown. */
+try{const c=window.supabase.createClient('https://mbmacrujelwvwricreys.supabase.co','sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur',{auth:{persistSession:false,autoRefreshToken:false}});
+const {data,error}=await c.from('turner_project_photos').select('id,title,category,storage_path,created_at').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(200);
+if(error||!data)return;
+for(const p of data.filter(p=>Date.parse(p.created_at)>Date.parse('2026-12-25T19:00:00Z')))add(c.storage.from('turner-project-gallery').getPublicUrl(p.storage_path).data.publicUrl,p.title||p.category||'Finished work');
+all.hidden=box.children.length<7;all.onclick=()=>{box.classList.add('all');all.hidden=true};
 }catch(e){console.warn('Project photos could not be loaded.')}})();
 </script>
 <script>

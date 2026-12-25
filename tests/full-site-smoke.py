@@ -37,13 +37,13 @@ def snap(g, n, full=False):
     if OUT: g.screenshot(path=str(OUT / (n + '.png')), full_page=full)
 with sync_playwright() as p:
     b = p.chromium.launch()
-    photos = [{"id": i, "title": f"Job {i}", "category": "Decks", "storage_path": x, "is_active": True} for i, x in enumerate(['hero.jpg', 'red.jpg', 'boat.jpg', 'gable.jpg', 'after.jpg', 'start.jpg', 'door.jpg', 'gone.jpg'])]
+    photos = [{"id": i, "title": f"Job {i}", "category": "Decks", "storage_path": x, "is_active": True, "created_at": "2026-12-20T00:00:00Z" if i < 5 else "2027-01-05T00:00:00Z"} for i, x in enumerate(['hero.jpg', 'red.jpg', 'boat.jpg', 'gable.jpg', 'after.jpg', 'start.jpg', 'door.jpg', 'gone.jpg'])]
     g = page(b, 'index.html', {"turner_project_photos": photos, "turner_site_content": [{"id": "public", "content": OLD}]})
     assert 'Text me a picture' in g.inner_text('h1'), 'old saved words replaced the new headline'
     assert g.evaluate("document.documentElement.dataset.siteContentLoaded") == 'true'
     snap(g, 'pub1'); g.click('text=I want a deck'); g.fill('#town', 'Millbrook')
     m = U.unquote(g.get_attribute('#t1', 'href')); assert m.startswith('sms:+13343226149?body=Hi Joey, I want a new deck in Millbrook'), m
-    assert g.locator('#projectGallery button:visible').count() == 6; g.click('#moreAll'); g.locator('#projectGallery').scroll_into_view_if_needed(); g.wait_for_timeout(500)
+    assert g.locator('#projectGallery button:visible').count() == 6 and 'Lake deck' in g.inner_text('#projectGallery') and 'Job 1' not in g.inner_text('#projectGallery') and 'Job 5' in g.inner_text('#projectGallery'); g.click('#moreAll'); g.locator('#projectGallery').scroll_into_view_if_needed(); g.wait_for_timeout(500)
     g.click('#projectGallery button >> nth=0'); assert g.is_visible('dialog'); g.click('dialog button')
     g.fill('#name', 'Test Person'); g.fill('#phone', '334-555-0100'); g.fill('#details', 'Test only')
     g.set_input_files('#photosTop', [str(R / 'images/work/door.jpg')] * 2); g.wait_for_timeout(300); g.click('.photo-preview-card button >> nth=0'); assert g.locator('.photo-preview-card').count() == 1
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     g = page(b, 'index.html', {"turner_site_content": [{"id": "public", "content": {"phone": "334-999-0000", "page": page_, "quoteFormEnabled": False}}]})
     assert g.inner_text('h1') == page_["headline"] and 'Good <b>work</b>' in g.inner_text('#reviews') and '12345' in g.inner_text('footer')
     assert g.get_attribute('#t1', 'href').startswith('sms:+13349990000?') and g.get_attribute('.top a', 'href') == 'tel:+13349990000'
-    assert not g.is_visible('#request') and not g.is_visible('#more') and not g.locator('a[href="#request"]:visible').count(); assert not g.errs, g.errs
+    assert not g.is_visible('#request') and g.locator('#projectGallery button').count() == 4 and not g.locator('a[href="#request"]:visible').count(); assert not g.errs, g.errs
     g = page(b, 'index.html', {}, 1100); snap(g, 'pubwide'); assert not g.errs, g.errs
 
     db = {"turner_customer_requests": REQ, "turner_site_content": [{"id": "public", "content": OLD}], "turner_owner_items": []}
