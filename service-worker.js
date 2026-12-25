@@ -23,7 +23,7 @@ self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification(payload.title || "Turner Owner", {
     body: payload.body || "A new customer estimate request is waiting in your Owner Dashboard.",
     icon: APP_ICON,
-    badge: APP_ICON,
+    badge: new URL("badge-96.png", APP_ROOT).href,
     tag: payload.tag || "tcs-estimate-request",
     renotify: true,
     data: { url: payload.url || new URL("owner.html", APP_ROOT).href }
@@ -34,7 +34,8 @@ self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   event.waitUntil((async () => {
-    let target = new URL("owner.html", APP_ROOT);
+    const INBOX = new URL("dashboard.html#inbox", APP_ROOT);
+    let target = INBOX;
     try {
       const requested = event.notification.data?.url;
       if (requested) {
@@ -42,7 +43,7 @@ self.addEventListener("notificationclick", event => {
         if (candidate.origin === self.location.origin &&
             candidate.pathname.startsWith(APP_BASE) &&
             candidate.pathname.endsWith("/owner.html")) {
-          target = candidate;
+          target = candidate.search ? candidate : INBOX;
         }
       }
     } catch (_) {}

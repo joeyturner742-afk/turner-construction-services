@@ -118,8 +118,8 @@ body.owner-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.owner-sidebar,.owner-menu-backdrop,.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
-<script src="./owner-two-step.js?v=20261225-5"></script>
-<link rel="stylesheet" href="./owner-theme.css?v=20261225-5">
+<script src="./owner-two-step.js?v=20261225-6"></script>
+<link rel="stylesheet" href="./owner-theme.css?v=20261225-6">
 </head>
 <body>
 <a href="./dashboard.html" style="display:block;background:#9b1428;color:#fff;text-align:center;padding:14px;font:800 16px Arial,sans-serif;text-decoration:none">Go to my new dashboard</a>
@@ -1006,13 +1006,13 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 (()=>{const seen=new WeakSet();function addClose(node){if(!(node instanceof HTMLElement)||seen.has(node)||node.id==='ownerMenuBackdrop')return;const s=getComputedStyle(node),r=node.getBoundingClientRect();if(s.position!=='fixed'||r.width<innerWidth*.8||r.height<innerHeight*.65)return;if(node.querySelector('.tcs-universal-close')||[...node.querySelectorAll('button')].some(b=>/✕|×|close|cancel|back/i.test(b.textContent||'')||/close/i.test(b.getAttribute('aria-label')||''))){seen.add(node);return;}seen.add(node);const b=document.createElement('button');b.type='button';b.className='tcs-universal-close';b.textContent='×';b.setAttribute('aria-label','Close this screen');b.title='Close';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(node.id==='estimate-modal'||node.classList.contains('photo-preview')||node.classList.contains('public-photo-preview'))node.classList.remove('open');else node.remove();});node.append(b);}function scan(){document.querySelectorAll('body *').forEach(addClose);}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});})();
 </script>
 
-<script src="./customer-documents.js?v=20261225-5"></script>
+<script src="./customer-documents.js?v=20261225-6"></script>
 <!-- Refresh document editor after photo attachment update. -->
-<script src="./owner-documents.js?v=20261225-5"></script>
-<script src="./owner-calendar.js?v=20261225-5"></script>
-<script src="./owner-navigation.js?v=20261225-5"></script>
-<script src="./owner-site-editor.js?v=20261225-5"></script>
-<script src="./owner-tools.js?v=20261225-5"></script>
+<script src="./owner-documents.js?v=20261225-6"></script>
+<script src="./owner-calendar.js?v=20261225-6"></script>
+<script src="./owner-navigation.js?v=20261225-6"></script>
+<script src="./owner-site-editor.js?v=20261225-6"></script>
+<script src="./owner-tools.js?v=20261225-6"></script>
 
 </body>
 </html>
