@@ -52,8 +52,8 @@ Deno.serve(async (request) => {
     const reply = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: Deno.env.get("TURNER_AI_MODEL") ?? "claude-haiku-5-5", max_tokens: 4000, messages }),
-      signal: AbortSignal.timeout(45_000),
+      body: JSON.stringify({ model: Deno.env.get("TURNER_AI_MODEL") ?? "claude-haiku-5-5", max_tokens: 12000, messages }),
+      signal: AbortSignal.timeout(100_000),
     });
     if (!reply.ok) {
       console.error("AI service answered", reply.status);
