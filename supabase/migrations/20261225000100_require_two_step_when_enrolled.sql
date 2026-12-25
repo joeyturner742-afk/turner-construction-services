@@ -1,4 +1,4 @@
--- DRAFT: NOT APPLIED. Needs owner approval.
+-- Applied 2026-12-25 with owner approval. 
 -- Once an authenticator is set up, private records require a session that passed the code step.
 -- Before setup, access is unchanged, so this cannot lock the owner out on its own.
 create or replace function private.is_turner_owner_account()

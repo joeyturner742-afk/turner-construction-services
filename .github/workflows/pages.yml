@@ -364,6 +364,13 @@ jobs:
           curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}owner-calendar.js" -o /tmp/tcs-owner-calendar.js
           curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}owner-documents.js" -o /tmp/tcs-owner-documents.js
           curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}owner-site-editor.js" -o /tmp/tcs-owner-site-editor.js
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}dashboard.html" -o /tmp/tcs-dashboard.html
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}dashboard.js" -o /tmp/tcs-dashboard.js
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}document-share.js" -o /dev/null
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 "${PAGE_URL}images/work/hero.jpg" -o /dev/null
+          grep -Fq 'Owner sign in' /tmp/tcs-dashboard.html
+          grep -Fq 'turner_dash_items' /tmp/tcs-dashboard.js
+          grep -Fq './dashboard.html' /tmp/tcs-home.html
           grep -Fqi 'Turner Construction Services' /tmp/tcs-home.html
           grep -Fq 'Owner Sign In' /tmp/tcs-home.html
           grep -Fq "const OWNER_EMAIL='joeyturner742@gmail.com';" /tmp/tcs-owner.html

@@ -1,4 +1,4 @@
-// DRAFT: NOT DEPLOYED. Turns the owner's spoken orders into dashboard actions.
+// Turns the owner's spoken orders into dashboard actions.
 // Reads only what the signed-in owner's own page sends. Never touches the database except the daily counter.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";

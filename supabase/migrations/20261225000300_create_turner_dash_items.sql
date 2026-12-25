@@ -1,4 +1,4 @@
--- DRAFT: NOT APPLIED. Needs owner approval. Adds two new empty tables and one function; changes nothing that exists.
+-- Applied 2026-12-25 with owner approval. Adds two new empty tables and one function; changes nothing that exists.
 -- Apply after 20261225000100 so the two-step rule covers these records too.
 create table if not exists public.turner_dash_items (
   owner_id uuid not null default auth.uid(),

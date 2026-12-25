@@ -16,6 +16,7 @@
     const inputs={},form=el('form',{id:'siteContentForm',noValidate:true}),status=el('p',{id:'siteContentStatus',className:'status'});status.setAttribute('role','status');
     const say=t=>{status.textContent=t;};
     const add=(key,label,long,max)=>{const i=el(long?'textarea':'input',{id:'site_'+key,maxLength:max||300});if(long)i.rows=3;inputs[key]=i;form.append(el('label',{htmlFor:i.id},label,i));};
+    form.append(el('button',{type:'submit',id:'saveSiteContentTop',textContent:'Save to my website'}));
     for(const [k,[label,,max]] of Object.entries(words))add(k,label,k==='intro'||k==='towns',max);
     add('phone','Business phone',false,24);
     form.append(el('h3',{textContent:'Customer reviews'}),el('p',{className:'meta',textContent:'Only put real reviews here, in the words they gave you. Ask before you use a name.'}));

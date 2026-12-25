@@ -1,4 +1,4 @@
--- DRAFT: NOT APPLIED. Needs owner approval. Adds one new empty table; changes nothing that exists.
+-- Applied 2026-12-25 with owner approval. Adds one new empty table; changes nothing that exists.
 create table if not exists public.turner_owner_items (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null default auth.uid(),
