@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /owner.html
+Disallow: /dashboard.html
 Sitemap: https://joeyturner742-afk.github.io/turner-construction-services/sitemap.xml
