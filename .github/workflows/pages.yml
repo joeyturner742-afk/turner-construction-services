@@ -329,7 +329,7 @@ jobs:
           set -euo pipefail
           rsync -a \
             --exclude='.git' --exclude='.github' --exclude='*.md' --exclude='README.txt' \
-            --exclude='*.zip' --exclude='supabase' --exclude='tests' --exclude='security' \
+            --exclude='*.zip' --exclude='supabase' --exclude='tests' --exclude='security' --exclude='node_modules' --exclude='package*.json' \
             ./ "$RUNNER_TEMP/site/"
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
