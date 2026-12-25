@@ -2,11 +2,24 @@
 (async()=>{
   'use strict';
   const root=document.documentElement,done=()=>{root.dataset.siteContentLoaded='true';document.dispatchEvent(new Event('tcs-content'));};
+  /* Colors the owner picked. Text on them stays readable. */
+  const hex=/^#[0-9a-f]{6}$/i,lum=x=>{const c=[1,3,5].map(k=>{const v=parseInt(x.slice(k,k+2),16)/255;return v<=.04?v/12.92:((v+.055)/1.055)**2.4;});return .2126*c[0]+.7152*c[1]+.0722*c[2];},on=x=>hex.test(x||'')&&1.05/(lum(x)+.05)<4.5?'#141414':'#ffffff';
+  const colors=t=>{
+    for(const [key,name] of [['accent','--red'],['dark','--lake'],['background','--sky']])hex.test(t[key]||'')?root.style.setProperty(name,t[key]):root.style.removeProperty(name);
+    let tag=document.getElementById('ownerColors');if(!tag){tag=document.createElement('style');tag.id='ownerColors';document.head.append(tag);}
+    tag.textContent=hex.test(t.accent||'')||hex.test(t.dark||'')?'.go:not(.o):not(.l),.end,.ab span{color:'+on(t.accent)+'}.hero,.top,.top a,#agents h2,.ch label:has(:checked){color:'+on(t.dark)+'}'+(on(t.dark)==='#141414'?'.hero p,#agents p{color:#333}':''):'';
+  };
+  /* The owner's dashboard shows this page in a frame so changes can be seen before they are saved. */
+  if(window.parent!==window){const was={};addEventListener('message',event=>{
+    const t=event.origin===location.origin&&event.source===window.parent&&event.data&&event.data.turner;if(!t)return;
+    colors(t);for(const key of ['headline','intro'])document.querySelectorAll('[data-c="'+key+'"]').forEach(el=>{was[key]??=el.textContent;el.textContent=typeof t[key]==='string'&&t[key].trim()?t[key].trim():was[key];});
+  });}
   try{
     const db=window.supabase.createClient('https://mbmacrujelwvwricreys.supabase.co','sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur',{auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await db.from('turner_site_content').select('content').eq('id','public').maybeSingle();
     if(error||!data?.content)return done();
     const c=data.content,p=c.page||{};
+    colors(p);
     /* "page" holds words for this design. Words saved for the older design are left alone. */
     for(const key of ['headline','intro','towns'])if(typeof p[key]==='string'&&p[key].trim())document.querySelectorAll('[data-c="'+key+'"]').forEach(el=>{el.textContent=p[key].trim();});
     const digits=String(c.phone||'').replace(/\D/g,'');

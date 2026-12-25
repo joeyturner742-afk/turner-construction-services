@@ -123,7 +123,7 @@ footer{background:var(--ink);color:#dedcd9;padding:28px max(5vw,18px) 40px}foote
 <section class="b"><div><h2>Before you ask</h2><div style="margin-top:22px"><details open><summary>Is my job too small?</summary><p>No. One door or one bad board is fine. Text me a picture.</p></details><details><summary>What should I send?</summary><p>A picture from far back, one up close, and your town. Rough measurements help.</p></details><details><summary>What don't you do?</summary><p>Electrical, plumbing, gas and shingle roofs. Those need somebody else.</p></details><details><summary>Where do you work?</summary><p><span data-c="towns">Prattville, Montgomery, Wetumpka, and around Autauga and Elmore counties.</span></p></details></div></div></section>
 <section class="b end"><div><h2>Go take the picture. I'll take it from there.</h2><div class="r"><a class="go l" href="#start">Start my text</a><a class="go o" href="tel:+13343226149">Call <span data-phone>334-322-6149</span></a></div></div></section>
 </main>
-<footer>Turner Construction Services, Prattville, Alabama<span id="license"></span><br><a href="https://www.facebook.com/profile.php?id=61596901358162" target="_blank" rel="noopener" data-link="facebook">Facebook</a><a href="https://nextdoor.com/page/turner-construction-services-llc-prattville-al" target="_blank" rel="noopener" data-link="nextdoor">Nextdoor</a><a href="./owner.html" rel="nofollow">Owner Sign In</a></footer>
+<footer>Turner Construction Services, Prattville, Alabama<span id="license"></span><br><a href="https://www.facebook.com/profile.php?id=61596901358162" target="_blank" rel="noopener" data-link="facebook">Facebook</a><a href="https://nextdoor.com/page/turner-construction-services-llc-prattville-al" target="_blank" rel="noopener" data-link="nextdoor">Nextdoor</a><a href="./dashboard.html" target="_top" rel="nofollow">Owner Sign In</a></footer>
 <nav class="bar" aria-label="Contact"><a class="go o" href="tel:+13343226149">Call</a><a class="go" href="#start">Text a picture</a></nav>
 <script>{
 const $=i=>document.getElementById(i),sms=t=>'sms:'+(document.documentElement.dataset.phone||'+13343226149')+'?body='+encodeURIComponent(t);
@@ -230,6 +230,7 @@ wrap.hidden=false;const all=document.getElementById('moreAll');all.hidden=data.l
 <script>
 /* Privacy-friendly page-view counter with traffic-source attribution. */
 (function(){
+ if(window.parent!==window)return;
  try {
   const exclusionKey='tcs_exclude_owner_views_v1';
   const trackingParams=new URLSearchParams(location.search);
@@ -276,5 +277,5 @@ wrap.hidden=false;const all=document.getElementById('moreAll');all.hidden=data.l
  } catch(e){console.warn('Page view tracking unavailable.');}
 })();
 </script>
-<script src="./site-content.js?v=20261225-1"></script>
+<script src="./site-content.js?v=20261225-3"></script>
 </body></html>
