@@ -26,6 +26,7 @@ jobs:
           test -s index.html
           test -s owner.html
           test -s dashboard.html
+          test -s dashboard.webmanifest
           node --check dashboard.js
           node --check document-share.js
           test -s document-viewer.html
