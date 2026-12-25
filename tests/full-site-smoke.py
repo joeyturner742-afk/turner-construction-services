@@ -48,7 +48,7 @@ with sync_playwright() as p:
     g.fill('#name', 'Test Person'); g.fill('#phone', '334-555-0100'); g.fill('#details', 'Test only')
     g.set_input_files('#photosTop', [str(R / 'images/work/door.jpg')] * 2); g.wait_for_timeout(300); g.click('.photo-preview-card button >> nth=0'); assert g.locator('.photo-preview-card').count() == 1
     g.fail = True; g.click('#submitRequest'); g.wait_for_timeout(700); assert 'Nope' in g.inner_text('#formStatus') and g.input_value('#name') == 'Test Person'
-    g.fail = False; g.click('#submitRequest'); g.wait_for_timeout(700); assert g.is_visible('#estimateSuccess') and not g.is_visible('#estimateForm')
+    g.fail = False; g.click('#submitRequest'); g.wait_for_timeout(700); assert g.is_visible('#estimateSuccess') and not g.is_visible('#estimateForm'); d = g.inner_text('#estimateSuccess'); assert all(t in d for t in ('was sent', 'New deck', 'Millbrook', '1 picture', '334-555-0100', 'Sent ')), d; snap(g, 'sent')
     sent = [x for x in g.posts if x[0] == 'turner-customer-request'][-1][1]
     for part in (b'name="name"', b'Test Person', b'name="phone"', b'name="type"', b'New deck', b'name="location"', b'Millbrook', b'name="photos"', b'name="company_website"'): assert part in sent, part
     assert sent.count(b'name="photos"') == 1 and any(x[0] == 'turner-site-analytics' for x in g.posts)

@@ -121,7 +121,7 @@ footer{background:var(--ink);color:#dedcd9;padding:28px max(5vw,18px) 40px}foote
 <div><label class="photo-pick" for="photosTop">Add up to 5 pictures<input id="photosTop" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label><p id="photoPickStatus">Optional. 8 MB each.</p><div id="photoPreviewGrid" class="photo-preview-grid" aria-live="polite"></div></div>
 <div class="hp-field" aria-hidden="true"><label for="company_website">Leave this blank<input id="company_website" name="company_website" autocomplete="off" tabindex="-1"></label></div>
 <button class="go" id="submitRequest" type="submit">Send my request</button><p id="formStatus" role="status" aria-live="polite"></p></form>
-<div id="estimateSuccess" tabindex="-1" hidden><h3 style="font-size:26px;margin-top:24px">Got it. Thank you.</h3><p>I'll look it over and call or text you back. If it can't wait, call me at <a href="tel:+13343226149" data-phone>334-322-6149</a>.</p></div></div></section>
+<div id="estimateSuccess" tabindex="-1" hidden><h3 style="font-size:26px;margin-top:24px">Your request was sent. Thank you.</h3><p id="sentWhen" style="font-weight:700"></p><p id="sentWhat"></p><p>I'll look it over and call or text you back<span id="sentTo"></span>. You don't need to send it again. If that number is wrong or it can't wait, call me at <a href="tel:+13343226149" data-phone>334-322-6149</a>.</p></div></div></section>
 <section class="b rv"><div><h2 id="reviewHead">Worked with me?</h2><div class="rs" id="reviews"></div><p id="noReviews">Did I do work for you? A few honest words help your neighbors.</p><a class="go" href="https://g.page/r/CQ-LyRkoZKXOEBM/review" target="_blank" rel="noopener" data-link="google">Leave me a Google review</a></div></section>
 <section class="b"><div><h2>Before you ask</h2><div style="margin-top:22px"><details open><summary>Are you insured?</summary><p>Yes. I carry insurance on my work.</p></details>
 <details><summary>Is my job too small?</summary><p>No. One door or one bad board is fine. Text me a picture.</p></details><details><summary>What should I send?</summary><p>A picture from far back, one up close, and your town. Rough measurements help.</p></details><details><summary>What don't you do?</summary><p>Electrical, plumbing, gas and shingle roofs. Those need somebody else.</p></details><details><summary>Where do you work?</summary><p><span data-c="towns">Prattville, Montgomery, Wetumpka, and around Autauga and Elmore counties.</span></p></details></div></div></section>
@@ -215,6 +215,10 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Your request could not be sent. Please call 334-322-6149.');
+  {const put=(i,t)=>{document.getElementById(i).textContent=t},n=payload.getAll('photos').length,val=i=>document.getElementById(i).value.trim();
+   put('sentWhen','Sent '+new Date().toLocaleString('en-US',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}));
+   put('sentWhat',[val('type'),val('location'),n?n+(n===1?' picture':' pictures'):''].filter(Boolean).join(', '));
+   put('sentTo',' at '+val('phone'));}
   form.reset();renderCustomerPhotoPreviews();form.hidden=true;const success=document.getElementById('estimateSuccess');success.hidden=false;success.focus();
  }catch(error){status.textContent=error.message||'Something went wrong. Please call 334-322-6149.';}
  finally{button.disabled=false;button.textContent='Send my request';}
