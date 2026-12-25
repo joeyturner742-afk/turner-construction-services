@@ -100,6 +100,18 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .tcs-actionbar a:last-child{background:var(--green);color:#11180a}
 }
 </style>
+<style id="tcs-redesign-style">
+body{font-size:17px}
+.trustbar,.hero-art,#shareWebsiteBtn{display:none}
+.hero{background:var(--dark)}.hero:after{display:none}
+.hero-inner{grid-template-columns:1fr;min-height:0;gap:0;padding-top:40px;padding-bottom:36px}
+h1{text-transform:uppercase;font-weight:900;font-size:clamp(44px,12vw,82px)}
+.section h2{text-transform:uppercase;font-weight:900}
+.hero-shot{display:none;width:100%;max-height:520px;object-fit:cover;border-radius:8px;margin-top:28px}
+.section#services{background:var(--green)}.section#services .kicker,.section#services .section-head p{color:var(--ink)}
+.service{background:var(--dark);border:0;color:#fff;cursor:pointer}.service h3,.service .service-num{color:var(--green)}.service p{color:#e4e9e1}
+.service:focus-visible{outline:3px solid #fff}
+</style>
 </head>
 <body>
 <div class="tcs-call-strip" role="region" aria-label="Call or text Turner Construction Services">
@@ -116,8 +128,8 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-inner">
-<div><div class="eyebrow">Turner Construction Services</div><h1>Built with care.<br><em>Done with pride.</em></h1><p class="hero-copy">From decks and screen rooms to repairs and remodeling, get dependable help for the projects that make your house feel more like home.</p><div class="hero-actions"><a class="btn" href="#estimate-modal">REQUEST AN ESTIMATE <span>↗</span></a><a class="btn-outline" href="tel:+13343226149">CALL 334-322-6149</a><button class="btn-outline" type="button" id="shareWebsiteBtn" style="background:transparent">SHARE WEBSITE ↗</button></div><p id="shareWebsiteStatus" class="form-note" role="status" aria-live="polite"></p><div class="hero-note"><b>Residential projects</b><span>•</span><span>Prattville · Montgomery · Wetumpka</span></div></div>
-<div class="hero-art"><div class="project-intake-card">
+<div><div class="eyebrow">Turner Construction Services</div><h1>Your home,<br><em>built right.</em></h1><p class="hero-copy">From decks and screen rooms to repairs and remodeling, get dependable help for the projects that make your house feel more like home.</p><div class="hero-actions"><a class="btn" href="#estimate-modal">REQUEST AN ESTIMATE <span>↗</span></a><a class="btn-outline" href="tel:+13343226149">CALL 334-322-6149</a><button class="btn-outline" type="button" id="shareWebsiteBtn" style="background:transparent">SHARE WEBSITE ↗</button></div><p id="shareWebsiteStatus" class="form-note" role="status" aria-live="polite"></p><div class="hero-note"><b>Residential projects</b><span>•</span><span>Prattville · Montgomery · Wetumpka</span></div></div>
+<img class="hero-shot" id="heroShot" alt=""><div class="hero-art"><div class="project-intake-card">
  <div class="intake-visual"><div class="intake-blueprint"><span>TCS</span><i></i><b></b></div><div class="intake-stamp">QUALITY WORK<br>HONEST SERVICE</div></div>
  <div class="intake-content"><div class="intake-kicker">START YOUR PROJECT HERE</div><h2>Show us what you have in mind.</h2><p>Request an estimate and attach pictures of the project—all in one place.</p>
   <p class="photo-pick-note">Open the estimate form to enter your details and attach project photos.</p>
@@ -126,7 +138,8 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 </div></div>
 </div></section>
 <div class="trustbar"><div class="wrap trustgrid"><div class="trustitem"><span class="trusticon">⌂</span><div><strong>HOME IMPROVEMENT</strong><span>Projects big and small</span></div></div><div class="trustitem"><span class="trusticon">✓</span><div><strong>STRAIGHTFORWARD SERVICE</strong><span>Clear communication from the start</span></div></div><div class="trustitem"><span class="trusticon">⌖</span><div><strong>LOCAL SERVICE AREA</strong><span>Prattville, Montgomery &amp; Wetumpka</span></div></div></div></div>
-<section class="section soft" id="services"><div class="wrap"><div class="section-head"><div class="kicker">What we do</div><h2>Practical solutions.<br>Quality improvements.</h2><p>Whether you are improving your outdoor living space or tackling a repair inside the house, let's talk about what you need.</p></div>
+<section class="section" id="work"><div class="wrap"><div class="section-head"><div class="kicker">Completed projects</div><h2>Project Gallery</h2><p>Real projects completed by Turner Construction Services. Browse our deck and porch work, including custom steel-frame porch projects.</p></div><div class="gallery-grid" id="projectGallery" aria-live="polite"><article class="project-card"><div class="project-photo"><span>LOADING PROJECT PHOTOS…</span></div><div class="project-info"><h3>Completed Turner Projects</h3><p>Loading photos from our project gallery.</p></div></article></div><div class="gallery-note">These are projects completed by Turner Construction Services. Have a similar project in mind? Call or send an estimate request to discuss your job.</div></div></section>
+<section class="section soft" id="services"><div class="wrap"><div class="section-head"><div class="kicker">What we do</div><h2>What do you need done?</h2><p>Whether you are improving your outdoor living space or tackling a repair inside the house, let's talk about what you need.</p></div>
 <div class="services">
 <article class="service"><span class="service-num">01 / OUTDOOR LIVING</span><h3>Decks &amp; Porches</h3><p>New decks, porch projects, repairs, upgrades and structural improvements.</p></article>
 <article class="service"><span class="service-num">02 / OUTDOOR LIVING</span><h3>Screen Rooms</h3><p>Make your outdoor space more comfortable with a screened-in room.</p></article>
@@ -135,7 +148,6 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 <article class="service"><span class="service-num">05 / EXTERIOR</span><h3>Roofing &amp; Siding</h3><p>Exterior repairs and updates to help protect and improve your home.</p></article>
 <article class="service"><span class="service-num">06 / INTERIOR &amp; REPAIR</span><h3>Carpentry, Repairs &amp; Remodeling</h3><p>General carpentry, home repairs, room updates and remodeling projects.</p></article>
 </div></div></section>
-<section class="section" id="work"><div class="wrap"><div class="section-head"><div class="kicker">Completed projects</div><h2>Project Gallery</h2><p>Real projects completed by Turner Construction Services. Browse our deck and porch work, including custom steel-frame porch projects.</p></div><div class="gallery-grid" id="projectGallery" aria-live="polite"><article class="project-card"><div class="project-photo"><span>LOADING PROJECT PHOTOS…</span></div><div class="project-info"><h3>Completed Turner Projects</h3><p>Loading photos from our project gallery.</p></div></article></div><div class="gallery-note">These are projects completed by Turner Construction Services. Have a similar project in mind? Call or send an estimate request to discuss your job.</div></div></section>
 <section class="section" id="about"><div class="wrap split"><div><div class="kicker">The Turner approach</div><h2>Your home deserves attention to the details.</h2><div class="body-copy"><p>Choosing someone to work on your home is a big decision. The goal at Turner Construction Services is simple: understand the job, communicate clearly, and take pride in the finished work.</p><p>From the first conversation through the final details, your project should be treated with care and respect.</p></div><a class="btn" href="#estimate-modal">LET'S TALK ABOUT YOUR PROJECT ↗</a></div>
 <div class="feature-panel"><h3>Good work starts with a clear plan.</h3><p>Every project is different. We take time to understand the work you have in mind before discussing the next steps.</p><ul class="feature-list"><li>Talk through your project and priorities</li><li>Review measurements, photos and details</li><li>Discuss the scope and estimate</li><li>Keep communication clear as work moves forward</li></ul></div></div></section>
 <section class="section soft" id="process"><div class="wrap"><div class="section-head"><div class="kicker">Simple process</div><h2>Getting started is easy.</h2><p>Tell us what you have in mind. We will take it from there and discuss the best next step.</p></div><div class="steps"><article class="step"><span>STEP 01</span><h3>Tell us about the job</h3><p>Call or send a request with a description, project location and any measurements or photos you have.</p></article><article class="step"><span>STEP 02</span><h3>Review the details</h3><p>We can discuss the work, clarify the scope and determine what information is needed to prepare an estimate.</p></article><article class="step"><span>STEP 03</span><h3>Discuss your estimate</h3><p>Review the proposed work and pricing so expectations are clear before moving ahead.</p></article></div></div></section>
@@ -288,6 +300,7 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
    img.addEventListener('load',()=>{loaded++;},{once:true});
    img.onerror=()=>{card.remove();if(!grid.querySelector('.project-card'))showGalleryMessage('PROJECT PHOTOS UNAVAILABLE','Please call 334-322-6149 while we restore the gallery connection.');};
    frame.append(img);
+   if(photo===data[0]){const hero=document.getElementById('heroShot');hero.addEventListener('load',()=>{hero.style.display='block';},{once:true});hero.alt=img.alt;hero.src=img.src;}
    const info=document.createElement('div');info.className='project-info';
    const title=document.createElement('h3');title.textContent=photo.title||photo.category||'Completed Project';
    const caption=document.createElement('p');caption.textContent=photo.category||'Turner Construction Services';
@@ -386,6 +399,14 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 </script>
 
 
+<script>
+document.querySelectorAll('.services .service').forEach((card,i)=>{
+ card.tabIndex=0;card.setAttribute('role','button');
+ const open=()=>{document.getElementById('type').selectedIndex=i;document.querySelector('.navcta').click();};
+ card.addEventListener('click',open);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+});
+</script>
 <script src="./site-content.js?v=20261217-1"></script>
 </body>
 </html>
