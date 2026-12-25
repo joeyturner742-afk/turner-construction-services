@@ -20,16 +20,16 @@ function mount(){
  '#ownerCalendar .cal-weekday{padding:9px 3px;text-align:center;background:#252321;color:#cccac8;font-size:12px;font-weight:900;border-radius:6px}'+
  '#ownerCalendar .cal-day{width:100%;margin:0;min-width:0;min-height:clamp(105px,15vh,170px);padding:6px;border:1px solid #d7d5d3;border-radius:7px;background:#fff;display:flex;flex-direction:column;gap:5px;text-align:left;color:#191919}'+
  '#ownerCalendar .cal-day.outside{background:#eeecea;color:#898785}'+
- '#ownerCalendar .cal-day.today{border:2px solid #b81414;background:#faf8f6}'+
+ '#ownerCalendar .cal-day.today{border:2px solid #9b1428;background:#faf8f6}'+
  '#ownerCalendar .cal-day-number{font-weight:950;font-size:14px;display:flex;justify-content:space-between;align-items:center}'+
- '#ownerCalendar .cal-add{font-size:17px;color:#b81414}'+
- '#ownerCalendar .cal-event{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#e7e5e3;border-left:3px solid #b81414;padding:4px 5px;border-radius:3px;font-size:11px;font-weight:800;color:#292725}'+
+ '#ownerCalendar .cal-add{font-size:17px;color:#9b1428}'+
+ '#ownerCalendar .cal-event{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#e7e5e3;border-left:3px solid #9b1428;padding:4px 5px;border-radius:3px;font-size:11px;font-weight:800;color:#292725}'+
  '#ownerCalendar .cal-event small{font-weight:600;color:#585654}'+
  '#ownerCalendar .cal-empty{color:#9d9b99;font-size:10px;margin-top:auto}'+
  '#ownerCalendar .cal-foot{margin-top:12px;color:#575553;font-size:12px}'+
  '#tcsCalEditor{position:fixed;inset:0;z-index:100080;background:#efedeb;display:flex;flex-direction:column;overflow:auto;color:#191919}'+
  '#tcsCalEditor[hidden]{display:none}'+
- '#tcsCalEditor .cal-edit-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#191919;color:white;border-bottom:4px solid #cc1b1b}'+
+ '#tcsCalEditor .cal-edit-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#191919;color:white;border-bottom:4px solid #9b1428}'+
  '#tcsCalEditor .cal-edit-head strong{font-size:17px;color:#ffffff}'+
  '#tcsCalEditor .cal-edit-body{width:min(980px,100%);margin:0 auto;padding:14px;display:grid;gap:12px}'+
  '#tcsCalEditor label{display:block;font-size:12px;font-weight:900;margin:4px 0 6px;color:#383634}'+

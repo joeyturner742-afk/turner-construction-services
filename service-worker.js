@@ -1,6 +1,6 @@
 const APP_BASE = new URL("./", self.location.href).pathname;
 const APP_ROOT = new URL(APP_BASE, self.location.origin);
-const APP_ICON = new URL("tcs-app-icon.svg?v=3", APP_ROOT).href;
+const APP_ICON = new URL("icon-192.png?v=3", APP_ROOT).href;
 
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => { event.waitUntil(self.clients.claim()); });
