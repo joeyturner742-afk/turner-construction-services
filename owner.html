@@ -114,6 +114,7 @@ body.owner-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.owner-sidebar,.owner-menu-backdrop,.owner-nav-submenu,.owner-nav-category .owner-chevron{transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
+<script src="./owner-two-step.js?v=20261225-1"></script>
 </head>
 <body>
 <header><div class="head"><div class="brand owner-header-brand"><img class="owner-header-logo" src="./turner-construction-services-logo.svg" alt="Turner Construction Services logo" width="52" height="52"> <span>TURNER CONSTRUCTION <span>SERVICES</span> · OWNER ACCESS</span></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="back" href="./">← VIEW WEBSITE</a></div></div></header>
@@ -918,6 +919,7 @@ async function changeTurnerOwnerPassword(event){
   if(reauthError||!reauthData?.user||(reauthData.user.email||'').toLowerCase()!==OWNER_EMAIL){
    throw new Error('Your current password was not accepted. Your password has not been changed.');
   }
+  if(!(await window.tcsTwoStep.ensure()))throw new Error('Two-step sign-in was not completed. Your password has not been changed.');
   status.textContent='Saving your new password…';
   const {data:updateData,error:updateError}=await client.auth.updateUser({password:next});
   if(updateError)throw updateError;
@@ -943,7 +945,7 @@ document.getElementById('signOut').addEventListener('click',lockOwnerAccess);
 document.getElementById('lockDashboardQuick').addEventListener('click',lockOwnerAccess);
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
 document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
-document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics(),loadHomeSummary()]);});
+document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}if(!(await window.tcsTwoStep.ensure())){showSignedOut('Two-step sign-in was not completed.');return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics(),loadHomeSummary()]);});
 client.auth.onAuthStateChange((event,session)=>{
  window.setTimeout(async()=>{
   if(session?.user){
@@ -952,12 +954,17 @@ client.auth.onAuthStateChange((event,session)=>{
     showSignedOut('This account is not authorized for Turner Owner Access.');
     return;
    }
-   currentUser=session.user;
    if(localStorage.getItem('tcs_owner_locked')==='1'&&event!=='SIGNED_IN'){
     showLocked();
     return;
    }
+   if(!(await window.tcsTwoStep.ensure())){
+    showSignedOut('Two-step sign-in was not completed.');
+    return;
+   }
+   currentUser=session.user;
    showSignedIn(session.user.email);
+   window.tcsTwoStep.mount();
    startOwnerRequestAlerts();
    refreshPushButtonState();
    if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
@@ -992,7 +999,7 @@ const badge=document.getElementById('inboxCount'),gmailBadge=document.getElement
 
 <script src="./customer-documents.js?v=20261223-1"></script>
 <!-- Refresh document editor after photo attachment update. -->
-<script src="./owner-documents.js?v=20261223-1"></script>
+<script src="./owner-documents.js?v=20261225-1"></script>
 <script src="./owner-calendar.js?v=20261222-1"></script>
 <script src="./owner-navigation.js?v=20261222-1"></script>
 <script src="./owner-site-editor.js?v=20261217-1"></script>

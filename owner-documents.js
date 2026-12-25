@@ -230,4 +230,4 @@ window.loadOwnerMailFolder=async function(folder){
   row.append(info,actions);target.prepend(row);
  });
 };
-loadContacts();loadList();})();
+(async()=>{if(await window.tcsTwoStep.passed()){loadContacts();loadList();}else window.addEventListener('tcs-two-step-passed',()=>{loadContacts();loadList();},{once:true});})();})();
