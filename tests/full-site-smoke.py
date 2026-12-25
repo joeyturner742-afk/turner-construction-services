@@ -37,7 +37,7 @@ def snap(g, n, full=False):
     if OUT: g.screenshot(path=str(OUT / (n + '.png')), full_page=full)
 with sync_playwright() as p:
     b = p.chromium.launch()
-    photos = [{"id": i, "title": f"Job {i}", "category": "Decks", "storage_path": x, "is_active": True} for i, x in enumerate(['hero.jpg', 'red.jpg', 'boat.jpg', 'gable.jpg', 'after.jpg', 'start.jpg', 'back.jpg', 'gone.jpg'])]
+    photos = [{"id": i, "title": f"Job {i}", "category": "Decks", "storage_path": x, "is_active": True} for i, x in enumerate(['hero.jpg', 'red.jpg', 'boat.jpg', 'gable.jpg', 'after.jpg', 'start.jpg', 'door.jpg', 'gone.jpg'])]
     g = page(b, 'index.html', {"turner_project_photos": photos, "turner_site_content": [{"id": "public", "content": OLD}]})
     assert 'Text me a picture' in g.inner_text('h1'), 'old saved words replaced the new headline'
     assert g.evaluate("document.documentElement.dataset.siteContentLoaded") == 'true'
