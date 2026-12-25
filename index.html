@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="canonical" href="https://joeyturner742-afk.github.io/turner-construction-services/">
 <meta property="og:url" content="https://joeyturner742-afk.github.io/turner-construction-services/">
-<meta property="og:image" content="https://joeyturner742-afk.github.io/turner-construction-services/tcs-app-icon.svg">
+<meta property="og:image" content="https://joeyturner742-afk.github.io/turner-construction-services/icon-192.png">
 <meta name="description" content="Turner Construction Services provides decks and porches, screen rooms, patio covers, fencing, roofing, siding, carpentry, repairs and remodeling in Prattville, Montgomery, Wetumpka and nearby communities. Call 334-322-6149 for an estimate.">
 <meta property="og:title" content="Turner Construction Services">
 <meta property="og:description" content="Quality work. Honest service. From repairs to complete outdoor projects. Request an estimate today.">
@@ -90,6 +90,16 @@ footer{background:#0c100c;color:white;padding:34px 0 20px}.footer-top{display:fl
 @media(max-width:600px){.tcs-call-strip-inner{min-height:0;flex-direction:column;gap:9px;padding:12px 0}.tcs-call-copy strong{font-size:19px}.tcs-call-copy>a{font-size:24px;margin-top:3px}.tcs-call-actions{width:100%;gap:8px}.tcs-call-action,.tcs-text-action{flex:1;min-height:44px;padding:9px 8px;font-size:13px}}
 </style>
 <style id="tcs-photo-preview-style">.photo-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:10px}.photo-preview-card{position:relative;min-width:0;border:1px solid #dce3d7;border-radius:7px;padding:6px;background:#fbfcf9}.photo-preview-card img{width:100%;height:82px;object-fit:cover;border-radius:4px;background:#edf1e8}.photo-preview-card span{display:block;overflow-wrap:anywhere;font-size:10px;color:#394532;margin:5px 0}.photo-preview-card button{width:100%;margin:0;padding:7px;font-size:10px;background:#ffe5e2;color:#8a2118}</style>
+<style id="tcs-mobile-actions-style">
+.tcs-actionbar{display:none}
+@media(max-width:680px){
+.tcs-call-strip,.topbar{display:none}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.tcs-actionbar{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:100;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#101510;border-top:2px solid var(--green)}
+.tcs-actionbar a{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--green);border-radius:5px;color:var(--green);text-decoration:none;font-size:13px;font-weight:900}
+.tcs-actionbar a:last-child{background:var(--green);color:#11180a}
+}
+</style>
 </head>
 <body>
 <div class="tcs-call-strip" role="region" aria-label="Call or text Turner Construction Services">
@@ -102,7 +112,7 @@ footer{background:#0c100c;color:white;padding:34px 0 20px}.footer-top{display:fl
 <header><div class="wrap nav">
 <a class="brand" href="#home" aria-label="Turner Construction Services home"><span class="brandmark"><img src="./turner-construction-services-logo.svg" alt="Turner Construction Services logo" width="54" height="54"></span><span class="brandtext"><strong>TURNER CONSTRUCTION</strong><span>S E R V I C E S</span></span></a>
 <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">MENU ☰</button>
-<nav class="navlinks" id="navLinks" aria-label="Main navigation"><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="./owner.html" class="owner-nav-link" rel="nofollow">Owner Login</a><a href="#estimate-modal" class="navcta">REQUEST AN ESTIMATE ↗</a></nav>
+<nav class="navlinks" id="navLinks" aria-label="Main navigation"><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#estimate-modal" class="navcta">REQUEST AN ESTIMATE ↗</a></nav>
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-inner">
@@ -140,6 +150,7 @@ footer{background:#0c100c;color:white;padding:34px 0 20px}.footer-top{display:fl
 <div class="hp-field" aria-hidden="true"><label for="company_website">Leave this field blank</label><input id="company_website" name="company_website" autocomplete="off" tabindex="-1"></div><button class="btn" id="submitRequest" type="submit">SEND PROJECT REQUEST ↗</button><p class="form-note">Your details and photos are sent securely to Turner Construction Services. You can attach up to five photos, 8 MB each.</p><div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 </form></div><section class="estimate-success" id="estimateSuccess" aria-live="polite" aria-labelledby="estimateSuccessTitle" tabindex="-1"><div class="estimate-success-mark" aria-hidden="true">✓</div><div class="success-kicker">REQUEST RECEIVED</div><h2 id="estimateSuccessTitle">Thank You for Your Request!</h2><p>Your estimate request has been successfully submitted to Turner Construction Services.</p><p>We appreciate the opportunity to earn your business. We'll review your project details and contact you as soon as possible.</p><div class="success-next"><strong>What happens next?</strong><br>We'll review the information and photos you sent and follow up with you about your project.</div><button class="btn" type="button" id="closeEstimateSuccess">DONE</button></section></div></div>
 </main>
+<nav class="tcs-actionbar" aria-label="Contact Turner Construction Services"><a href="tel:+13343226149">CALL</a><a href="sms:+13343226149">TEXT</a><a href="#estimate-modal">GET ESTIMATE</a></nav>
 <footer><div class="wrap"><div class="footer-top"><div class="footer-brand">TURNER CONSTRUCTION <span>SERVICES</span><div style="font-size:11px;color:#9eaa97;font-weight:500;letter-spacing:0;margin-top:5px">Quality Work. Honest Service.</div></div><nav class="footer-links" aria-label="Footer navigation"><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#estimate-modal">Request an Estimate</a><a href="tel:+13343226149">Call Us</a><a href="./owner.html" rel="nofollow">Owner Sign In</a></nav></div><div class="footer-bottom"><span>© <span id="year"></span> Turner Construction Services. All rights reserved.</span><span>Prattville · Montgomery · Wetumpka · Alabama</span></div></div></footer>
 <script>
 const menuButton=document.getElementById('menuToggle');
