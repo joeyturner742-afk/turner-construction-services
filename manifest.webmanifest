@@ -8,10 +8,10 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#050705",
-  "theme_color": "#101510",
+  "theme_color": "#141414",
   "icons": [
     {
-      "src": "./tcs-app-icon.svg?v=2",
+      "src": "./tcs-app-icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

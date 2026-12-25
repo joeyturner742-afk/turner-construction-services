@@ -30,6 +30,10 @@ jobs:
           test -s owner-documents.js
           test -s owner-navigation.js
           test -s owner-calendar.js
+          test -s owner-tools.js
+          test -s owner-theme.css
+          test -s owner-two-step.js
+          node --check owner-tools.js
           test -s supabase/migrations/20261222000300_create_turner_owner_calendar_events.sql
           test -s site-content.js
           test -s owner-site-editor.js
@@ -64,7 +68,7 @@ jobs:
           assert "security_status!=='flagged'&&!row.is_read" not in owner_html
           assert "item.security_status!=='flagged'&&!item.is_read" not in owner_html
           assert "⚠ REVIEW" in owner_html
-          assert 'TELL US ABOUT THE PROJECT (OPTIONAL)' in Path("index.html").read_text(encoding="utf-8")
+          assert 'What would you like done? (optional)' in Path("index.html").read_text(encoding="utf-8")
           assert 'id="photoPreviewGrid"' in Path("index.html").read_text(encoding="utf-8")
           assert "renderCustomerPhotoPreviews" in Path("index.html").read_text(encoding="utf-8")
           request_function = Path("supabase/functions/turner-customer-request/index.ts").read_text(encoding="utf-8")
@@ -172,7 +176,7 @@ jobs:
           assert "const plain=value=>{const d=document.createElement('div');d.innerHTML" not in customer_docs
           assert "owner.html" not in viewer
           assert "client.auth.onAuthStateChange" in owner_html
-          assert '<script src="./owner-navigation.js?v=20261222-1"></script>' in owner_html
+          assert '<script src="./owner-navigation.js?v=20261225-2"></script>' in owner_html
           assert '<nav id="ownerMenu"' not in owner_html
           assert 'turner-construction-services-logo.svg' in owner_html
           assert 'turner-construction-services-logo.svg' in index_html
@@ -181,7 +185,7 @@ jobs:
           assert "Gmail-style owner menu drawer" in owner_html
           assert "owner-menu-backdrop" in owner_html
           nav_script = Path("owner-navigation.js").read_text(encoding="utf-8")
-          assert "owner-navigation.js?v=20261222-1" in owner_html
+          assert "owner-navigation.js?v=20261225-2" in owner_html
           assert 'const viewIds=[\'ownerLanding\'' in owner_html
           assert 'id="ownerSidebarNewJob"' in nav_script
           for required in ("Overview","Customers &amp; Contacts","Estimates &amp; Documents","Messages","Website Management","Settings &amp; Security"):
@@ -189,8 +193,8 @@ jobs:
           assert "addCard('Account security'" in nav_script
           assert "const passkeyCard=document.getElementById('ownerPasskeyCard');if(passkeyCard)security.append(passkeyCard);" in nav_script
           assert "Edit Public Website" in nav_script
-          assert "owner-site-editor.js?v=20261217-1" in owner_html
-          assert "site-content.js?v=20261217-1" in index_html
+          assert "owner-site-editor.js?v=20261225-2" in owner_html
+          assert "site-content.js?v=20261225-1" in index_html
           assert "turner_site_content" in Path("supabase/migrations/20261217000000_turner_site_content.sql").read_text(encoding="utf-8")
           smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           public_smoke_test = Path("tests/public-site-content-smoke.cjs").read_text(encoding="utf-8")
@@ -201,7 +205,7 @@ jobs:
           assert "private-state gate" in smoke_test
           assert "drawer.width < 180" in smoke_test
           assert "owner-nav-category" in nav_script and "aria-expanded" in nav_script
-          assert "owner-documents.js?v=20261225-1" in owner_html
+          assert "owner-documents.js?v=20261225-2" in owner_html
           assert "id=\"trackedLinks\"" in owner_html
           assert "This account is not authorized for Turner Owner Access." in owner_html
           assert "TCSPrepareCustomerDocumentEmail" in customer_docs

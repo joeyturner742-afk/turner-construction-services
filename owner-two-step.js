@@ -17,7 +17,7 @@ window.tcsTwoStep=(()=>{
       form.style.cssText='width:min(420px,100%);margin:auto';
       const cover=el('div',{id:'tcsTwoStepGate'},form);
       cover.setAttribute('role','dialog');cover.setAttribute('aria-modal','true');cover.setAttribute('aria-label','Two-step sign-in');
-      cover.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#101510;display:grid;padding:18px;overflow:auto';
+      cover.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#191919;display:grid;padding:18px;overflow:auto';
       const done=value=>{cover.remove();resolve(value);};
       form.addEventListener('submit',async event=>{
         event.preventDefault();const code=input.value.replace(/\D/g,'');

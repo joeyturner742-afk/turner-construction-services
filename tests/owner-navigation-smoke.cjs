@@ -22,14 +22,14 @@ const { chromium } = require('playwright');
 
       // Simulate the authenticated presentation only. No customer records are accessed or changed.
       await page.locator('#workspace').evaluate(el => el.classList.remove('hidden'));
-      await page.waitForFunction(() => document.getElementById('ownerCalendar') && !document.getElementById('ownerCalendar').classList.contains('hidden') && document.getElementById('dashboardHome')?.classList.contains('hidden'));
-      if (!(await page.locator('#ownerCalendar').isVisible())) throw new Error(viewport.name + ': Work Calendar is not the default owner landing page');
+      await page.waitForFunction(() => document.getElementById('ownerToday') && !document.getElementById('ownerToday').classList.contains('hidden') && document.getElementById('dashboardHome')?.classList.contains('hidden'));
+      if (!(await page.locator('#ownerToday').isVisible())) throw new Error(viewport.name + ': Today is not the default owner landing page');
       if (await page.locator('#ownerMenu').count()) throw new Error(viewport.name + ': legacy dashboard menu still exists');
       if (!(await page.locator('.owner-legacy-header').evaluate(el => getComputedStyle(el).display === 'none'))) {
         throw new Error(viewport.name + ': old dashboard header is still visible');
       }
       if (!(await page.locator('#publicWebsiteEditor').count())) throw new Error(viewport.name + ': public website editor did not mount');
-      for (const id of ['site_heroTitle','site_heroEmphasis','site_heroCopy','site_phone','site_email','site_servicesHeading','site_serviceArea','site_aboutHeading','site_galleryHeading','site_stepsText','site_faqsText','site_footerTagline','siteQuoteEnabled']) {
+      for (const id of ['site_headline','site_intro','site_towns','site_phone','site_license','site_review1','site_reviewer1','site_google','site_facebook','site_nextdoor','siteQuoteEnabled','saveSiteContent']) {
         if (!(await page.locator('#' + id).count())) throw new Error(viewport.name + ': missing public website setting ' + id);
       }
       const toggle = page.locator('#ownerMenuToggle');
