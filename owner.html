@@ -7,6 +7,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#191919">
 
+<script>
+/* The new dashboard is the front door. The old one opens only with ?old=1. Email links finish signing in here first. */
+(()=>{const old=new URLSearchParams(location.search).has('old'),link=/access_token|refresh_token|[?&]code=|token_hash|error/.test(location.href);if(old||/type=recovery/.test(location.href))return;if(!link)return location.replace('./dashboard.html');window.tcsGoNew=true;})();
+</script>
 <title>Owner Access | Turner Construction Services</title>
 <style>
 :root{--green:#cc1b1b;--dark:#191919;--ink:#191919;--muted:#5a5550;--line:#dcd8d4;--paper:#f7f5f3}
@@ -949,6 +953,7 @@ document.getElementById('lockDashboardQuick').addEventListener('click',lockOwner
 document.getElementById('fullSignOutTop').addEventListener('click',fullOwnerSignOut);
 document.getElementById('fullSignOut').addEventListener('click',fullOwnerSignOut);
 document.getElementById('unlockSavedSession').addEventListener('click',async()=>{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){showSignedOut('Your saved session has expired. Request a new secure email link.');return;}if((data.session.user.email||'').toLowerCase()!==OWNER_EMAIL){await fullOwnerSignOut();return;}if(!(await window.tcsTwoStep.ensure())){showSignedOut('Two-step sign-in was not completed.');return;}currentUser=data.session.user;showSignedIn(data.session.user.email);startOwnerRequestAlerts();refreshPushButtonState();await Promise.all([loadGallery(),loadRequests(),loadAnalytics(),loadHomeSummary()]);});
+client.auth.onAuthStateChange((event,session)=>{if(window.tcsGoNew&&session&&event!=='PASSWORD_RECOVERY')location.replace('./dashboard.html');});
 client.auth.onAuthStateChange((event,session)=>{
  window.setTimeout(async()=>{
   if(session?.user){

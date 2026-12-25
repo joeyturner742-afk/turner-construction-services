@@ -34,7 +34,7 @@ def page(b, enrolled, fail=False):
         return r.fulfill(path=str(f)) if f.is_file() else r.abort()
 
     g.route('**/*', route)
-    g.goto('https://t/owner.html')
+    g.goto('https://t/owner.html?old=1')
     g.wait_for_timeout(900)
     return g
 

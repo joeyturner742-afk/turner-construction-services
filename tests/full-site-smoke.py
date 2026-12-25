@@ -64,7 +64,7 @@ with sync_playwright() as p:
     g = page(b, 'index.html', {}, 1100); snap(g, 'pubwide'); assert not g.errs, g.errs
 
     db = {"turner_customer_requests": REQ, "turner_site_content": [{"id": "public", "content": OLD}], "turner_owner_items": []}
-    g = page(b, 'owner.html', db); assert g.is_visible('#ownerToday'); t = g.inner_text('#ownerToday')
+    g = page(b, 'owner.html?old=1', db); assert g.is_visible('#ownerToday'); t = g.inner_text('#ownerToday')
     assert 'Back deck <b>12 x 16</b>' in t and 'Held for a safety check' in t and 'bad.example' not in t; snap(g, 'own1')
     g.click('#ownerToday >> text=I talked to them'); g.wait_for_timeout(300); assert ["turner_customer_requests", "update", {"status": "Contacted"}] in g.evaluate('OPS')
     show = lambda i: (g.evaluate(f"showOwnerView('{i}')"), g.wait_for_timeout(350))
