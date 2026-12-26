@@ -203,7 +203,7 @@ jobs:
           assert "const passkeyCard=document.getElementById('ownerPasskeyCard');if(passkeyCard)security.append(passkeyCard);" in nav_script
           assert "Edit Public Website" in nav_script
           assert "owner-site-editor.js?v=20261225-6" in owner_html
-          assert "site-content.js?v=20261226-9" in index_html
+          assert "site-content.js?v=20261226-10" in index_html
           assert "turner_site_content" in Path("supabase/migrations/20261217000000_turner_site_content.sql").read_text(encoding="utf-8")
           smoke_test = Path("tests/owner-navigation-smoke.cjs").read_text(encoding="utf-8")
           public_smoke_test = Path("tests/public-site-content-smoke.cjs").read_text(encoding="utf-8")
