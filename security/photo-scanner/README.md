@@ -32,3 +32,15 @@ The live Turner Supabase Storage SELECT policy for `turner-customer-uploads` now
 ## Activation and verification
 
 The workflow cannot connect to Supabase until the two Actions secrets above exist. After adding them, push to this branch or run **Scan customer photo uploads** manually. Confirm that the workflow reports a successful ClamAV signature update and EICAR self-test, then verify actual pending uploads become clean or infected as appropriate. A scanner/download/signature failure must leave the request pending. Verify Storage access for the owner, a non-owner, and an anonymous session before merging to main. Until a successful workflow run is confirmed, do not claim customer uploads are antivirus-scanned.
+
+## Every other stored file (added 2026-12-26)
+
+`sweep.py` runs right after the customer-photo scan. It checks every file in `turner-customer-uploads`, `turner-project-gallery` and `tcs-shared-documents`: new or replaced files on the next run, and all files again after a week. Results are kept in `public.tcs_file_scans`, which only the server can read. The owner's sign-in cannot open a file marked infected. The owner's phone gets one alert per infected file, and the run fails so GitHub sends an email too. Running the workflow by hand with **test_alert** ticked sends a harmless test alert.
+
+## Private daily backup (added 2026-12-26)
+
+`backup.py` runs daily from `.github/workflows/private-backup.yml`. It saves every `turner_*` and `tcs_*` record to `data/` in the private bucket `tcs-backups` (newest 30 kept) and copies each clean file once to `files/`. It reads the copy back and compares it before the run passes. The owner can save the newest record copy to their phone from **Sign-in and safety** in the dashboard.
+
+Limits: the backup lives in the same Supabase project, so the copy saved to the phone is the one that survives losing the whole project. It does not hold sign-in accounts, passwords or phone alert addresses. To put records back, unzip the file: `records` holds one list of rows per table.
+
+Run `python test_worker.py` to test all of this on made-up files.
