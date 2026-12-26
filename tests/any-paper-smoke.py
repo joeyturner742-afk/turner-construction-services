@@ -69,6 +69,7 @@ with sync_playwright() as p:
     cp=g.locator('[data-cp]:not([data-cp=msg])')
     ok(cp.count()>0,'a Copy the link button sits beside what he sent')
     g.screenshot(path=os.environ.get('SHOTS','/tmp')+'/paper-copy.png')
+    box=cp.first.bounding_box();ok(box['x']>=0 and box['x']+box['width']<=390 and box['height']<=70,'the Copy button fits the phone: '+str(box))
     cp.first.click();g.wait_for_timeout(600)
     got=g.evaluate("navigator.clipboard.readText()")
     ok(got.startswith('https://joeyturner742-afk.github.io/turner-construction-services/document-viewer.html?share='),'it copies the real link: '+got)
