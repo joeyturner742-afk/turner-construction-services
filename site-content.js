@@ -17,6 +17,8 @@
     if(c('paper')||c('background'))css+='body{color:'+on(paper)+'}#start,#request{color:'+on(sky)+'}.msg,.ch label:not(:has(:checked)),.rs figure,.card,.fm input,.fm select,.fm textarea,.f input{color:var(--ink)}.w a,.alt{color:inherit}.n li,details{border-color:currentColor}';
     if(c('paper')&&near(accent,paper))css+='.b .go:not(.o),.ab span{box-shadow:0 0 0 2px '+on(paper)+'}';
     if(lum(dark)>.4)css+='.bar .o{color:var(--ink)}';
+    /* A button the same shade as what is behind it gets an outline so it still shows. */
+    if(near(accent,dark))css+='.hero .go:not(.o),.top a{box-shadow:0 0 0 2px '+on(dark)+'!important}';
     if(c('text'))css+='body,.b p,.hero p,#agents p,.n p,figcaption p{color:'+c('text')+'}';
     if(c('title'))css+='main h1,main h2,main h3,summary{color:'+c('title')+'}.card h3{color:'+c('title')+'}';
     if(FONTS[t.font])css+='body,.go,input,select,textarea,button{font-family:'+FONTS[t.font]+'!important}';
