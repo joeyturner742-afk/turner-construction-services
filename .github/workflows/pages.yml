@@ -178,6 +178,7 @@ jobs:
           assert "window.TCSOpenTextEstimate=openTextEstimate" in owner_docs
           assert "document-viewer.html?share=" in owner_docs
           assert "action:'resolve'" in Path("document-viewer.html").read_text(encoding="utf-8")
+          assert "query.has('html')" in viewer and "query.get('html')" not in viewer  # a link may never carry its own page
           assert "mailto:" in owner_docs and "sms:" in owner_docs
           assert "window.TCSSendCustomerDocumentEmail" not in owner_docs+customer_docs
           assert "new DOMParser().parseFromString(String(value||''),'text/html')" in customer_docs
@@ -380,6 +381,7 @@ jobs:
           grep -Fq 'Owner Sign In' /tmp/tcs-home.html
           grep -Fq "const OWNER_EMAIL='joeyturner742@gmail.com';" /tmp/tcs-owner.html
           grep -Fq 'sandbox=""' /tmp/tcs-document-viewer.html
+          grep -Fq "query.has('html')" /tmp/tcs-document-viewer.html
           grep -Fq 'ownerSecurity' /tmp/tcs-owner-navigation.js
           grep -Fq 'Work Calendar' /tmp/tcs-owner-navigation.js
           grep -Fq 'turner_owner_calendar_events' /tmp/tcs-owner-calendar.js
