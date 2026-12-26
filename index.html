@@ -228,14 +228,15 @@ document.getElementById('estimateForm').addEventListener('submit',async event=>{
 <script>
 (async()=>{const box=document.getElementById('projectGallery'),wrap=document.getElementById('more'),all=document.getElementById('moreAll');
 const view=document.createElement('dialog'),big=document.createElement('img'),x=document.createElement('button');x.className='go';x.type='button';x.textContent='Close';x.onclick=()=>view.close();view.onclick=e=>{if(e.target===view)view.close()};view.append(big,x);document.body.append(view);
-const add=(src,name)=>{const b=document.createElement('button'),i=document.createElement('img');b.type='button';i.loading='lazy';i.alt=name;i.src=src;i.onerror=()=>b.remove();b.append(i,document.createTextNode(name));b.onclick=()=>{big.src=i.src;big.alt=name;view.showModal()};box.append(b)};
+const add=(src,name,at)=>{const b=document.createElement('button'),i=document.createElement('img');b.type='button';i.loading='lazy';i.alt=name;i.src=src;i.onerror=()=>b.remove();b.append(i,document.createTextNode(name));b.onclick=()=>{big.src=i.src;big.alt=name;view.showModal()};box.insertBefore(b,at||null)};
 for(const [f,name] of [['hero','Lake deck'],['red','Covered porch'],['boat','Boathouse'],['after','Raised deck']])add('./images/work/'+f+'.jpg',name);
 wrap.hidden=false;all.hidden=true;
-/* Only photos the owner adds after the new site went up. Older ones show once he turns them on in his dashboard, which gives them a sort_order of 1000 or more. */
+/* Every photo the owner has turned on. Only Hide in his dashboard takes one off, never its age. */
 try{const c=window.supabase.createClient('https://mbmacrujelwvwricreys.supabase.co','sb_publishable_13iZm6Phj4xQjaI-ypbBYw_7NKdeWur',{auth:{persistSession:false,autoRefreshToken:false}});
 const {data,error}=await c.from('turner_project_photos').select('id,title,category,storage_path,created_at,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(200);
 if(error||!data)return;
-for(const p of data.filter(p=>Date.parse(p.created_at)>Date.parse('2026-12-25T19:00:00Z')||p.sort_order>=1000))add(c.storage.from('turner-project-gallery').getPublicUrl(p.storage_path).data.publicUrl,p.title||p.category||'Finished work');
+/* His own pictures come first, in the order he put them. */
+const first=box.firstChild;for(const p of data)add(c.storage.from('turner-project-gallery').getPublicUrl(p.storage_path).data.publicUrl,p.title||p.category||'Finished work',first);
 all.hidden=box.children.length<7;all.onclick=()=>{box.classList.add('all');all.hidden=true};
 }catch(e){console.warn('Project photos could not be loaded.')}})();
 </script>
