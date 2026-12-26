@@ -352,7 +352,7 @@ const toInbox=()=>{if(ready&&location.hash=='#inbox'){history.replaceState(null,
 /* ---- Share my website, and a record of what he sent ---- */
 const SITE='https://joeyturner742-afk.github.io/turner-construction-services/',SAY='Turner Construction Services. Decks, porches, doors and repairs around Prattville. Text Joey a picture at 334-322-6149.';
 const when_=x=>{const d=new Date(x),t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return (K(d)==K(new Date())?'Today':d.toLocaleDateString('en-US',{month:'long',day:'numeric'}))+' at '+t};
-const SB='<button class="b p w" type="button" data-sw="1" style="margin-top:16px">Share my website</button>',menu1=V.menu,web1=V.web,job1=V.job;
+const SB='<button class="b p w" type="button" data-sw="1" style="margin-top:16px">Share my website</button><a class="b w" id="see" href="./index.html" target="_blank" rel="noopener" style="background:#fff">See my website like customers do</a>',menu1=V.menu,web1=V.web,job1=V.job;
 Object.assign(V,{
 menu(){const [h,b]=menu1();return [h,SB+b]},
 web(){const [h,b]=web1();return [h,SB+'<button class="b w" type="button" data-sw="2" style="background:#fff">Copy the web address</button>'+b+'<h2>Standing next to them?</h2><p class="s">Hold this up. They point their camera at it and your website opens.</p><div class="c"><img src="./images/share-code.png" alt="Code that opens the Turner Construction Services website" style="width:100%;display:block;border-radius:9px"></div>']},
