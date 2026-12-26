@@ -43,7 +43,7 @@ with sync_playwright() as p:
     assert g.evaluate("document.documentElement.dataset.siteContentLoaded") == 'true'
     snap(g, 'pub1'); g.click('text=I want a deck'); g.fill('#town', 'Millbrook')
     m = U.unquote(g.get_attribute('#t1', 'href')); assert m.startswith('sms:+13343226149?body=Hi Joey, I want a new deck in Millbrook'), m
-    assert g.locator('#projectGallery button:visible').count() == 6 and 'Lake deck' in g.inner_text('#projectGallery') and 'Job 1' not in g.inner_text('#projectGallery') and 'Job 5' in g.inner_text('#projectGallery'); g.click('#moreAll'); g.locator('#projectGallery').scroll_into_view_if_needed(); g.wait_for_timeout(500)
+    assert g.locator('#projectGallery button:visible').count() == 6 and 'Job 1' in g.inner_text('#projectGallery') and 'Job 5' in g.inner_text('#projectGallery'); g.click('#moreAll'); assert 'Lake deck' in g.inner_text('#projectGallery'); g.locator('#projectGallery').scroll_into_view_if_needed(); g.wait_for_timeout(500)
     g.click('#projectGallery button >> nth=0'); assert g.is_visible('dialog'); g.click('dialog button')
     g.fill('#name', 'Test Person'); g.fill('#phone', '334-555-0100'); g.fill('#details', 'Test only')
     g.set_input_files('#photosTop', [str(R / 'images/work/door.jpg')] * 2); g.wait_for_timeout(300); g.click('.photo-preview-card button >> nth=0'); assert g.locator('.photo-preview-card').count() == 1
