@@ -7,6 +7,8 @@ src=open(os.path.join(ROOT,'tests/dashboard-smoke.py'),encoding='utf-8').read()
 ns={};exec(src[src.index("OWNER="):src.index("SHARES=[]")],ns);MOCK,SEED,OWNER=ns['MOCK'],ns['SEED'],ns['OWNER']
 NOW=datetime.datetime.now(datetime.timezone.utc);SEED['turner_project_photos']=[{'id':'old1','title':'Old pier','category':'Decks & Porches','storage_path':'projects/old1.jpg','sort_order':3,'is_active':True,'created_at':'2026-12-08T10:00:00Z'}];SEED['turner_customer_documents'].append({'id':'d9','request_id':None,'doc_type':'Estimate','title':'Barn','status':'Archived','created_at':'2026-12-01T15:00:00Z','updated_at':'2026-12-02T15:00:00Z','content':{'customer':{'name':'Olive Old','phone':'334-555-0188','project':'Barn doors'},'items':[{'description':'Doors','qty':2,'price':150}],'total':300,'scope':'<p>Hang</p><p>doors</p>'}});SEED['turner_site_events']=[{'id':i,'session_id':s,'source':o,'created_at':(NOW-datetime.timedelta(days=d)).isoformat()} for i,(s,o,d) in enumerate([('a','Facebook',0),('a','Facebook',1),('b','Google',2),('c','Direct / unknown',3),('d','Nextdoor',60)])]
 MOCK=MOCK.replace("return Promise.resolve().then(()=>{","return new Promise(r=>setTimeout(r,op=='select'&&window.SLOW||0)).then(()=>{",1);assert 'window.SLOW' in MOCK
+# the photo order has to be tested against a database that sorts
+MOCK=MOCK.replace('out=d[t].filter(r=>f.every(g=>g(r)));',"out=d[t].filter(r=>f.every(g=>g(r)));if(t=='turner_project_photos')out=[...out].sort((x,y)=>x.sort_order-y.sort_order);",1);assert 'x.sort_order-y' in MOCK
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -52,7 +54,13 @@ with sync_playwright() as p:
         tell('add this to my calendar');ok('What should I put' in g.inner_text('#sm'),'asks what');g.fill('#tx','get gas today');g.press('#tx','Enter');ok(has(iso(0),'Get gas'),'answer lands '+str(cal()[-1:]))
         n=len(cal());tell("put Lee's fence on my calendar Monday");save();ok(len(cal())==n and any(r.get('d')==wd(0) and r.get('w') for r in rows().values()),'a real job is booked, not noted')
         tell("what's on my calendar tomorrow");ok('Pick up screws' in main() and len(cal())==n,'shows a day')
-        tell('blah blah');ok('work for free' in g.inner_text('#sm') and g.locator('#sm').is_visible(),'says what it knows');g.click('#sx')
+        tell('blah blah');ok('I heard' in g.inner_text('#sm') and 'blah blah' in g.inner_text('#sm'),'says what it heard');g.click('[data-sv=note]');ok('blah blah' in main() and 'Saved to your notes' in toast(),'one tap keeps it')
+        # said on his phone, December 26
+        n=len(cal());tell('Go to calendar');ok(len(cal())==n and '2026' in hd(),'go to calendar only opens it '+hd()+str(cal()[-1:]))
+        for s,d,t in (('Pick up four 2x4s for Monday',wd(0),'Pick up four 2x4s'),('call Mike Friday at 3',wd(4),'Call Mike at 3'),('I need to pick up lumber tomorrow',iso(1),'Pick up lumber')):
+            tell(s);ok(has(d,t),f'{s} -> {cal()[-1:]}')
+        for s,m in (('Buy me a boat','A boat'),('I need 10 deck screws','10 deck screws')):tell(s);ok('Materials' in hd() and m in main(),f'{s} -> {toast()}')
+        tell('Draw me a 16 by 16 patio cover');ok('Patio cover, 16 by 16' in hd(),'drawing '+hd());n=len(cal());tell('calendar');tell('open my photos');ok('Photos' in hd() and len(cal())==n,'places')
         nv('Today');ok('Get gas' in main() and 'Tomorrow' in main(),'today shows notes and what is next')
     def papers():
         # paper in two taps, Save says so
@@ -94,9 +102,20 @@ with sync_playwright() as p:
         with g.expect_download() as dl:g.click('[data-d=csv]')
         c=open(dl.value.path(),encoding='utf-8-sig').read();ok('Money out' in c and '"45.5"' in c and "\"'=Gas\"" in c,'tax list '+c)
         # website pictures and reviews
-        menu('web');g.click('[data-g=gal]');g.wait_for_timeout(300);ok('Not showing (1)' in main() and 'Old pier' in main(),'older picture is listed as hidden');g.click('[data-gp=old1]');g.wait_for_timeout(200);ok('On your website (1)' in main() and db()['turner_project_photos'][0]['sort_order']>=1000,'older picture turned on')
-        g.fill('#gt','Back deck');g.set_input_files('#wf',ROOT+'/icon-192.png');g.wait_for_timeout(700);q=db()['turner_project_photos'];ok('On your website (2)' in main() and q[-1]['title']=='Back deck' and q[-1]['category']=='Other Projects','picture added to the website '+toast());shot('12-website-pictures')
-        h=x.new_page();h.goto(BASE+'index.html');h.wait_for_timeout(500);ok('Old pier' in h.inner_html('#projectGallery') and 'Back deck' in h.inner_html('#projectGallery'),'website shows both');h.close();g.click('[data-gp=old1]');g.wait_for_timeout(200);ok('Not showing (1)' in main(),'taken off')
+        menu('web');g.click('[data-g=gal]');g.wait_for_timeout(300);ok('0 on your website, 1 hidden' in main() and 'Old pier' in main(),'older picture is listed as hidden');g.click('[data-gp=old1]');g.wait_for_timeout(200);ok('1 on your website' in main() and db()['turner_project_photos'][0]['sort_order']>=1000,'older picture turned on')
+        g.fill('#gt','Back deck')
+        with g.expect_file_chooser() as fc:g.click('[data-d=gup]')
+        g.evaluate("document.querySelector('#t span').textContent=''");fc.value.set_files(ROOT+'/icon-192.png');g.wait_for_function("/on your website|saved/.test(document.querySelector('#t span').textContent)",timeout=8000);g.wait_for_timeout(150);q=db()['turner_project_photos'];ok('2 on your website' in main() and q[-1]['title']=='Back deck' and q[-1]['category']=='Other Projects','picture added to the website '+toast());shot('12-website-pictures')
+        h=x.new_page();h.goto(BASE+'index.html');h.wait_for_timeout(500);ok('Old pier' in h.inner_html('#projectGallery') and 'Back deck' in h.inner_html('#projectGallery'),'website shows both')
+        names=lambda:h.evaluate("[...document.querySelectorAll('#projectGallery button')].map(b=>b.textContent).slice(0,3)");ok(names()[:2]==['Back deck','Old pier'],'new one is first, his come before the built-in ones '+str(names()))
+        g.click('[data-gm=old1]');g.click('.gp [data-gt]');g.wait_for_timeout(300);h.reload();h.wait_for_timeout(500);ok('Moved' in toast() and names()[:2]==['Old pier','Back deck'],'moved on the website '+str(names()));g.click('#t button');g.wait_for_timeout(300);h.reload();h.wait_for_timeout(500);ok(names()[0]=='Back deck','move can be undone');shot('12-website-pictures')
+        menu('photos');shot('6-photos')
+        with g.expect_file_chooser() as fc:g.click('[data-d=gup]')
+        g.evaluate("document.querySelector('#t span').textContent=''");fc.value.set_files([ROOT+'/icon-192.png',ROOT+'/badge-96.png']);g.wait_for_function("/on your website|saved/.test(document.querySelector('#t span').textContent)",timeout=8000);g.wait_for_timeout(150);ok('4 on your website' in main(),'straight from Photos to the website '+toast())
+        menu('photos')
+        with g.expect_file_chooser() as fc:g.click('[data-pa] >> nth=0')
+        g.evaluate("document.querySelector('#t span').textContent=''");fc.value.set_files(ROOT+'/icon-192.png');g.wait_for_function("/on your website|saved/.test(document.querySelector('#t span').textContent)",timeout=8000);g.wait_for_timeout(150);ok('saved' in toast() and g.locator('#phs img').count()>0,'straight from Photos to a job '+toast());menu('web');g.click('[data-g=gal]')
+        h.close();g.click('[data-gp=old1]');g.wait_for_timeout(200);ok('3 on your website, 1 hidden' in main(),'taken off');g.click('[data-ga]');g.wait_for_timeout(300);ok('4 on your website' in main() and 'hidden' not in main(),'show all of them')
         menu('web');g.click('[data-g=revs]');g.fill('#vn','Test Name');g.fill('#vt','Good <b>work');g.click('[data-s=rev] button');g.wait_for_timeout(200);pc=db()['turner_site_content'][0]['content'];ok(pc['page']['reviews']==[{'name':'Test Name','text':'Good <b>work'}] and pc['page']['license']=='X1' and pc['phone'],'review saved, the rest kept '+str(pc));g.click('[data-rv="0"]');g.wait_for_timeout(200);ok(db()['turner_site_content'][0]['content']['page']['reviews']==[],'review taken off')
         # visits
         nv('Today');g.wait_for_timeout(300);ok('4 website visits in 7 days' in main(),'visits on Today');g.click('main [data-g=stats]');g.wait_for_timeout(300);ok('Facebook' in main() and '3 different' in main() and 'may be you' not in main(),'visits by source '+main()[:300]);shot('13-visits');g.click('[data-vl="0"]');ok('Nextdoor' in main(),'all time shows the old one')
@@ -107,7 +126,10 @@ with sync_playwright() as p:
         # one microphone at a time
         g.add_init_script("window.SRn=0;window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){SRn++;window.SRi=this;if(window.DENY)setTimeout(()=>{this.onerror({error:'not-allowed'});this.onend()},20)}stop(){}abort(){}}");g.reload();g.wait_for_selector('#app',state='visible')
         foc=lambda:g.evaluate("document.activeElement.id=='tx'")
-        g.click('#talk');ok('Just talk' in g.inner_text('#ss') and not foc(),'page listens, keyboard stays down');shot('9-listening');g.evaluate("SRi.onresult({results:[[{transcript:'put call Ed on my calendar tomorrow'}]]})");g.wait_for_timeout(2400);ok(has(iso(1),'Call Ed'),'spoken order runs by itself')
+        g.click('#talk');ok('Just talk' in g.inner_text('#ss') and not foc(),'page listens, keyboard stays down');shot('9-listening');g.evaluate("SRi.onresult({results:[[{transcript:'put call Ed on my calendar tomorrow'}]]})");g.wait_for_timeout(3400);ok(has(iso(1),'Call Ed'),'spoken order runs by itself')
+        # a pause does not cut him off
+        g.click('#talk');g.evaluate("SRi.onresult({results:[[{transcript:'put two bags of concrete and'}]]});SRi.onend()");g.wait_for_timeout(1200);g.evaluate("SRi.onresult({results:[[{transcript:'a post on my calendar tomorrow'}]]});SRi.onend()");g.wait_for_timeout(3400);ok(has(iso(1),'Two bags of concrete and a post'),'a pause does not cut him off '+str(cal()[-1:]))
+        g.click('#talk');g.evaluate('SRi.onend()');ok(g.inner_text('#mic')=='Stop','keeps listening once');g.evaluate('SRi.onend()');ok('No sound' in g.inner_text('#ss') and 'recording' in g.inner_text('#sm') and g.is_visible('#sh'),'says why it heard nothing');g.click('#sx')
         g.click('#talk');g.click('#tx');ok(g.inner_text('#mic')=='Talk' and 'keyboard' in g.inner_text('#ss'),'page stops when he uses the keyboard');g.click('#sx')
         n0=g.evaluate('SRn');g.click('#talk');g.click('#mk');g.click('#sx');g.click('#talk');ok(g.evaluate('SRn')==n0+1 and foc() and not g.is_visible('#mic'),'listening stays off once turned off');g.click('#mk');ok('Just talk' in g.inner_text('#ss'),'and back on');g.click('#sx')
         g.evaluate('DENY=1');g.click('#talk');g.wait_for_timeout(150);ok('turned off' in g.inner_text('#ss') and foc() and not g.is_visible('#mic'),'says the microphone is blocked');g.click('#mk');ok('Permissions' in g.inner_text('#sm'),'says how to turn it on');g.click('#sx')
