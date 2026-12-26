@@ -169,7 +169,7 @@ jobs:
           assert "functions/v1/tcs-document-share" in share_function
           assert "action:'create'" in share_function
           share_edge_function = Path("supabase/functions/tcs-document-share/index.ts").read_text(encoding="utf-8")
-          assert "ownerEmail = \"joeyturner742@gmail.com\"" in share_edge_function
+          assert share_edge_function.count("userData.user?.id !== ownerId") == 3 and "ownerId = \"ddefae3b-2ef2-4138-82e2-968df3909c8f\"" in share_edge_function
           assert "createSignedUrl(share.storage_path, 15 * 60)" in share_edge_function
           assert "tcs_document_shares" in share_edge_function
           assert "tcs_document_shares" in Path("supabase/migrations/202612180001_create_tcs_document_shares.sql").read_text(encoding="utf-8")

@@ -21,6 +21,7 @@ SEED={'turner_customer_requests':[
 'turner_customer_contacts':[{**C('Sam Saved','334-555-0103'),'match_key':'phone:3345550103','is_hidden':False}],
 'turner_owner_calendar_events':[{'id':'e1','event_date':'2026-12-25','title':'Old calendar note','notes':'','contact_name':'','contact_phone':''}],
 'turner_site_content':[{'id':'public','content':{'phone':'334-322-6149','page':{'license':'X1'}}}],'turner_project_photos':[]}
+SHARES=[]
 fails=[]
 def ok(c,m):
     if not c:fails.append(m);print('x',m,flush=True)
@@ -32,7 +33,7 @@ with sync_playwright() as p:
         if not AI:return r.fulfill(status=503,body='{}')
         r.fulfill(content_type='application/json',body=json.dumps(AI.pop(0)))
     x.route('**/functions/v1/turner-assistant',ai)
-    x.route('**/functions/v1/tcs-document-share',lambda r:r.fulfill(content_type='application/json',body='{"shareId":"abc"}'))
+    x.route('**/functions/v1/tcs-document-share',lambda r:r.fulfill(content_type='application/json',body=json.dumps({'shares':SHARES} if 'owner-list' in (r.request.post_data or '') else {'shareId':'abc'})))
     db=lambda:g.evaluate("JSON.parse(localStorage.getItem('db')||'{}')")
     shot=lambda n:g.screenshot(path=f'/tmp/r{n}.png')
     g.goto(BASE+'dashboard.html');g.wait_for_timeout(400);ok(g.is_visible('#gf') and not g.is_visible('#app') and 'Pat' not in g.content(),'locked first');shot(0)
@@ -64,6 +65,9 @@ with sync_playwright() as p:
     tell('make it 1100',{'say':'Now $1,100.','actions':[{'do':'set_items','job':g.evaluate("+Object.keys({})||0") or 0,'items':[['Labor',1100]]}]});ok('did not take' in g.inner_text('#t'),'bad job number is refused')
     g.fill('[data-v="0"]','950');g.wait_for_timeout(1200);g.click('text=Text it to them');g.wait_for_timeout(700);ok('document-viewer.html?share=abc' in g.input_value('#rm'),'paper link lands in a message');d=db();n=d['turner_customer_documents'][-1];ok(n['content']['total']==950 and n['content']['customer']['name']=='Miss Ruby' and len(d['turner_customer_documents'])==2,'paper saved once');shot(4)
     g.reload();g.wait_for_timeout(700);g.click('nav >> text=Jobs');ok(g.inner_text('main').count('Miss Ruby')==1,'no double job from the paper')
+    SHARES.append({'id':'abc','opened_at':None,'open_count':0,'customer_signed_at':None});g.reload();g.wait_for_timeout(900);g.click('nav >> text=Jobs');g.click('main >> text=Miss Ruby');ok('Not opened yet' in g.inner_text('main'),'says not opened')
+    SHARES[0].update(opened_at='2026-12-24T18:00:00Z',open_count=2);g.reload();g.wait_for_timeout(900);ok('They opened it' in g.inner_text('main'),'front page says opened');g.click('main >> text=Miss Ruby');ok('Looked at it 2 times' in g.inner_text('main'),'job says opened')
+    SHARES[0].update(customer_signed_at='2026-12-24T19:00:00Z');g.reload();g.wait_for_timeout(900);ok('They signed it' in g.inner_text('main'),'front page says signed');ok(g.locator('.k:has-text("Miss Ruby") >> text=They said yes').count()>0,'opened means the price was sent');g.screenshot(path='/tmp/rsign1.png');g.click('main >> text=Miss Ruby');ok('is signed' in g.inner_text('main'),'job says signed');g.screenshot(path='/tmp/rsign2.png',full_page=True);g.click('nav >> text=Jobs');SHARES.clear();g.wait_for_timeout(1300);g.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('db'));for(const r of d.turner_dash_items)if(r.data&&r.data.sh){r.data.s=0;delete r.data.sh}localStorage.setItem('db',JSON.stringify(d))})()");g.reload();g.wait_for_timeout(700)
     tell('draw a patio cover 16x16 12 ft high white');g.wait_for_timeout(900);ok(g.is_visible('#cv'),'drawing');g.fill('[data-z=w]','20');g.wait_for_timeout(1300)
     with g.expect_download() as dl:g.click('[data-d=sendd]')
     ok(dl.value.suggested_filename.endswith('.png'),'picture file');g.reload();g.wait_for_timeout(700);g.click('#mb');g.click('text=My drawings');g.click('[data-dw]');ok(g.input_value('[data-z=w]')=='20','drawing is saved')

@@ -44,6 +44,8 @@ self.addEventListener("notificationclick", event => {
             candidate.pathname.startsWith(APP_BASE) &&
             candidate.pathname.endsWith("/owner.html")) {
           target = candidate.search ? candidate : INBOX;
+        } else if (candidate.origin === self.location.origin && candidate.pathname === APP_BASE + "dashboard.html") {
+          target = candidate;
         }
       }
     } catch (_) {}

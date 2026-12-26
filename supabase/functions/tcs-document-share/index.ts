@@ -1,9 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import * as webpush from "jsr:@negrel/webpush";
 
 const allowedOrigin = "https://joeyturner742-afk.github.io";
 const bucket = "tcs-shared-documents";
-const ownerEmail = "joeyturner742@gmail.com";
+const ownerId = "ddefae3b-2ef2-4138-82e2-968df3909c8f";
 const consentText = "I have reviewed this estimate, including its scope of work, terms, and total price. I agree to the estimate shown and authorize Turner Construction Services to proceed subject to the stated terms.";
 
 function reply(data: unknown, status = 200) {
@@ -20,6 +21,38 @@ async function contentHash(content: unknown) {
 }
 function validSignature(value: unknown) {
   return typeof value === "string" && value.length <= 180000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(value);
+}
+const pushKey = "BJsVb4SeiRcSPsLbvfewZSXtr7QfADrnjj1bhO-tnluL2HiPg8MCuFXYvrw13xTolNfZbET6hXRvrueEOMWEFpU";
+const toBytes = (v: string) => Uint8Array.from(atob(v.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (v.length % 4)) % 4)), (c) => c.charCodeAt(0));
+const toB64 = (v: Uint8Array) => btoa(String.fromCharCode(...v)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+// Dings the owner's phone. Never allowed to stop a customer from opening or signing.
+async function tellOwner(admin: any, body: string) {
+  try {
+    const { data: secret } = await admin.rpc("get_tcs_vapid_private_key");
+    const { data: rows } = await admin.from("tcs_push_subscriptions").select("endpoint,keys").limit(5);
+    if (!secret || !rows?.length) return;
+    const raw = toBytes(pushKey), part = { kty: "EC", crv: "P-256", alg: "ES256", x: toB64(raw.slice(1, 33)), y: toB64(raw.slice(33, 65)), ext: true };
+    const vapidKeys = await webpush.importVapidKeys({ publicKey: { ...part, key_ops: ["verify"] }, privateKey: { ...part, d: toB64(toBytes(secret)), key_ops: ["sign"] } }, { extractable: false });
+    const server = await webpush.ApplicationServer.new({ contactInformation: allowedOrigin + "/turner-construction-services/", vapidKeys });
+    for (const row of rows) {
+      try {
+        await server.subscribe({ endpoint: row.endpoint, keys: { p256dh: toB64(toBytes(row.keys.p256dh)), auth: toB64(toBytes(row.keys.auth)) } })
+          .pushTextMessage(JSON.stringify({ title: "Turner Construction", body, url: allowedOrigin + "/turner-construction-services/dashboard.html", tag: "tcs-paper-" + Date.now() }), {});
+      } catch (error) { console.error("Paper alert was not delivered:", error instanceof Error ? error.message : "unknown"); }
+    }
+  } catch (error) { console.error("Paper alert failed:", error instanceof Error ? error.message : "unknown"); }
+}
+function later(work: Promise<unknown>) {
+  const runtime = (globalThis as any).EdgeRuntime;
+  if (runtime?.waitUntil) runtime.waitUntil(work);
+}
+async function noteOpened(admin: any, share: any) {
+  try {
+    const now = new Date().toISOString();
+    const { data: first } = await admin.from("tcs_document_shares").update({ opened_at: now, last_opened_at: now, open_count: 1 }).eq("id", share.id).is("opened_at", null).select("id").maybeSingle();
+    if (first) await tellOwner(admin, (String(share.customer_name || "").trim() || "Your customer") + (share.document_id ? " opened your estimate." : " opened what you sent."));
+    else await admin.from("tcs_document_shares").update({ last_opened_at: now, open_count: Number(share.open_count || 0) + 1 }).eq("id", share.id);
+  } catch (error) { console.error("Could not record an opened link:", error instanceof Error ? error.message : "unknown"); }
 }
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
@@ -39,14 +72,14 @@ Deno.serve(async (req: Request) => {
       const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!token) return reply({ error: "Owner sign-in is required." }, 401);
       const { data: userData, error: authError } = await admin.auth.getUser(token);
-      if (authError || userData.user?.email?.toLowerCase() !== ownerEmail) return reply({ error: "Only the Turner owner can create customer links." }, 403);
+      if (authError || userData.user?.id !== ownerId) return reply({ error: "Only the Turner owner can create customer links." }, 403);
       const path = String(body.path || ""), documentId = String(body.documentId || "");
       if (!/^customer-documents\/[0-9a-f-]{36}\.html$/i.test(path) || !/^[0-9a-f-]{36}$/i.test(documentId)) return reply({ error: "The document reference is invalid." }, 400);
       const { data: doc, error: docError } = await admin.from("turner_customer_documents").select("id,doc_type,content,status,updated_at").eq("id", documentId).is("request_id", null).maybeSingle();
       if (docError || !doc) return reply({ error: "The saved Turner document could not be found." }, 404);
       if (doc.doc_type !== "Estimate") {
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-        const { data, error } = await admin.from("tcs_document_shares").insert({ storage_path: path, expires_at: expiresAt }).select("id").single();
+        const { data, error } = await admin.from("tcs_document_shares").insert({ storage_path: path, expires_at: expiresAt, customer_name: String(doc.content?.customer?.name || "").slice(0,160) }).select("id").single();
         if (error || !data?.id) return reply({ error: "A secure customer link could not be created." }, 500);
         return reply({ shareId: data.id, expiresAt });
       }
@@ -64,12 +97,13 @@ Deno.serve(async (req: Request) => {
     if (action === "resolve" || action === "customer-sign") {
       const shareId = String(body.shareId || "");
       if (!/^[0-9a-f-]{36}$/i.test(shareId)) return reply({ error: "This document link is invalid." }, 400);
-      const { data: share, error } = await admin.from("tcs_document_shares").select("id,storage_path,expires_at,document_id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,document_content_hash").eq("id", shareId).gt("expires_at", new Date().toISOString()).maybeSingle();
+      const { data: share, error } = await admin.from("tcs_document_shares").select("id,storage_path,expires_at,document_id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,document_content_hash,open_count").eq("id", shareId).gt("expires_at", new Date().toISOString()).maybeSingle();
       if (error || !share) return reply({ error: "This secure document link has expired or is invalid." }, 404);
       if (!share.document_id) {
         if (action === "customer-sign") return reply({ error: "This document is view-only. Only estimate links support electronic signatures." }, 409);
         const { data: signed, error: signError } = await admin.storage.from(bucket).createSignedUrl(share.storage_path, 15 * 60);
         if (signError || !signed?.signedUrl) return reply({ error: "The secure document could not be opened." }, 503);
+        if (body.owner !== true) later(noteOpened(admin, share));
         return reply({ url: signed.signedUrl });
       }
       const { data: doc } = await admin.from("turner_customer_documents").select("id,doc_type,content,title,updated_at").eq("id", share.document_id).maybeSingle();
@@ -86,18 +120,32 @@ Deno.serve(async (req: Request) => {
         const customerSignature = { name, signature: body.signature, agreed_total: Number(share.expected_total), consent_text: consentText, signed_at: signedAt, user_agent: String(req.headers.get("user-agent") || "").slice(0,300) };
         const { data: updated, error: updateError } = await admin.from("tcs_document_shares").update({ customer_name: name, customer_signature: customerSignature, customer_signed_at: signedAt }).eq("id", shareId).is("customer_signature", null).select("id").maybeSingle();
         if (updateError || !updated) return reply({ error: "This estimate was just signed or could not be saved. Refresh the page and check its status." }, 409);
+        later(tellOwner(admin, name + " signed your estimate for $" + Number(share.expected_total).toLocaleString("en-US") + "."));
         return reply({ ok: true, customerSignedAt: signedAt });
       }
       const { data: signed, error: signError } = await admin.storage.from(bucket).createSignedUrl(share.storage_path, 15 * 60);
       if (signError || !signed?.signedUrl) return reply({ error: "The secure document could not be opened." }, 503);
+      if (body.owner !== true) later(noteOpened(admin, share));
       return reply({ url: signed.signedUrl, estimateTotal: Number(share.expected_total), customerName: share.customer_name || doc.content?.customer?.name || "", customerSignature: share.customer_signature, customerSignedAt: share.customer_signed_at, ownerSignature: share.owner_signature, ownerSignedAt: share.owner_signed_at });
+    }
+
+    if (action === "owner-list") {
+      const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!token) return reply({ error: "Owner sign-in is required." }, 401);
+      const { data: userData, error: authError } = await admin.auth.getUser(token);
+      if (authError || userData.user?.id !== ownerId) return reply({ error: "Only the Turner owner can see this." }, 403);
+      const shareIds = (Array.isArray(body.shareIds) ? body.shareIds : []).filter((v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v)).slice(0, 200);
+      if (!shareIds.length) return reply({ shares: [] });
+      const { data, error } = await admin.from("tcs_document_shares").select("id,opened_at,last_opened_at,open_count,customer_signed_at,owner_signed_at,expires_at").in("id", shareIds);
+      if (error) return reply({ error: "The list could not be loaded." }, 500);
+      return reply({ shares: data || [] });
     }
 
     if (action === "owner-status" || action === "owner-sign") {
       const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!token) return reply({ error: "Owner sign-in is required." }, 401);
       const { data: userData, error: authError } = await admin.auth.getUser(token);
-      if (authError || userData.user?.email?.toLowerCase() !== ownerEmail) return reply({ error: "Only the Turner owner can countersign estimates." }, 403);
+      if (authError || userData.user?.id !== ownerId) return reply({ error: "Only the Turner owner can countersign estimates." }, 403);
       const documentId = String(body.documentId || "");
       if (!/^[0-9a-f-]{36}$/i.test(documentId)) return reply({ error: "The estimate reference is invalid." }, 400);
       const { data: share } = await admin.from("tcs_document_shares").select("id,expected_total,customer_name,customer_signature,customer_signed_at,owner_signature,owner_signed_at,expires_at,document_updated_at,document_content_hash").eq("document_id", documentId).not("customer_signature", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();

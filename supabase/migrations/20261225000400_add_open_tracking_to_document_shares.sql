@@ -1,0 +1,1 @@
+alter table public.tcs_document_shares add column if not exists opened_at timestamptz, add column if not exists last_opened_at timestamptz, add column if not exists open_count integer not null default 0;
