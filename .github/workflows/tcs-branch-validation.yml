@@ -70,7 +70,7 @@ jobs:
           assert "new URL(requested, APP_ROOT)" in sw
           assert "candidate.origin === self.location.origin" in sw
           assert "mbmacrujelwvwricreys.supabase.co/functions/v1/turner-customer-request" in pages
-          assert "atkcqeeafsxrenuuwbbb.supabase.co" not in pages
+          assert set(__import__("re").findall(r"[a-z]{20}(?=\.supabase\.co)", pages + Path("document-viewer.html").read_text(encoding="utf-8"))) == {"mbmacrujelwvwricreys"}
           json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
           class Scripts(HTMLParser):
               def __init__(self):
